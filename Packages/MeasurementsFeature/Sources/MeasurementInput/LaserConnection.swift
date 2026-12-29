@@ -35,6 +35,7 @@ public final class LaserConnection: NSObject {
   public private(set) var lastValue: LengthEntry.LaserValue?
   public private(set) var readingCount = 0
   public private(set) var problem: Problem?
+  public private(set) var report = LaserReport()
 
   private let drivers: [any LaserDriver]
   private var central: CBCentralManager?
@@ -114,6 +115,7 @@ public final class LaserConnection: NSObject {
       found = []
       problem = nil
       state = .searching
+      note("searching")
       central.scanForPeripherals(withServices: drivers.map { CBUUID(string: $0.serviceID) })
     case .poweredOff:
       state = .bluetoothOff
@@ -135,8 +137,14 @@ public final class LaserConnection: NSObject {
     central?.cancelPeripheralConnection(peripheral)
   }
 
+  private func note(_ event: String, _ error: (any Error)? = nil) {
+    report.add(error.map { "\(event), error: \($0.localizedDescription)" } ?? event)
+  }
+
   func receive(_ bytes: [UInt8], using driver: any LaserDriver) {
-    switch inbox.receive(bytes, using: driver) {
+    let message = inbox.receive(bytes, using: driver)
+    note("received \(bytes.map { String(format: "%02X", $0) }.joined(separator: " ")), \(message)")
+    switch message {
     case .reading(let reading):
       problem = nil
       lastValue = LengthEntry.LaserValue(length: reading.length, edge: reading.edge, deviceName: current?.name)
@@ -178,6 +186,7 @@ extension LaserConnection: @preconcurrency CBCentralManagerDelegate {
       peripheral: peripheral
     )
     found.append(laser)
+    note("found \(peripheral.name ?? "a laser without a name"), services \(services.map(\.uuidString))")
     if picksRemembered, UserDefaults.standard.string(forKey: Self.rememberedKey) == laser.id.uuidString {
       connect(laser)
     }
@@ -185,12 +194,13 @@ extension LaserConnection: @preconcurrency CBCentralManagerDelegate {
 
   public func centralManager(_ central: CBCentralManager, didConnect peripheral: CBPeripheral) {
     guard let current, current.id == peripheral.identifier else { return }
+    note("connected to \(current.name)")
     if inboxOwner != current.id {
       inbox = LaserInbox()
       inboxOwner = current.id
     }
     state = .connecting
-    peripheral.discoverServices([CBUUID(string: current.driver.serviceID)])
+    peripheral.discoverServices(nil)
   }
 
   public func centralManager(
@@ -198,6 +208,7 @@ extension LaserConnection: @preconcurrency CBCentralManagerDelegate {
     didFailToConnect peripheral: CBPeripheral,
     error: Error?
   ) {
+    note("connection failed", error)
     waitForReturn(of: peripheral, central)
   }
 
@@ -206,6 +217,7 @@ extension LaserConnection: @preconcurrency CBCentralManagerDelegate {
     didDisconnectPeripheral peripheral: CBPeripheral,
     error: Error?
   ) {
+    note("disconnected", error)
     waitForReturn(of: peripheral, central)
   }
 
@@ -218,10 +230,11 @@ extension LaserConnection: @preconcurrency CBCentralManagerDelegate {
 
 extension LaserConnection: @preconcurrency CBPeripheralDelegate {
   public func peripheral(_ peripheral: CBPeripheral, didDiscoverServices error: Error?) {
+    note("services \((peripheral.services ?? []).map(\.uuid.uuidString))", error)
     guard let driver = current?.driver,
        let service = peripheral.services?.first(where: { $0.uuid == CBUUID(string: driver.serviceID) })
     else { return giveUp(on: peripheral) }
-    peripheral.discoverCharacteristics([CBUUID(string: driver.characteristicID)], for: service)
+    peripheral.discoverCharacteristics(nil, for: service)
   }
 
   public func peripheral(
@@ -229,6 +242,8 @@ extension LaserConnection: @preconcurrency CBPeripheralDelegate {
     didDiscoverCharacteristicsFor service: CBService,
     error: Error?
   ) {
+    let found = (service.characteristics ?? []).map { "\($0.uuid.uuidString) properties \($0.properties.rawValue)" }
+    note("characteristics \(found)", error)
     guard let driver = current?.driver,
        let characteristic = service.characteristics?.first(where: {
          $0.uuid == CBUUID(string: driver.characteristicID)
@@ -242,6 +257,7 @@ extension LaserConnection: @preconcurrency CBPeripheralDelegate {
     didUpdateNotificationStateFor characteristic: CBCharacteristic,
     error: Error?
   ) {
+    note("notifications \(characteristic.isNotifying ? "on" : "off")", error)
     guard let current, error == nil, characteristic.isNotifying else { return giveUp(on: peripheral) }
     peripheral.writeValue(
       Data(current.driver.startCommand),
@@ -267,6 +283,7 @@ extension LaserConnection: @preconcurrency CBPeripheralDelegate {
     didWriteValueFor characteristic: CBCharacteristic,
     error: Error?
   ) {
+    note("start command written", error)
     if error != nil { giveUp(on: peripheral) }
   }
 }
