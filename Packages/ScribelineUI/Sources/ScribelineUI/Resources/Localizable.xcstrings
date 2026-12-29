@@ -1,0 +1,16 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "%lld of %lld steps done" : { },
+    "%@ %@, confirmed, %@" : { },
+    "about %@ %@, estimated, %@" : { },
+    "Confirmed" : { },
+    "Current step" : { },
+    "Done" : { },
+    "Estimated" : { },
+    "Not measured yet" : { },
+    "Not started" : { },
+    "Waits for another step" : { }
+  },
+  "version" : "1.0"
+}
