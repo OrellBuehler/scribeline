@@ -7,7 +7,7 @@
 	<key>NSBluetoothAlwaysUsageDescription</key>
 	<string>Scribeline uses Bluetooth to receive lengths from your laser measure.</string>
 	<key>NSCameraUsageDescription</key>
-	<string>Scribeline uses the camera to scan rooms and plans, place models and take photos of your project.</string>
+	<string>Scribeline uses the camera to scan rooms, plans and barcodes, place models and take photos of your project.</string>
 	<key>UIBackgroundModes</key>
 	<array>
 		<string>remote-notification</string>
