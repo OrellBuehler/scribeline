@@ -24,6 +24,8 @@ struct RootView: View {
         PlanThumbnail(shape)
       } menu: { project in
         Button("Export as ZIP", systemImage: "square.and.arrow.up") { exporting = project }
+      } onCreate: { project in
+        path.append(project)
       }
       .toolbar {
         ToolbarItem(placement: .topBarLeading) {
