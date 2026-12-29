@@ -3,6 +3,7 @@ import MeasurementsFeature
 import ModelsFeature
 import PlansFeature
 import ProjectsFeature
+import RoomScanFeature
 import ScribelineStore
 import ScribelineUI
 import SwiftUI
@@ -15,8 +16,12 @@ struct RootView: View {
     NavigationStack(path: $path) {
       ProjectsView { ProjectLinks(project: $0) }
         .navigationDestination(for: Destination.self, destination: view)
+        .navigationDestination(for: Room.self) { room in
+          RoomPlanScreen(roomID: room.id) { MeasureAgainView($0) }
+        }
         .navigationDestination(for: StepMeasurement.self) { StepMeasurementView($0) }
     }
+    .keepsRoomsInStep()
     .tint(.ink)
   }
 

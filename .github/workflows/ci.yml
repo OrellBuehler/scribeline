@@ -94,6 +94,16 @@ jobs:
             -skipMacroValidation \
             CODE_SIGNING_ALLOWED=NO \
             | xcbeautify --renderer github-actions
+      - name: Build for a device
+        run: |
+          xcodebuild build \
+            -project Scribeline.xcodeproj \
+            -scheme Scribeline \
+            -destination generic/platform=iOS \
+            -derivedDataPath build \
+            -skipMacroValidation \
+            CODE_SIGNING_ALLOWED=NO \
+            | xcbeautify --renderer github-actions
       - name: Launch and take screenshots
         run: |
           udid=$(xcrun simctl list devices available --json | jq -r '[.devices | to_entries | sort_by(.key) | .[].value[] | select(.name == env.DEVICE)] | last.udid')
