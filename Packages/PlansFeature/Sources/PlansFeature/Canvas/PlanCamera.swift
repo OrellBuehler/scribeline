@@ -1,6 +1,6 @@
 import Observation
 import PlanData
-import ScribelineCore
+import ScribelineStore
 
 @MainActor @Observable final class PlanCamera {
   var viewport = PlanViewport()

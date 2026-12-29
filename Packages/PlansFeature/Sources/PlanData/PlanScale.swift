@@ -1,4 +1,4 @@
-import ScribelineCore
+import ScribelineStore
 
 package struct PlanScale: Hashable, Sendable {
   package enum Status: Hashable, Sendable {

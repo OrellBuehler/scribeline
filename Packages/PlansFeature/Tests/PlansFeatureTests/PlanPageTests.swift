@@ -62,11 +62,15 @@ struct PlanPageTests {
     let pdf = try await PlanFile.copy(from: TestPlan.pdf(pages: 3))
     defer { pdf.discard() }
     #expect(pdf.title == "plan")
-    #expect(pdf.isPDF)
+    #expect(pdf.kind == .pdf)
     #expect(pdf.pageCount == 3)
+    let plans = try await pdf.newPlans(from: [0, 2])
+    #expect(plans.pages.map(\.index) == [0, 2])
+    #expect(plans.pages.map(\.title) == ["plan, page 1", "plan, page 3"])
+    #expect(try await pdf.newPlans(from: [1]).pages.map(\.title) == ["plan"])
     let photo = try await PlanFile.copy(from: TestPlan.photo())
     defer { photo.discard() }
-    #expect(!photo.isPDF)
+    #expect(photo.kind == .image)
     #expect(photo.pageCount == 1)
   }
 }

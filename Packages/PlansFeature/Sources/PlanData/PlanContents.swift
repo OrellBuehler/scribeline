@@ -1,6 +1,5 @@
 import Foundation
-import SQLiteData
-import ScribelineCore
+import ScribelineStore
 
 package struct PlanContents: FetchKeyRequest {
   package struct Value: Sendable {

@@ -1,4 +1,4 @@
-import ScribelineCore
+import ScribelineStore
 
 package struct LineDraft: Hashable, Sendable {
   package private(set) var start: PagePoint?

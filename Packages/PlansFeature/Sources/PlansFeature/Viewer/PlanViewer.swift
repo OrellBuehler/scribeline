@@ -1,6 +1,6 @@
 import PaperKit
 import PlanData
-import ScribelineCore
+import ScribelineStore
 import ScribelineUI
 import SwiftUI
 
@@ -12,6 +12,7 @@ public struct PlanViewer: View {
   @State private var isRenaming = false
   @State private var isConfirmingDelete = false
   @State private var title = ""
+  @Dependency(\.defaultDatabase) private var database
   @Environment(\.dismiss) private var dismiss
   @Environment(\.scenePhase) private var scenePhase
   private let focusedStepID: Step.ID?
@@ -276,7 +277,7 @@ public struct PlanViewer: View {
   private func load() async {
     guard loaded == nil, let plan = model.contents.plan, let file = model.contents.file else { return }
     do {
-      let page = try await PlanPage.load(from: PlanFiles.url(for: file), pageIndex: plan.pageIndex)
+      let page = try await PlanPage.load(from: database.fileURL(for: file.id), pageIndex: plan.pageIndex)
       let preview = await page.preview(maxPixel: 1600)
       loaded = LoadedPage(page: page, preview: preview)
       loadError = nil

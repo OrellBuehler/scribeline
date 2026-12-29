@@ -1,0 +1,127 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "Add %lld plans" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Add %lld plan"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Add %lld plans"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Add plan" : {},
+    "Add shape or text" : {},
+    "Add steps to the project first, then pin them to the plan." : {},
+    "Add the PDF from your architect or a photo of a paper plan." : {},
+    "Already pinned here, moves to the new spot" : {},
+    "Both distances agree within %@. You can measure on this plan now." : {},
+    "By the first distance the second one should be %@, but you entered %@. Check both points and numbers. A stretched print or a photo taken at an angle also causes this." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "By the first distance the second one should be %1$@, but you entered %2$@. Check both points and numbers. A stretched print or a photo taken at an angle also causes this."
+          }
+        }
+      }
+    },
+    "Cancel" : {},
+    "Choose file" : {},
+    "Choose pages" : {},
+    "Choose photo" : {},
+    "Choose step" : {},
+    "Confirm with another known distance. Best is one that runs the other way." : {},
+    "Continue" : {},
+    "Delete measurement" : {},
+    "Delete plan" : {},
+    "Delete this plan?" : {},
+    "Distance 1 of 2" : {},
+    "Distance 2 of 2" : {},
+    "Distance on the plan" : {},
+    "Done" : {},
+    "For example window wall" : {},
+    "How long is it in reality?" : {},
+    "It is saved as an estimate. Measure on site before you cut." : {},
+    "Its markup and pins are deleted too. Measurements stay in the project." : {},
+    "Length" : {},
+    "Mark up" : {},
+    "Measure" : {},
+    "Measure a distance" : {},
+    "Measure second distance again" : {},
+    "More" : {},
+    "Move the plan until the cross sits on the first point." : {},
+    "Move the plan until the cross sits on the spot where the work happens." : {},
+    "Name" : {},
+    "No plans yet" : {},
+    "No scale yet" : {},
+    "No steps yet" : {},
+    "Open" : {},
+    "Open step" : {},
+    "Page %lld" : {},
+    "Photo of a plan" : {},
+    "Pick a long distance you know, such as a wall with its length on the plan. Move the plan until the cross sits on one end." : {},
+    "Pin a step" : {},
+    "Plan cannot be opened" : {},
+    "Plan was not added" : {},
+    "Plans" : {},
+    "Remove pin" : {},
+    "Rename" : {},
+    "Rename measurement" : {},
+    "Rename plan" : {},
+    "Save" : {},
+    "Scale confirmed" : {},
+    "Scan paper plan" : {},
+    "Scanned plan" : {},
+    "Set first point" : {},
+    "Set scale" : {},
+    "Set scale again" : {},
+    "Set second point" : {},
+    "Something went wrong" : {},
+    "Start over" : {},
+    "Step %lld, %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Step %1$lld, %2$@"
+          }
+        }
+      }
+    },
+    "The PDF is protected with a password. Save a copy without one and add it again." : {},
+    "The file is not a PDF or an image that can be read." : {},
+    "The two distances do not match" : {},
+    "This is the first distance again. Pick a different one, so it can confirm the scale." : {},
+    "This markup cannot be opened here. It may come from a newer iOS version. It stays saved." : {},
+    "Title" : {},
+    "Undo first point" : {},
+    "Undo second point" : {},
+    "Unit" : {},
+    "What did you measure?" : {},
+    "%@, page %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@, page %2$lld"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

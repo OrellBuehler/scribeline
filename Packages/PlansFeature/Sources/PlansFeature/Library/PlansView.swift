@@ -1,7 +1,6 @@
 import PhotosUI
 import PlanData
-import SQLiteData
-import ScribelineCore
+import ScribelineStore
 import ScribelineUI
 import SwiftUI
 
@@ -9,7 +8,6 @@ public struct PlansView: View {
   private let projectID: Project.ID
   private let onOpen: (Plan.ID) -> Void
   @FetchAll private var plans: [Plan]
-  @FetchAll private var files: [StoredFile]
   @Dependency(\.defaultDatabase) private var database
   @State private var isChoosingFile = false
   @State private var isChoosingPhoto = false
@@ -23,7 +21,6 @@ public struct PlansView: View {
     self.projectID = projectID
     self.onOpen = onOpen
     _plans = FetchAll(Plan.where { $0.projectID.eq(projectID) }.order(by: \.createdAt))
-    _files = FetchAll(StoredFile.where { $0.projectID.eq(projectID) })
   }
 
   public var body: some View {
@@ -33,7 +30,7 @@ public struct PlansView: View {
           Button {
             onOpen(plan.id)
           } label: {
-            PlanCard(plan: plan, file: files.first { $0.id == plan.fileID })
+            PlanCard(plan: plan)
           }
           .buttonStyle(.plain)
         }
@@ -123,6 +120,7 @@ public struct PlansView: View {
       } label: {
         Text("Add plan", bundle: .module)
       }
+      .menuStyle(.button)
       .buttonStyle(.mainAction)
       .frame(maxWidth: 280)
     }
@@ -186,13 +184,13 @@ public struct PlansView: View {
 
   private func add(_ pages: [Int], of file: PlanFile) async throws -> [Plan.ID] {
     defer { file.discard() }
-    return try await PlanLibrary(database: database).add(pages, of: file, to: projectID)
+    return try await PlanLibrary(projectID: projectID, database: database).add(file.newPlans(from: pages))
   }
 }
 
 private struct PlanCard: View {
   let plan: Plan
-  let file: StoredFile?
+  @Dependency(\.defaultDatabase) private var database
   @State private var thumbnail: CGImage?
 
   var body: some View {
@@ -231,9 +229,10 @@ private struct PlanCard: View {
     .contentShape(.rect)
     .accessibilityElement(children: .combine)
     .accessibilityAddTraits(.isButton)
-    .task(id: file) {
-      guard let file, thumbnail == nil else { return }
-      thumbnail = try? await PlanPage.load(from: PlanFiles.url(for: file), pageIndex: plan.pageIndex)
+    .task(id: plan.fileID) {
+      thumbnail =
+        try? await PlanPage
+        .load(from: database.fileURL(for: plan.fileID), pageIndex: plan.pageIndex)
         .preview(maxPixel: 640)
     }
   }

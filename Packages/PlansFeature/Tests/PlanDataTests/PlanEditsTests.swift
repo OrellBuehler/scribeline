@@ -1,25 +1,31 @@
 import Foundation
-import SQLiteData
-import ScribelineCore
+import ScribelineStore
 import Testing
 
 @testable import PlanData
 
 struct PlanEditsTests {
-  let database: DatabaseQueue
-  let project = Project(name: "Floor")
+  let database: any DatabaseWriter
+  let project = SampleData.floor
   let plan: Plan
   let edits: PlanEdits
 
-  init() throws {
-    let plan = Plan(
-      projectID: project.id, title: "Ground floor", fileID: UUID(), kind: .pdf, pageWidth: 842, pageHeight: 595)
-    database = try DatabaseQueue.plans()
-    try database.write { [project] db in
-      try Project.insert { project }.execute(db)
-      try Plan.insert { plan }.execute(db)
-    }
-    self.plan = plan
+  init() async throws {
+    database = try appDatabase()
+    try await database.write(SampleData.insert)
+    let file = try TestFile.make()
+    let id = try #require(
+      try await PlanLibrary(projectID: project.id, database: database)
+        .add(
+          NewPlanFile(
+            url: file,
+            kind: .pdf,
+            pages: [NewPlanFile.Page(index: 0, size: PlanSize(width: 842, height: 595), title: "Ground floor")]
+          )
+        )
+        .first
+    )
+    plan = try #require(try await database.read { try Plan.find(id).fetchOne($0) })
     edits = PlanEdits(planID: plan.id, database: database)
   }
 
@@ -86,8 +92,7 @@ struct PlanEditsTests {
   }
 
   @Test func stepHasOnePinPerPlan() throws {
-    let step = Step(projectID: project.id, title: "Lay the first row")
-    try database.write { try Step.insert { step }.execute($0) }
+    let step = SampleData.steps[2]
     try edits.pin(step.id, at: PagePoint(x: 10, y: 20))
     try edits.pin(step.id, at: PagePoint(x: 30, y: 40))
     #expect(try contents.pins.map(\.point) == [PagePoint(x: 30, y: 40)])
@@ -113,8 +118,17 @@ struct PlanEditsTests {
     #expect(try contents.estimates.isEmpty)
   }
 
-  @Test func contentsOfADeletedPlanAreEmpty() throws {
-    try database.write { try Plan.find(plan.id).delete().execute($0) }
+  @Test func deletingThePlanKeepsItsMeasurements() throws {
+    try edits.setScale(scale(4))
+    try edits.addMeasurement(line(10, 10, 60, 10), label: "Window wall")
+    try edits.pin(SampleData.steps[0].id, at: PagePoint(x: 10, y: 20))
+    let id = try #require(try contents.estimates.first).id
+    try edits.deletePlan()
     #expect(try contents.plan == nil)
+    try database.read { db throws in
+      #expect(try MeasuredLength.find(id).fetchOne(db)?.length == .meters(2))
+      #expect(try PlanPin.fetchCount(db) == 0)
+      #expect(try StoredFile.fetchCount(db) == 0)
+    }
   }
 }

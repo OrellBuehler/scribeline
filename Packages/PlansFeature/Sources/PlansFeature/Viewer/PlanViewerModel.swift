@@ -1,8 +1,7 @@
 import Observation
 import PaperKit
 import PlanData
-import SQLiteData
-import ScribelineCore
+import ScribelineStore
 import ScribelineUI
 import SwiftUI
 

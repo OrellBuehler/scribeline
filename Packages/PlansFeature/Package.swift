@@ -7,14 +7,10 @@ let package = Package(
   defaultLocalization: "en",
   platforms: [.iOS(.v26), .macOS(.v26)],
   dependencies: [
-    .package(path: "../ScribelineCore"),
-    .package(url: "https://github.com/pointfreeco/sqlite-data", from: "1.9.0"),
+    .package(path: "../ScribelineStore")
   ],
   targets: [
-    .target(
-      name: "PlanData",
-      dependencies: ["ScribelineCore", .product(name: "SQLiteData", package: "sqlite-data")]
-    ),
+    .target(name: "PlanData", dependencies: ["ScribelineStore"]),
     .testTarget(name: "PlanDataTests", dependencies: ["PlanData"]),
   ]
 )

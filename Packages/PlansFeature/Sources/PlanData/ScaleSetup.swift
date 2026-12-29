@@ -1,4 +1,4 @@
-import ScribelineCore
+import ScribelineStore
 
 package struct ScaleSetup: Hashable, Sendable {
   package enum Step: Hashable, Sendable {

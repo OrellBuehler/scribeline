@@ -1,5 +1,5 @@
 import Foundation
-import ScribelineCore
+import ScribelineStore
 
 package struct PlanViewport: Hashable, Sendable {
   package var origin: CGPoint

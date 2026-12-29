@@ -1,4 +1,4 @@
-import ScribelineCore
+import ScribelineStore
 
 package struct PlanLine: Hashable, Sendable {
   package var start: PagePoint

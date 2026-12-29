@@ -1,6 +1,5 @@
 import Foundation
-import SQLiteData
-import ScribelineCore
+import ScribelineStore
 
 package struct PlanEdits: Sendable {
   package enum Problem: Error {
@@ -21,24 +20,31 @@ package struct PlanEdits: Sendable {
     }
   }
 
+  package func deletePlan() throws {
+    try database.write { db in
+      try Plan.find(planID).delete().execute(db)
+    }
+  }
+
   package func setScale(_ scale: PlanScale) throws {
     guard scale.status == .confirmed else { throw Problem.scaleNotConfirmed }
     try database.write { db in
-      guard var plan = try Plan.find(planID).fetchOne(db) else { return }
-      plan.scale = scale.reference
-      plan.scaleCheck = scale.check
-      try Plan.update(plan).execute(db)
-
-      let measurements =
+      try Plan.find(planID)
+        .update {
+          $0.scale = #bind(scale.reference)
+          $0.scaleCheck = #bind(scale.check)
+        }
+        .execute(db)
+      let estimates =
         try MeasuredLength
         .where { $0.planID.eq(planID) && $0.source.eq(MeasurementSource.plan) }
         .fetchAll(db)
-      for var measurement in measurements {
-        guard case .pageLine(let start, let end) = measurement.placement,
+      for estimate in estimates {
+        guard
+          case .pageLine(let start, let end) = estimate.placement,
           let length = scale.length(of: PlanLine(start: start, end: end))
         else { continue }
-        measurement.length = length
-        try MeasuredLength.update(measurement).execute(db)
+        try MeasuredLength.find(estimate.id).update { $0.length = #bind(length) }.execute(db)
       }
     }
   }
@@ -81,10 +87,13 @@ package struct PlanEdits: Sendable {
         try PlanPin
         .where { $0.planID.eq(planID) && $0.stepID.eq(stepID) }
         .fetchOne(db)
-      if var pin = existing {
-        pin.x = point.x
-        pin.y = point.y
-        try PlanPin.update(pin).execute(db)
+      if let existing {
+        try PlanPin.find(existing.id)
+          .update {
+            $0.x = #bind(point.x)
+            $0.y = #bind(point.y)
+          }
+          .execute(db)
       } else {
         try PlanPin.insert { PlanPin(planID: planID, stepID: stepID, at: point) }.execute(db)
       }
