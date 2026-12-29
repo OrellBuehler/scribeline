@@ -1,0 +1,54 @@
+name: models-spike
+on:
+  push:
+    branches: [claude/project-thread-5rqc10]
+permissions:
+  contents: read
+concurrency:
+  group: models-spike
+  cancel-in-progress: true
+env:
+  DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
+  DEVICE: iPhone 17
+jobs:
+  check:
+    runs-on: xcode-27
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - name: App build
+        run: |
+          set -o pipefail
+          xcodebuild build -project Scribeline.xcodeproj -scheme Scribeline -destination "platform=iOS Simulator,name=$DEVICE,OS=latest" -derivedDataPath build -skipMacroValidation CODE_SIGNING_ALLOWED=NO 2>&1 | tee app.log | grep -E 'error:|warning: |\*\* ' | grep -v checkouts | cut -c1-500
+      - name: Package tests
+        if: always()
+        working-directory: Packages/ModelsFeature
+        run: |
+          set -o pipefail
+          xcodebuild test -scheme ModelsFeature -destination "platform=iOS Simulator,name=$DEVICE,OS=latest" -derivedDataPath ../../build -skipMacroValidation 2>&1 | tee ../../out.log | grep -E 'error|warning: |✔|✘|\*\* |Test case' | grep -v checkouts | cut -c1-600
+      - name: Conversion details
+        if: always()
+        run: grep -A200 'SPIKE' out.log | head -900 || true
+      - name: Screenshots
+        if: always()
+        run: |
+          udid=$(xcrun simctl list devices available --json | jq -r '[.devices | to_entries | sort_by(.key) | .[].value[] | select(.name == env.DEVICE)] | last.udid')
+          xcrun simctl bootstatus "$udid" -b
+          xcrun simctl install "$udid" build/Build/Products/Debug-iphonesimulator/Scribeline.app
+          mkdir screenshots
+          for style in light dark; do
+            xcrun simctl ui "$udid" appearance "$style"
+            for screen in empty library import detail; do
+              xcrun simctl launch --terminate-running-process "$udid" ch.orellbuehler.scribeline -sampleData -models "$screen"
+              sleep 14
+              xcrun simctl io "$udid" screenshot "screenshots/$screen-$style.png"
+            done
+          done
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: result
+          path: |
+            screenshots
+            out.log
+            app.log
