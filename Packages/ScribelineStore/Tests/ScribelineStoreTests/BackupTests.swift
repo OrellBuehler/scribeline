@@ -74,6 +74,25 @@ import Testing
     #expect(try await contents(of: database) == before)
   }
 
+  @Test func keepsContentThatMovedToANewStep() async throws {
+    let photo = try await database.write { db in
+      let file = try StoredFile.add(Data("photo".utf8), name: "photo.jpg", to: floor, in: db)
+      let photo = Photo(projectID: floor, fileID: file.id)
+      try Photo.insert { photo }.execute(db)
+      return photo
+    }
+    let before = try await contents(of: database)
+    let backup = try await database.makeBackup(in: folder)
+    try await database.write { db in
+      let step = Step(projectID: floor, title: "Added later")
+      try Step.insert { step }.execute(db)
+      try Photo.find(photo.id).update { $0.stepID = #bind(step.id) }.execute(db)
+    }
+    try FileManager.default.removeItem(at: folder.contentsFolder)
+    #expect(try await database.restore([floor], from: backup) == 0)
+    #expect(try await contents(of: database) == before)
+  }
+
   @Test func leavesOtherProjectsAlone() async throws {
     let backup = try await database.makeBackup(in: folder)
     try await database.write { db in
@@ -118,6 +137,35 @@ import Testing
     #expect(files == [new.id.uuidString.lowercased()])
   }
 
+  @Test func keepsFilesOfABackupThatIsNotDownloaded() async throws {
+    let now = Date(timeIntervalSince1970: 1_800_000_000)
+    let file = try await database.write { db in try StoredFile.add(Data("a".utf8), name: "a", to: floor, in: db) }
+    let kept = try await database.makeBackup(in: folder, at: now.addingTimeInterval(-86_400))
+    try await database.write { db in try StoredFile.find(file.id).delete().execute(db) }
+    let removed = try await database.makeBackup(in: folder, at: now)
+    let placeholder = folder.appending(path: ".\(kept.url.lastPathComponent).icloud")
+    try FileManager.default.moveItem(at: kept.url, to: placeholder)
+
+    await #expect(throws: (any Error).self) { try await removed.remove() }
+    #expect(FileManager.default.fileExists(atPath: removed.url.path))
+    try FileManager.default.copyItem(at: placeholder, to: kept.url)
+    try await removed.remove()
+    #expect(!FileManager.default.fileExists(atPath: removed.url.path))
+    #expect(try FileManager.default.contentsOfDirectory(atPath: folder.contentsFolder.path).count == 1)
+  }
+
+  @Test func keepsTheOpenBackup() async throws {
+    let now = Date(timeIntervalSince1970: 1_800_000_000)
+    let oldest = try await database.makeBackup(in: folder, at: now.addingTimeInterval(-100 * 86_400))
+    for week in 0..<8 {
+      try await database.makeBackup(in: folder, at: now.addingTimeInterval(Double(-week) * 7 * 86_400))
+    }
+    try await Backup.removeOld(in: folder, keeping: oldest, now: now)
+    #expect(try await oldest.projects().count == 2)
+    try await Backup.removeOld(in: folder, now: now)
+    #expect(!FileManager.default.fileExists(atPath: oldest.url.path))
+  }
+
   @Test func keepsDaysAndWeeks() {
     var calendar = Calendar(identifier: .iso8601)
     calendar.timeZone = .gmt
@@ -138,7 +186,7 @@ import Testing
   }
   #if canImport(CloudKit)
     @Test func restoredRecordsSyncAgain() async throws {
-      let syncEngine = try makeSyncEngine(for: database, startImmediately: false)
+      let syncEngine = try makeSyncEngine(for: database)
       let backup = try await database.makeBackup(in: folder)
       try await database.write { db in try Project.find(floor).delete().execute(db) }
       try await database.restore([floor], from: backup)
@@ -148,6 +196,20 @@ import Testing
           arguments: [floor.uuidString.lowercased()])
       }
       #expect(isDeleted == [false])
+      #expect(!syncEngine.isRunning)
+    }
+
+    @Test func everythingGoesToANewAccount() async throws {
+      let syncEngine = try makeSyncEngine(for: database)
+      try await database.write { db in
+        try Project.find(floor).update { $0.name = "Known to iCloud" }.execute(db)
+        try db.execute(sql: #"DELETE FROM "sqlitedata_icloud_pendingRecordZoneChanges""#)
+      }
+      try await database.sendEverythingToNewAccount()
+      let pending = try await database.write { db in
+        try Int.fetchOne(db, sql: #"SELECT count(*) FROM "sqlitedata_icloud_pendingRecordZoneChanges""#)
+      }
+      #expect(pending == 1)
       #expect(!syncEngine.isRunning)
     }
   #endif

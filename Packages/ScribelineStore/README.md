@@ -33,7 +33,7 @@ Deleting a record also deletes its files and clears links to it. Deleting a step
 
 Both parts are off until the person turns them on, and the app works fully without them.
 
-- **Sync** copies every change to the person's other devices, deletions included. The sync engine always exists, so it notes changes while it is stopped and sends them when it starts.
+- **Sync** copies every change to the person's other devices, deletions included. `bootstrapDatabase` creates the sync engine but does not start it. It notes changes while it is stopped and sends them when it starts. After a switch to another iCloud account, `sendEverythingToNewAccount()` uploads the projects again.
 - **Backups** are older versions in the app's iCloud Drive folder, one folder per device:
 
 ```swift
@@ -42,7 +42,7 @@ let backup = try await database.makeBackup(in: folder)
 let missing = try await database.restore([projectID], from: backup)
 ```
 
-A backup is a small copy of the database without file contents. The contents lie next to it in `Files`, once for all backups. `restore` puts a project back exactly as it was: it brings back what was deleted, removes what was added since, and leaves other projects alone. It returns how many files are not in the folder yet. `Backup.removeOld(in:)` keeps everything from the last two days, then the last 7 days and 8 weeks that have a backup.
+A backup is a small copy of the database without file contents. The contents lie next to it in `Files`, once for all backups. `restore` puts a project back exactly as it was: it brings back what was deleted, removes what was added since, and leaves other projects alone. It returns how many files are not in the folder yet. `Backup.removeOld(in:keeping:)` keeps everything from the last two days, then the last 7 days and 8 weeks that have a backup, and the backup that is open. It removes nothing if it cannot read one of the backups it keeps.
 
 Backups read the tables from the schema, so a new table is included as long as it belongs to a project through its foreign key. `coversEveryTable` fails if it does not.
 

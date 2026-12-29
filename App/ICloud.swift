@@ -2,13 +2,19 @@ import CloudKit
 import ScribelineStore
 import SwiftUI
 
-@Observable
+@MainActor @Observable
 final class ICloud: SyncEngineDelegate {
+  enum AccountChange {
+    case signedOut, switched
+  }
+
   var canSync = false
-  var didAccountChange = false
+  var accountChange: AccountChange?
   var isStorageFull = false
-  private(set) var isBackingUp = false
+  private(set) var isSignedIn = false
+  private(set) var hasDrive = false
   private(set) var problem: String?
+  @ObservationIgnored var openBackup: Backup?
 
   var syncs = UserDefaults.standard.bool(forKey: "syncsWithICloud") {
     didSet {
@@ -28,34 +34,73 @@ final class ICloud: SyncEngineDelegate {
     didSet { UserDefaults.standard.set(lastBackup, forKey: "lastBackup") }
   }
 
+  let device = UIDevice.current.identifierForVendor?.uuidString ?? "iPhone"
+  var isBusy: Bool { work != nil }
+
+  private var work: Task<Void, Never>?
+  @ObservationIgnored private var syncChange: Task<Void, Never>?
   @ObservationIgnored @Dependency(\.defaultDatabase) private var database
   @ObservationIgnored @Dependency(\.defaultSyncEngine) private var syncEngine
 
-  let device = UIDevice.current.identifierForVendor?.uuidString ?? "iPhone"
+  func updateAccount() async {
+    hasDrive = FileManager.default.ubiquityIdentityToken != nil
+    guard canSync else { return }
+    isSignedIn = (try? await CKContainer.default().accountStatus()) == .available
+  }
 
-  var isSignedIn: Bool { FileManager.default.ubiquityIdentityToken != nil }
+  func updateSync() {
+    changeSync { [self] in
+      if syncs { try await syncEngine.start() } else { syncEngine.stop() }
+    }
+  }
+
+  func keepProjects(after change: AccountChange) {
+    guard change == .switched else { return }
+    changeSync { [self] in
+      syncEngine.stop()
+      try await database.sendEverythingToNewAccount()
+      if syncs { try await syncEngine.start() }
+    }
+  }
+
+  func removeProjects() {
+    changeSync { [self] in
+      try await syncEngine.deleteLocalData()
+      if !syncs { syncEngine.stop() }
+    }
+  }
 
   func backUpIfDue() async {
-    guard backsUp, lastBackup.map({ Date().timeIntervalSince($0) > 20 * 3600 }) ?? true else { return }
+    guard backsUp, !isBusy, lastBackup.map({ Date().timeIntervalSince($0) > 20 * 3600 }) ?? true else { return }
     await backUp()
   }
 
   func backUp() async {
     problem = nil
     do {
-      try await saveBackup()
+      try await oneAtATime { [self] in
+        let folder = try await saveBackup()
+        await withErrorReporting {
+          try await Backup.removeOld(in: folder, keeping: openBackup)
+          try await Backup.freeLocalCopies(in: folder)
+        }
+      }
     } catch {
       problem = error.localizedDescription
     }
   }
 
   func restore(_ projectIDs: [Project.ID], from backup: Backup, savingFirst: Bool) async throws -> Int {
-    if savingFirst { try await saveBackup() }
-    return try await database.restore(projectIDs, from: backup)
+    try await oneAtATime { [self] in
+      if savingFirst { _ = try await saveBackup() }
+      return try await database.restore(projectIDs, from: backup)
+    }
   }
 
-  func removeLocalData() async {
-    await withErrorReporting { try await syncEngine.deleteLocalData() }
+  func delete(_ backup: Backup) async {
+    await withErrorReporting {
+      try await oneAtATime { try await backup.remove() }
+    }
   }
 
   func syncEngine(
@@ -63,9 +108,17 @@ final class ICloud: SyncEngineDelegate {
     accountChanged changeType: CKSyncEngine.Event.AccountChange.ChangeType
   ) async {
     switch changeType {
-    case .signOut, .switchAccounts: didAccountChange = true
-    case .signIn: break
-    @unknown default: break
+    case .signIn(let user):
+      let previous = UserDefaults.standard.string(forKey: "iCloudUser")
+      UserDefaults.standard.set(user.recordName, forKey: "iCloudUser")
+      if let previous, previous != user.recordName { keepProjects(after: .switched) }
+    case .switchAccounts(_, let user):
+      UserDefaults.standard.set(user.recordName, forKey: "iCloudUser")
+      accountChange = .switched
+    case .signOut:
+      accountChange = .signedOut
+    @unknown default:
+      break
     }
   }
 
@@ -74,30 +127,32 @@ final class ICloud: SyncEngineDelegate {
     Task { @MainActor in isStorageFull = true }
   }
 
-  private func updateSync() {
+  private func changeSync(_ change: @escaping @MainActor () async throws -> Void) {
     guard canSync else { return }
-    guard syncs else { return syncEngine.stop() }
-    Task {
-      guard syncs else { return }
-      await withErrorReporting { try await syncEngine.start() }
+    let previous = syncChange
+    syncChange = Task {
+      await previous?.value
+      await withErrorReporting { try await change() }
     }
   }
 
-  private func saveBackup() async throws {
-    guard !isBackingUp else { return }
-    isBackingUp = true
-    let activity = UIApplication.shared.beginBackgroundTask()
-    defer {
-      isBackingUp = false
-      UIApplication.shared.endBackgroundTask(activity)
+  private func oneAtATime<Result: Sendable>(_ body: @escaping @MainActor () async throws -> Result) async throws -> Result {
+    while let work { await work.value }
+    let task = Task {
+      defer { work = nil }
+      return try await body()
     }
+    work = Task { _ = await task.result }
+    let activity = UIApplication.shared.beginBackgroundTask()
+    defer { UIApplication.shared.endBackgroundTask(activity) }
+    return try await task.value
+  }
+
+  private func saveBackup() async throws -> URL {
     guard let folder = await Backup.folderInICloud(for: device) else { throw ICloudError.driveIsOff }
     try await database.makeBackup(in: folder)
     lastBackup = Date()
-    await withErrorReporting {
-      try await Backup.removeOld(in: folder)
-      try await Backup.freeLocalCopies(in: folder)
-    }
+    return folder
   }
 }
 
@@ -109,23 +164,42 @@ enum ICloudError: LocalizedError {
   }
 }
 
-extension View {
-  func iCloudAlerts(_ iCloud: ICloud) -> some View {
-    @Bindable var iCloud = iCloud
-    return
-      self
-      .alert("Your iCloud account changed", isPresented: $iCloud.didAccountChange) {
-        Button("Keep projects", role: .cancel) {}
-        Button("Remove from this iPhone", role: .destructive) {
-          Task { await iCloud.removeLocalData() }
+private struct ICloudAlerts: ViewModifier {
+  let isActive: Bool
+  @Environment(ICloud.self) private var iCloud
+
+  func body(content: Content) -> some View {
+    content
+      .alert(
+        "Your iCloud account changed",
+        isPresented: Binding { isActive && iCloud.accountChange != nil } set: { if !$0 { iCloud.accountChange = nil } },
+        presenting: iCloud.accountChange
+      ) { change in
+        Button("Keep projects", role: .cancel) { iCloud.keepProjects(after: change) }
+        Button("Remove from this iPhone", role: .destructive) { iCloud.removeProjects() }
+      } message: { change in
+        switch change {
+        case .signedOut:
+          Text("Do you want to keep the projects on this iPhone? If you remove them, changes that were not in iCloud yet are lost.")
+        case .switched:
+          Text(
+            "If you keep the projects on this iPhone, they are also added to the new account. If you remove them, changes that were not in iCloud yet are lost."
+          )
         }
-      } message: {
-        Text("Do you want to keep the projects on this iPhone? Projects in iCloud are not affected.")
       }
-      .alert("iCloud storage is full", isPresented: $iCloud.isStorageFull) {
+      .alert(
+        "iCloud storage is full",
+        isPresented: Binding { isActive && iCloud.isStorageFull } set: { if !$0 { iCloud.isStorageFull = false } }
+      ) {
         Button("OK", role: .cancel) {}
       } message: {
         Text("Changes stay on this iPhone and sync again once there is space.")
       }
+  }
+}
+
+extension View {
+  func iCloudAlerts(isActive: Bool = true) -> some View {
+    modifier(ICloudAlerts(isActive: isActive))
   }
 }

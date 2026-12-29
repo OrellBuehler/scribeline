@@ -27,7 +27,8 @@ struct RootView: View {
         }
         .navigationDestination(for: StepMeasurement.self) { StepMeasurementView($0) }
     }
-    .sheet(isPresented: $isShowingSettings) { SettingsView().tint(.ink) }
+    .iCloudAlerts(isActive: !isShowingSettings)
+    .sheet(isPresented: $isShowingSettings) { SettingsView().iCloudAlerts().tint(.ink) }
     .keepsRoomsInStep()
     .tint(.ink)
   }

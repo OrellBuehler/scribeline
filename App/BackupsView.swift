@@ -3,8 +3,8 @@ import ScribelineUI
 import SwiftUI
 
 struct BackupsView: View {
+  let list: BackupsInICloud
   @Environment(ICloud.self) private var iCloud
-  @State private var list = BackupsInICloud()
 
   var body: some View {
     List {
@@ -13,7 +13,7 @@ struct BackupsView: View {
     }
     .overlay {
       if list.backups.isEmpty {
-        if list.isLoading, iCloud.isSignedIn {
+        if list.isLoading {
           ProgressView()
         } else {
           ContentUnavailableView(
@@ -26,7 +26,6 @@ struct BackupsView: View {
     }
     .navigationTitle("Restore projects")
     .navigationBarTitleDisplayMode(.inline)
-    .task { await list.follow() }
   }
 
   @ViewBuilder private func section(_ title: LocalizedStringKey, backups: [Backup]) -> some View {
@@ -34,14 +33,10 @@ struct BackupsView: View {
       Section(title) {
         ForEach(backups) { backup in
           NavigationLink { BackupView(backup: backup) } label: {
-            VStack(alignment: .leading, spacing: Space.xs) {
-              Text(backup.madeAt, format: .dateTime.weekday(.wide).day().month(.wide).hour().minute())
-              if list.waitingToUpload.contains(backup.id) {
-                Text("Not in iCloud yet")
-                  .font(.subheadline)
-                  .foregroundStyle(.inkSecondary)
-              }
-            }
+            Text(backup.madeAt, format: .dateTime.weekday(.wide).day().month(.wide).hour().minute())
+          }
+          .swipeActions {
+            Button("Delete", systemImage: "trash", role: .destructive) { Task { await iCloud.delete(backup) } }
           }
         }
       }
@@ -91,6 +86,8 @@ private struct BackupView: View {
     }
     .navigationTitle(Text(backup.madeAt, format: .dateTime.day().month(.wide)))
     .navigationBarTitleDisplayMode(.inline)
+    .onAppear { iCloud.openBackup = backup }
+    .onDisappear { iCloud.openBackup = nil }
     .task {
       do {
         projects = try await backup.projects()
@@ -114,7 +111,7 @@ private struct BackupView: View {
     }
   }
 
-  private var isBusy: Bool { isRestoring || iCloud.isBackingUp }
+  private var isBusy: Bool { isRestoring || iCloud.isBusy }
 
   private func restore(_ projects: [Project], savingFirst: Bool) {
     isRestoring = true

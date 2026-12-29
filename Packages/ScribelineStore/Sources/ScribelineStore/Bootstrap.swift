@@ -14,10 +14,10 @@ extension DependencyValues {
   import OSLog
 
   extension DependencyValues {
-    public mutating func bootstrapDatabase(syncs: Bool, syncDelegate: (any SyncEngineDelegate)? = nil) throws -> Bool {
+    public mutating func bootstrapDatabase(syncDelegate: (any SyncEngineDelegate)? = nil) throws -> Bool {
       defaultDatabase = try appDatabase()
       do {
-        defaultSyncEngine = try makeSyncEngine(for: defaultDatabase, startImmediately: syncs, delegate: syncDelegate)
+        defaultSyncEngine = try makeSyncEngine(for: defaultDatabase, delegate: syncDelegate)
         return true
       } catch where context == .live {
         Logger(subsystem: "ch.orellbuehler.scribeline", category: "Sync").error("iCloud sync is not available: \(String(describing: error))")
@@ -28,7 +28,6 @@ extension DependencyValues {
 
   func makeSyncEngine(
     for database: any DatabaseWriter,
-    startImmediately: Bool? = nil,
     delegate: (any SyncEngineDelegate)? = nil
   ) throws -> SyncEngine {
     try SyncEngine(
@@ -49,8 +48,23 @@ extension DependencyValues {
       Part.self,
       Purchase.self,
       FloorCovering.self,
-      startImmediately: startImmediately,
+      startImmediately: false,
       delegate: delegate
     )
+  }
+
+  extension DatabaseWriter {
+    public func sendEverythingToNewAccount() async throws {
+      try await Task.detached {
+        try await write { db in
+          try db.execute(
+            sql: """
+              DELETE FROM "sqlitedata_icloud_metadata" WHERE "_isDeleted";
+              UPDATE "sqlitedata_icloud_metadata"
+              SET "lastKnownServerRecord" = NULL, "_lastKnownServerRecordAllFields" = NULL;
+              """)
+        }
+      }.value
+    }
   }
 #endif

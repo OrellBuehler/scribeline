@@ -107,13 +107,13 @@ extension DatabaseWriter {
           let tables = try RecordTable.all(in: db)
           let current = try RecordTable.keys(of: projectIDs, in: db)
           let saved = try RecordTable.keys(of: projectIDs, in: copy)
-          for table in tables.reversed() {
-            try table.delete(current[table.name, default: []].subtracting(saved[table.name, default: []]), in: db)
-          }
           for table in tables {
             for row in try table.rows(saved[table.name, default: []], in: copy) {
               try table.save(row, in: db)
             }
+          }
+          for table in tables.reversed() {
+            try table.delete(current[table.name, default: []].subtracting(saved[table.name, default: []]), in: db)
           }
         }
         var missing = 0
@@ -126,9 +126,11 @@ extension DatabaseWriter {
             missing += 1
             continue
           }
-          try db.execute(
-            sql: #"INSERT INTO "fileContents" ("storedFileID", "data") VALUES (?, ?)"#,
-            arguments: [id, try Data(contentsOf: url)])
+          try url.coordinatedRead { url in
+            try db.execute(
+              sql: #"INSERT INTO "fileContents" ("storedFileID", "data") VALUES (?, ?)"#,
+              arguments: [id, try Data(contentsOf: url)])
+          }
         }
         return missing
       }
@@ -137,30 +139,41 @@ extension DatabaseWriter {
 }
 
 extension Backup {
-  public static func removeOld(in folder: URL, now: Date = Date()) async throws {
-    let backups = try FileManager.default
-      .contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)
-      .compactMap(Backup.init)
-    let kept = kept(backups, now: now)
-    guard kept.count < backups.count else { return }
+  public static func removeOld(in folder: URL, keeping open: Backup? = nil, now: Date = Date()) async throws {
+    let backups = try all(in: folder)
+    try await remove(backups.subtracting(kept(backups, now: now)).filter { $0 != open }, from: folder)
+  }
 
+  public func remove() async throws {
+    try await Self.remove([self], from: folder)
+  }
+
+  private static func all(in folder: URL) throws -> Set<Backup> {
+    Set(
+      try FileManager.default.contentsOfDirectory(atPath: folder.path(percentEncoded: false)).compactMap {
+        Backup(url: folder.appending(path: $0.nameInICloud, directoryHint: .notDirectory))
+      })
+  }
+
+  private static func remove(_ removed: Set<Backup>, from folder: URL) async throws {
+    guard !removed.isEmpty else { return }
     var used: Set<String> = []
-    for backup in kept {
+    for backup in try all(in: folder).subtracting(removed) {
       used.formUnion(
         try await backup.withCopy { copy in
           try await copy.read { db in try String.fetchAll(db, sql: #"SELECT "id" FROM "storedFiles""#) }
         })
     }
-    for backup in backups where !kept.contains(backup) {
-      try FileManager.default.removeItem(at: backup.url)
+    for backup in removed {
+      try backup.url.removeFromICloud()
     }
-    for url in try FileManager.default.contentsOfDirectory(at: folder.contentsFolder, includingPropertiesForKeys: nil)
-    where !used.contains(url.nameInICloud) {
-      try FileManager.default.removeItem(at: url)
+    for name in try FileManager.default.contentsOfDirectory(atPath: folder.contentsFolder.path(percentEncoded: false)) {
+      let url = folder.contentsFolder.appending(path: name.nameInICloud, directoryHint: .notDirectory)
+      if !used.contains(url.lastPathComponent) { try url.removeFromICloud() }
     }
   }
 
-  static func kept(_ backups: [Backup], now: Date, calendar: Calendar = .current) -> Set<Backup> {
+  static func kept(_ backups: some Sequence<Backup>, now: Date, calendar: Calendar = .current) -> Set<Backup> {
     let newestFirst = backups.sorted { $0.madeAt > $1.madeAt }
     var kept = Set(newestFirst.filter { now.timeIntervalSince($0.madeAt) < 2 * 86_400 })
     for (component, count) in [(Calendar.Component.day, 7), (.weekOfYear, 8)] {
@@ -260,6 +273,12 @@ extension Set<String> {
   }
 }
 
+extension String {
+  fileprivate var nameInICloud: String {
+    hasPrefix(".") && hasSuffix(".icloud") ? String(dropFirst().dropLast(".icloud".count)) : self
+  }
+}
+
 extension URL {
   var contentsFolder: URL { appending(path: "Files", directoryHint: .isDirectory) }
 
@@ -271,8 +290,9 @@ extension URL {
     [self, placeholder].contains { FileManager.default.fileExists(atPath: $0.path(percentEncoded: false)) }
   }
 
-  var nameInICloud: String {
-    pathExtension == "icloud" ? String(deletingPathExtension().lastPathComponent.dropFirst()) : lastPathComponent
+  func removeFromICloud() throws {
+    let isPlaceholder = FileManager.default.fileExists(atPath: placeholder.path(percentEncoded: false))
+    try FileManager.default.removeItem(at: isPlaceholder ? placeholder : self)
   }
 
   func coordinatedRead(_ body: (URL) throws -> Void) throws {

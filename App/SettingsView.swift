@@ -5,6 +5,7 @@ import SwiftUI
 struct SettingsView: View {
   @Environment(ICloud.self) private var iCloud
   @Environment(\.dismiss) private var dismiss
+  @State private var list = BackupsInICloud()
 
   var body: some View {
     @Bindable var iCloud = iCloud
@@ -12,18 +13,23 @@ struct SettingsView: View {
       Form {
         Section {
           Toggle("Sync across devices", isOn: $iCloud.syncs)
-            .disabled(!iCloud.canSync)
+            .disabled(!iCloud.isSignedIn && !iCloud.syncs)
         } header: {
           Text("iCloud")
         } footer: {
-          Text("Projects, photos, plans and scans stay the same on all your devices. What you delete here is also deleted there.")
+          if iCloud.isSignedIn {
+            Text("Projects, photos, plans and scans stay the same on all your devices. What you delete here is also deleted there.")
+          } else {
+            Text("Sign in to iCloud in the Settings app to sync. Until then, everything stays on this iPhone.")
+          }
         }
 
         Section {
           Toggle("Daily backup", isOn: $iCloud.backsUp)
+            .disabled(!iCloud.hasDrive && !iCloud.backsUp)
           if iCloud.backsUp {
             LabeledContent("Last backup") {
-              if iCloud.isBackingUp {
+              if iCloud.isBusy {
                 ProgressView()
               } else if let lastBackup = iCloud.lastBackup {
                 Text(lastBackup, format: .dateTime.day().month().hour().minute())
@@ -32,23 +38,22 @@ struct SettingsView: View {
               }
             }
             Button("Back up now") { Task { await iCloud.backUp() } }
-              .disabled(iCloud.isBackingUp)
+              .disabled(iCloud.isBusy)
           }
-          NavigationLink("Restore projects") { BackupsView() }
+          NavigationLink("Restore projects") { BackupsView(list: list) }
         } footer: {
           VStack(alignment: .leading, spacing: Space.s) {
-            if let problem = iCloud.problem {
+            if let problem = iCloud.problem ?? list.uploadProblem {
               Label(problem, systemImage: "exclamationmark.triangle")
                 .foregroundStyle(.ink)
+            } else if list.filesToUpload > 0 {
+              Text("\(list.filesToUpload) files are not in iCloud yet.")
             }
-            Text("Keeps the last 7 days and 8 weeks in your iCloud, so you can bring back a deleted project or an earlier version.")
-          }
-        }
-
-        if !iCloud.isSignedIn {
-          Section {
-            Text("To use iCloud, sign in and turn on iCloud Drive in the Settings app. Without it, everything stays on this iPhone.")
-              .foregroundStyle(.inkSecondary)
+            if iCloud.hasDrive {
+              Text("Keeps the last 7 days and 8 weeks in your iCloud, so you can bring back a deleted project or an earlier version.")
+            } else {
+              Text("Turn on iCloud Drive in the Settings app to make backups.")
+            }
           }
         }
       }
@@ -60,6 +65,8 @@ struct SettingsView: View {
         }
       }
     }
+    .task { await iCloud.updateAccount() }
+    .task { await list.follow(for: iCloud.device) }
   }
 }
 
@@ -110,7 +117,8 @@ private struct ICloudOfferModifier: ViewModifier {
   func body(content: Content) -> some View {
     content
       .task {
-        guard !wasOffered, iCloud.canSync, iCloud.isSignedIn else { return }
+        await iCloud.updateAccount()
+        guard !wasOffered, iCloud.isSignedIn else { return }
         wasOffered = true
         isOffering = !iCloud.syncs && !iCloud.backsUp
       }

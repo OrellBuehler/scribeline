@@ -15,9 +15,10 @@ struct ScribelineApp: App {
         if ProcessInfo.processInfo.arguments.contains("-sampleData") {
           try $0.bootstrapSampleDatabase()
         } else {
-          iCloud.canSync = try $0.bootstrapDatabase(syncs: iCloud.syncs, syncDelegate: iCloud)
+          iCloud.canSync = try $0.bootstrapDatabase(syncDelegate: iCloud)
         }
       }
+      if iCloud.syncs { iCloud.updateSync() }
       startupError = nil
     } catch {
       startupError = error
@@ -34,7 +35,6 @@ struct ScribelineApp: App {
         )
       } else {
         RootView()
-          .iCloudAlerts(iCloud)
           .offersICloud(iCloud)
           .environment(iCloud)
           .task {
@@ -42,7 +42,9 @@ struct ScribelineApp: App {
             try? await database.removeCachedFilesWithoutRecord()
           }
           .task(id: scenePhase) {
-            if scenePhase == .active { await iCloud.backUpIfDue() }
+            guard scenePhase == .active else { return }
+            await iCloud.updateAccount()
+            await iCloud.backUpIfDue()
           }
       }
     }
