@@ -12,7 +12,7 @@ let package = Package(
   ],
   targets: [
     .target(name: "ExportData", dependencies: ["ScribelineStore", "ZIPFoundation"]),
-    .testTarget(name: "ExportDataTests", dependencies: ["ExportData"]),
+    .testTarget(name: "ExportDataTests", dependencies: ["ExportData"], resources: [.copy("Fixtures")]),
   ]
 )
 

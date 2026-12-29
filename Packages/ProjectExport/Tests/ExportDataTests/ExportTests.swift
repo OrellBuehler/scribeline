@@ -139,15 +139,15 @@ import ZIPFoundation
   @Test func failsForADeletedProject() async throws {
     await #expect(throws: CocoaError.self) { try await database.exportProject(UUID(), in: folder) }
   }
+}
 
-  private func unzip(_ url: URL) throws -> [String: Data] {
-    let zip = try Archive(url: url, accessMode: .read)
-    var entries: [String: Data] = [:]
-    for entry in zip {
-      var data = Data()
-      _ = try zip.extract(entry) { data.append($0) }
-      #expect(entries.updateValue(data, forKey: entry.path) == nil)
-    }
-    return entries
+func unzip(_ url: URL) throws -> [String: Data] {
+  let zip = try Archive(url: url, accessMode: .read)
+  var entries: [String: Data] = [:]
+  for entry in zip {
+    var data = Data()
+    _ = try zip.extract(entry) { data.append($0) }
+    #expect(entries.updateValue(data, forKey: entry.path) == nil)
   }
+  return entries
 }

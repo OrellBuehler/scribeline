@@ -272,14 +272,15 @@ import Testing
 
   @Test func namesCannotLeaveTheFolder() async throws {
     let files = try await database.write { db in
-      try ["../../escape.txt", "textures/oak.png", ".."].map {
+      try ["../../escape.txt", "textures/oak.png", "..", "../\u{301}accent.txt"].map {
         try StoredFile.add(Data(), name: $0, to: SampleData.floor.id, in: db)
       }
     }
     let folder = URL.temporaryDirectory.appending(path: UUID().uuidString, directoryHint: .isDirectory)
     let urls = try #require(try await database.copyFiles(files.map(\.id), to: folder))
-    #expect(urls.map { $0.path(percentEncoded: false).replacing(folder.path(percentEncoded: false), with: "") }
-      == ["escape.txt", "textures/oak.png", files[2].id.uuidString])
+    let start = folder.path(percentEncoded: false).unicodeScalars.count
+    #expect(urls.map { String($0.path(percentEncoded: false).unicodeScalars.dropFirst(start)) }
+      == ["escape.txt", "textures/oak.png", files[2].id.uuidString, "\u{301}accent.txt"])
   }
 
   #if canImport(CloudKit)
