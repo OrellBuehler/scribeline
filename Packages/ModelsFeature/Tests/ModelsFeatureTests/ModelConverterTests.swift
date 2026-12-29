@@ -1,0 +1,54 @@
+import Foundation
+import RealityKit
+import ScribelineStore
+import Testing
+@testable import ModelsFeature
+
+@MainActor
+struct ModelConverterTests {
+  nonisolated static let sources: [@Sendable (URL) throws -> URL] = [BoxFiles.obj, BoxFiles.binarySTL, BoxFiles.asciiSTL]
+
+  @Test(arguments: sources.indices, ModelUnit.choices)
+  func keepsRealSize(source: Int, unit: ModelUnit) async throws {
+    let folder = try BoxFiles.folder()
+    let file = try Self.sources[source](folder)
+    let output = folder.appending(path: "out.usdz")
+    let size = try await ModelConverter.convert(file, unit: unit, upAxis: .y, to: output)
+    let scale = unit.meters
+    #expect(size.matches(ModelSize(width: .meters(100 * scale), depth: .meters(300 * scale), height: .meters(200 * scale))))
+  }
+
+  @Test func turnsZUpModelsUpright() async throws {
+    let folder = try BoxFiles.folder()
+    let output = folder.appending(path: "out.usdz")
+    let size = try await ModelConverter.convert(BoxFiles.binarySTL(in: folder), unit: .millimeters, upAxis: .z, to: output)
+    #expect(size.matches(ModelSize(width: .millimeters(100), depth: .millimeters(200), height: .millimeters(300))))
+    #expect(size.formatted == "100 × 200 × 300\u{00A0}mm")
+  }
+
+  @Test func keepsOBJColours() async throws {
+    let folder = try BoxFiles.folder()
+    let output = folder.appending(path: "out.usdz")
+    _ = try await ModelConverter.convert(BoxFiles.obj(in: folder), unit: .millimeters, upAxis: .y, to: output)
+    let colours = try await materials(in: Entity(contentsOf: output)).compactMap { material -> [Int]? in
+      guard let tint = (material as? PhysicallyBasedMaterial)?.baseColor.tint else { return nil }
+      var red: CGFloat = 0, green: CGFloat = 0, blue: CGFloat = 0
+      tint.getRed(&red, green: &green, blue: &blue, alpha: nil)
+      return [red, green, blue].map { Int($0.rounded()) }
+    }
+    #expect(Set(colours) == [[1, 0, 0], [0, 0, 1]])
+  }
+
+  @Test func rejectsFilesWithoutAShape() async throws {
+    let folder = try BoxFiles.folder()
+    let file = folder.appending(path: "empty.stl")
+    try Data("not a model".utf8).write(to: file)
+    await #expect(throws: ModelImportError.unreadable) {
+      try await ModelConverter.convert(file, unit: .millimeters, upAxis: .y, to: folder.appending(path: "out.usdz"))
+    }
+  }
+
+  private func materials(in entity: Entity) -> [any RealityKit.Material] {
+    (entity.components[ModelComponent.self]?.materials ?? []) + entity.children.flatMap { materials(in: $0) }
+  }
+}
