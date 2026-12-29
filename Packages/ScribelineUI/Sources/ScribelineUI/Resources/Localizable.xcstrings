@@ -8,6 +8,12 @@
             "state" : "translated",
             "value" : "%1$@ %2$@, bestätigt, %3$@"
           }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ %2$@, confirmed, %3$@"
+          }
         }
       }
     },
@@ -17,6 +23,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$lld von %2$lld Schritten erledigt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld of %2$lld steps done"
           }
         }
       }
@@ -28,6 +40,12 @@
             "state" : "translated",
             "value" : "etwa %1$@ %2$@, geschätzt"
           }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "about %1$@ %2$@, estimated"
+          }
         }
       }
     },
@@ -37,6 +55,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "etwa %1$@ %2$@, geschätzt, %3$@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "about %1$@ %2$@, estimated, %3$@"
           }
         }
       }

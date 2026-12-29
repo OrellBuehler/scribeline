@@ -398,6 +398,12 @@
             "state" : "translated",
             "value" : "Möglich sind Längen von %1$@ bis %2$@ m."
           }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Lengths go from %1$@ to %2$@ m."
+          }
         }
       }
     },
@@ -777,6 +783,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Das ist keine Länge in %1$@. Der feinste Schritt ist %2$@."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "This is not a length in %1$@. The finest step is %2$@."
           }
         }
       }

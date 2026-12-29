@@ -8,6 +8,12 @@
             "state" : "translated",
             "value" : "%1$lld von %2$lld"
           }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld of %2$lld"
+          }
         }
       }
     },
@@ -17,6 +23,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$lld von %2$lld Schritten erledigt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld of %2$lld steps done"
           }
         }
       }
@@ -855,7 +867,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Montiere die Schubladenschienen vor den Einlegeböden darüber. Befestige Kleiderstangen an den Seiten oder hänge sie an einen festen Boden."
+            "value" : "Montiere die Schubladenschienen vor den Einlegeböden darüber. Befestige Kleiderstangen an den Seiten oder hänge sie an einen fest montierten Einlegeboden."
           }
         }
       }
@@ -2167,6 +2179,12 @@
             "state" : "translated",
             "value" : "Schritt %1$lld von %2$lld"
           }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Step %1$lld of %2$lld"
+          }
         }
       }
     },
@@ -2435,7 +2453,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ja, es ist sicher, weiterzumachen"
+            "value" : "Ja, ich kann gefahrlos weitermachen"
           }
         }
       }

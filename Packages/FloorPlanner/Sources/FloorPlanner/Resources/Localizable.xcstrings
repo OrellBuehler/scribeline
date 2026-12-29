@@ -768,6 +768,12 @@
             "state" : "translated",
             "value" : "Du hast %1$@ gekauft, und dieser Verlegeplan braucht %2$@."
           }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "You bought %1$@, and this layout needs %2$@."
+          }
         }
       }
     },

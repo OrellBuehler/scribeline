@@ -8,6 +8,12 @@
             "state" : "translated",
             "value" : "%1$@, etwa %2$@ %3$@, geschätzt"
           }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@, about %2$@ %3$@, estimated"
+          }
         }
       }
     },

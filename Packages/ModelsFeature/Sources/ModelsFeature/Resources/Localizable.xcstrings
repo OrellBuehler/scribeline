@@ -408,6 +408,12 @@
             "state" : "translated",
             "value" : "Breite %1$@, Tiefe %2$@, Höhe %3$@"
           }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Width %1$@, depth %2$@, height %3$@"
+          }
         }
       }
     },

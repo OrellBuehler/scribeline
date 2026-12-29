@@ -18,6 +18,12 @@
             "state" : "translated",
             "value" : "Als ZIP exportieren"
           }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Export as ZIP"
+          }
         }
       }
     },

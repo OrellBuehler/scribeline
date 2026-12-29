@@ -286,6 +286,12 @@
             "state" : "translated",
             "value" : "Ecke zwischen Wand %1$@ und Wand %2$@"
           }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Corner between wall %1$@ and wall %2$@"
+          }
         }
       }
     },

@@ -47,7 +47,7 @@ func everyTextIsInGerman(template: ProjectTemplate) throws {
   let german = try #require(Bundle(path: path))
   for step in template.steps {
     for text in [step.title, step.instructions] + step.measurements + [step.warning].compactMap(\.self) {
-      #expect(german.localizedString(forKey: text, value: "", table: nil) != "", "\(text)")
+      #expect(german.localizedString(forKey: text, value: "missing", table: nil) != "missing", "\(text)")
     }
   }
 }
