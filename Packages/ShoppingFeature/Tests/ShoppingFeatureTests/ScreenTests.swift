@@ -26,7 +26,7 @@ struct ScreenTests {
   }
 
   @Test func listWithLargeText() async throws {
-    try await render("list-large", size: .accessibility2) { ShoppingListView(projectID: SampleData.floor.id) }
+    try await render("list-large", size: .accessibilityLarge) { ShoppingListView(projectID: SampleData.floor.id) }
   }
 
   @Test func emptyList() async throws {
@@ -66,7 +66,7 @@ struct ScreenTests {
   }
 
   private func render(
-    _ name: String, scheme: ColorScheme = .light, size: DynamicTypeSize = .large, @ViewBuilder content: () -> some View
+    _ name: String, scheme: ColorScheme = .light, size: UIContentSizeCategory = .large, @ViewBuilder content: () -> some View
   ) async throws {
     try await withDependencies {
       try $0.bootstrapSampleDatabase()
@@ -76,17 +76,24 @@ struct ScreenTests {
       let root = content()
       let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 402, height: 874))
       window.overrideUserInterfaceStyle = scheme == .dark ? .dark : .light
-      window.rootViewController = UIHostingController(rootView: NavigationStack { root }.dynamicTypeSize(size).tint(.ink))
+      window.traitOverrides.preferredContentSizeCategory = size
+      window.rootViewController = UIHostingController(rootView: NavigationStack { root }.tint(.ink))
       window.isHidden = false
       window.layoutIfNeeded()
       try await Task.sleep(for: .seconds(1))
       window.layoutIfNeeded()
-      let image = UIGraphicsImageRenderer(bounds: window.bounds).image { _ in
-        window.drawHierarchy(in: window.bounds, afterScreenUpdates: true)
-      }
+      let image = UIGraphicsImageRenderer(bounds: window.bounds).image { window.layer.render(in: $0.cgContext) }
+      #expect(isDrawn(image))
       guard let folder = ProcessInfo.processInfo.environment["GALLERY_DIR"] else { return }
       try image.pngData()?.write(to: URL(filePath: folder).appending(path: "\(name).png"))
     }
+  }
+
+  private func isDrawn(_ image: UIImage) -> Bool {
+    let size = CGSize(width: 40, height: 80)
+    let small = UIGraphicsImageRenderer(size: size).image { _ in image.draw(in: CGRect(origin: .zero, size: size)) }
+    guard let bytes = small.cgImage?.dataProvider?.data as Data? else { return false }
+    return Set(bytes).count > 16
   }
 }
 #endif
