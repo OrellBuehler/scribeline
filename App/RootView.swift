@@ -2,6 +2,7 @@ import FloorPlanner
 import MeasurementsFeature
 import ModelsFeature
 import PlansFeature
+import ProjectExport
 import ProjectsFeature
 import RoomScanFeature
 import ScribelineStore
@@ -10,18 +11,26 @@ import SwiftUI
 
 struct RootView: View {
   @State private var path = NavigationPath()
+  @State private var exporting: Project?
   @Dependency(\.defaultDatabase) private var database
 
   var body: some View {
     NavigationStack(path: $path) {
-      ProjectsView { ProjectLinks(project: $0) } roomPlan: { PlanThumbnail($0) }
-        .navigationDestination(for: Destination.self, destination: view)
-        .navigationDestination(for: Room.self) { room in
-          RoomPlanScreen(roomID: room.id) { MeasureAgainView($0) }
-        }
-        .navigationDestination(for: StepMeasurement.self) { StepMeasurementView($0) }
+      ProjectsView { project in
+        ProjectLinks(project: project)
+      } roomPlan: { shape in
+        PlanThumbnail(shape)
+      } menu: { project in
+        Button("Export as ZIP", systemImage: "square.and.arrow.up") { exporting = project }
+      }
+      .navigationDestination(for: Destination.self, destination: view)
+      .navigationDestination(for: Room.self) { room in
+        RoomPlanScreen(roomID: room.id) { MeasureAgainView($0) }
+      }
+      .navigationDestination(for: StepMeasurement.self) { StepMeasurementView($0) }
     }
     .keepsRoomsInStep()
+    .sheet(item: $exporting) { ExportView(project: $0) }
     .tint(.ink)
   }
 
