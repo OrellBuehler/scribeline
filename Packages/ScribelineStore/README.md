@@ -23,11 +23,11 @@ let url = try await database.fileURL(for: file.id)
 
 - Inside a write, `StoredFile.add(data, name:, to:, in: db)` saves a file and the record that uses it together.
 - `copyFiles(_:to:)` puts several files into one folder and keeps relative names such as `textures/oak.png`, which an OBJ needs.
-- File contents live in their own table, so they sync like everything else. `fileURL(for:)` returns a cached copy. Never write to it.
+- File contents live in their own table, so they sync like everything else. `fileURL(for:)` returns a cached copy. Never write to it. It returns `nil` while iCloud has not delivered the content yet.
 
 ## Deleting
 
-Deleting a record also deletes its files and clears links to it. A PDF stays until its last plan is gone. A file belongs to one record, except for plans that share a PDF.
+Deleting a record also deletes its files and clears links to it. Deleting a step deletes its photos. Deleting a room keeps its steps, plans and measurements. A PDF stays until its last plan is gone. A file belongs to one record, except for plans that share a PDF.
 
 ## Previews and tests
 

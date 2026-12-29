@@ -107,10 +107,14 @@ import Testing
     }
   }
 
-  @Test func deletingStepRemovesItsLinks() throws {
+  @Test func deletingStepRemovesItsLinksAndPhotos() throws {
     try database.write { db in
+      let file = try StoredFile.add(Data("photo".utf8), name: "photo.jpg", to: SampleData.floor.id, in: db)
+      try Photo.insert { Photo(projectID: SampleData.floor.id, stepID: SampleData.steps[1].id, fileID: file.id) }.execute(db)
       try Step.find(SampleData.steps[1].id).delete().execute(db)
       #expect(try StepDependency.fetchAll(db) == [SampleData.dependencies[2]])
+      #expect(try Photo.fetchCount(db) == 0)
+      #expect(try StoredFile.fetchCount(db) == 0)
     }
   }
 
@@ -170,13 +174,19 @@ import Testing
     try Data("hello".utf8).write(to: source)
     let file = try await database.addFile(at: source, name: "note.txt", to: SampleData.floor.id)
     #expect(file.byteCount == 5)
-    let url = try await database.fileURL(for: file.id)
+    let url = try #require(try await database.fileURL(for: file.id))
     #expect(url.lastPathComponent == "note.txt")
     #expect(try String(contentsOf: url, encoding: .utf8) == "hello")
     try await database.write { db in try StoredFile.find(file.id).delete().execute(db) }
     try await database.removeCachedFilesWithoutRecord()
     #expect(!FileManager.default.fileExists(atPath: url.path(percentEncoded: false)))
-    await #expect(throws: CocoaError.self) { try await database.fileURL(for: file.id) }
+    #expect(try await database.fileURL(for: file.id) == nil)
+  }
+
+  @Test func fileWithoutContentIsNotAvailableYet() async throws {
+    let file = StoredFile(projectID: SampleData.floor.id, name: "photo.jpg", byteCount: 5)
+    try await database.write { db in try StoredFile.insert { file }.execute(db) }
+    #expect(try await database.fileURL(for: file.id) == nil)
   }
 
   @Test func namesCannotLeaveTheFolder() async throws {
@@ -186,7 +196,7 @@ import Testing
       }
     }
     let folder = URL.temporaryDirectory.appending(path: UUID().uuidString, directoryHint: .isDirectory)
-    let urls = try await database.copyFiles(files.map(\.id), to: folder)
+    let urls = try #require(try await database.copyFiles(files.map(\.id), to: folder))
     #expect(urls.map { $0.path(percentEncoded: false).replacing(folder.path(percentEncoded: false), with: "") }
       == ["escape.txt", "textures/oak.png", files[2].id.uuidString])
   }
