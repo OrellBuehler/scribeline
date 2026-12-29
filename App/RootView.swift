@@ -10,17 +10,24 @@ import SwiftUI
 
 struct RootView: View {
   @State private var path = NavigationPath()
+  @State private var isShowingSettings = false
   @Dependency(\.defaultDatabase) private var database
 
   var body: some View {
     NavigationStack(path: $path) {
       ProjectsView { ProjectLinks(project: $0) } roomPlan: { PlanThumbnail($0) }
+        .toolbar {
+          ToolbarItem(placement: .topBarLeading) {
+            Button("Settings", systemImage: "gearshape") { isShowingSettings = true }
+          }
+        }
         .navigationDestination(for: Destination.self, destination: view)
         .navigationDestination(for: Room.self) { room in
           RoomPlanScreen(roomID: room.id) { MeasureAgainView($0) }
         }
         .navigationDestination(for: StepMeasurement.self) { StepMeasurementView($0) }
     }
+    .sheet(isPresented: $isShowingSettings) { SettingsView().tint(.ink) }
     .keepsRoomsInStep()
     .tint(.ink)
   }

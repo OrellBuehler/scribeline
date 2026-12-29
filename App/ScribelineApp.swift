@@ -3,18 +3,19 @@ import SwiftUI
 
 @main
 struct ScribelineApp: App {
-  @State private var sync: SyncMonitor
+  @State private var iCloud: ICloud
+  @Environment(\.scenePhase) private var scenePhase
   private let startupError: (any Error)?
 
   init() {
-    let sync = SyncMonitor()
-    _sync = State(initialValue: sync)
+    let iCloud = ICloud()
+    _iCloud = State(initialValue: iCloud)
     do {
       try prepareDependencies {
         if ProcessInfo.processInfo.arguments.contains("-sampleData") {
           try $0.bootstrapSampleDatabase()
         } else {
-          try $0.bootstrapDatabase(syncDelegate: sync)
+          iCloud.canSync = try $0.bootstrapDatabase(syncs: iCloud.syncs, syncDelegate: iCloud)
         }
       }
       startupError = nil
@@ -33,10 +34,15 @@ struct ScribelineApp: App {
         )
       } else {
         RootView()
-          .syncAlerts(sync)
+          .iCloudAlerts(iCloud)
+          .offersICloud(iCloud)
+          .environment(iCloud)
           .task {
             @Dependency(\.defaultDatabase) var database
             try? await database.removeCachedFilesWithoutRecord()
+          }
+          .task(id: scenePhase) {
+            if scenePhase == .active { await iCloud.backUpIfDue() }
           }
       }
     }
