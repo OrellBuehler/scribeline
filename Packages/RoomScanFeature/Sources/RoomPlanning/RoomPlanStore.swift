@@ -76,7 +76,7 @@ public enum RoomPlanStore {
     }
     for row in state.measurements {
       guard let previous = before[row.id] else {
-        try MeasuredLength.insert { row }.execute(db)
+        if row.placement?.belongsToRoomPlan == true { try MeasuredLength.insert { row }.execute(db) }
         continue
       }
       guard previous != row else { continue }

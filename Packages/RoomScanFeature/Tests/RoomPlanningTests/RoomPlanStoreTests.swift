@@ -58,6 +58,14 @@ import Testing
       #expect(try rows(db).contains { $0.id == other.id })
       #expect(try rows(db).count == state.measurements.count + 1)
       #expect(try Room.find(room.id).fetchOne(db)?.shape == state.draft.shape)
+
+      try RoomPlanStore.save(loaded, replacing: state, in: db)
+      #expect(try rows(db).count == state.measurements.count + 2)
+      #expect(try #require(try RoomPlanStore.load(room.id, in: db)).isSame(as: loaded))
+      try RoomPlanStore.save(state, replacing: loaded, in: db)
+      try MeasuredLength.find(other.id).delete().execute(db)
+      try RoomPlanStore.save(loaded, replacing: state, in: db)
+      #expect(try !rows(db).contains { $0.id == other.id })
     }
   }
 
@@ -125,6 +133,63 @@ import Testing
       let state = try #require(try RoomPlanStore.load(SampleData.livingRoom.id, in: db))
       #expect(state.isConfirmed(.wallLength(state.draft.walls[0].id)))
       #expect(state.draft.walls.flatMap(\.openings).count == 2)
+    }
+  }
+
+  @MainActor @Test func theScreenAndTheDatabaseStayInStep() throws {
+    var generator = SeededGenerator(state: 21)
+    for _ in 0..<15 {
+      try database.write { db in
+        try MeasuredLength.where { $0.roomID.eq(room.id) }.delete().execute(db)
+        try RoomPlanStore.create(try scan(), scan: nil, in: db)
+      }
+      let model = RoomPlanModel(try #require(try database.read { try RoomPlanStore.load(room.id, in: $0) })) { old, new in
+        try database.write { try RoomPlanStore.save(new, replacing: old, in: $0) }
+      }
+      var others = Set<UUID>()
+      func arrive(_ row: MeasuredLength) throws {
+        let state = try database.write { db in
+          try MeasuredLength.insert { row }.execute(db)
+          return try RoomPlanStore.refresh(room.id, in: db)
+        }
+        model.reload(try #require(state))
+      }
+      for _ in 0..<20 {
+        let wall = model.draft.walls.randomElement(using: &generator)!.id
+        switch Int.random(in: 0..<10, using: &generator) {
+        case 0: model.add(.window, to: wall)
+        case 1: model.splitWall(wall)
+        case 2:
+          model.selection = .corner(wall)
+          model.deleteSelection()
+        case 3: model.nudge(.wall(wall), by: Double.random(in: -200...200, using: &generator))
+        case 4: model.undo()
+        case 5:
+          model.undo()
+          model.redo()
+        case 6, 7:
+          let row = MeasuredLength(projectID: room.projectID, roomID: room.id, length: .meters(1), source: .lidarPhoto)
+          others.insert(row.id)
+          try arrive(row)
+        default:
+          let placement = model.state.placements.randomElement(using: &generator)!
+          let isInSheet = Int.random(in: 0..<4, using: &generator) > 0
+          if isInSheet { _ = model.storedRow(for: placement) }
+          let value = model.state.value(of: placement)! + Double.random(in: -300...300, using: &generator)
+          try arrive(MeasuredLength(
+            projectID: room.projectID, roomID: room.id, replacesID: model.state.current(placement)?.id,
+            length: .millimeters(max(value, 100).rounded()), source: .tape, placement: placement
+          ))
+          model.endMeasuring()
+        }
+        #expect(!model.saveFailed)
+        let (stored, ids) = try database.read { db in
+          (try RoomPlanStore.load(room.id, in: db), Set(try rows(db).map(\.id)))
+        }
+        let isSame = try #require(stored).isSame(as: model.state)
+        #expect(isSame)
+        #expect(ids.isSuperset(of: others))
+      }
     }
   }
 }
