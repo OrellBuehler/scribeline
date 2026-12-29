@@ -109,6 +109,7 @@ public struct StepRow: View {
     }
     .padding(.vertical, Space.m + StepMarker.inset)
     .padding(.leading, lineHeight + 2 * StepMarker.inset + Space.m)
+    .fixedSize(horizontal: false, vertical: true)
     .background(alignment: .leading) {
       rail.accessibilityHidden(true)
     }

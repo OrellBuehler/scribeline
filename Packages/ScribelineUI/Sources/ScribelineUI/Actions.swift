@@ -5,17 +5,23 @@ public struct ActionButtonStyle: ButtonStyle {
   @Environment(\.isEnabled) private var isEnabled
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
+  private var labelColor: Color {
+    guard isEnabled else { return .inkSecondary }
+    return isMain ? .onAction : .ink
+  }
+
   public func makeBody(configuration: Configuration) -> some View {
     configuration.label
       .font(isMain ? .title3.weight(.semibold) : .body.weight(.semibold))
-      .foregroundStyle(isMain ? .onAction : .ink)
+      .foregroundStyle(labelColor)
       .multilineTextAlignment(.center)
       .padding(.horizontal, Space.xl)
       .padding(.vertical, Space.s)
       .frame(maxWidth: .infinity, minHeight: isMain ? TouchTarget.main : TouchTarget.minimum)
-      .background(isMain ? .action : .sunken, in: .capsule)
+      .fixedSize(horizontal: false, vertical: true)
+      .background(isMain && isEnabled ? .action : .sunken, in: .capsule)
       .contentShape(.capsule)
-      .opacity(isEnabled ? (configuration.isPressed ? 0.8 : 1) : 0.4)
+      .opacity(configuration.isPressed ? 0.8 : 1)
       .scaleEffect(configuration.isPressed && !reduceMotion ? 0.98 : 1)
       .animation(.snappy(duration: 0.15), value: configuration.isPressed)
   }
