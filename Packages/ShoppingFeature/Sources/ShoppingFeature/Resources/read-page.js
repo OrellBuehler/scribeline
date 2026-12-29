@@ -82,16 +82,19 @@ const rank = (node) => {
   return isOtherVariant ? -1 : top;
 };
 const headings = [...document.querySelectorAll("h1")].map((heading) => words(heading.textContent));
-const isNamed = (node) => {
-  const name = words(plain(text(node.name)));
-  return [words(document.title), ...headings].some((one) => (name.length > 3 && one.includes(name)) || (one.length > 3 && name.includes(one)));
+const nameOf = (node) => words(plain(text(node.name)));
+const nameRank = (node) => {
+  const name = nameOf(node);
+  if (headings.includes(name)) return 2;
+  return name.length > 3 && [words(document.title), ...headings].some((one) => one.includes(name)) ? 1 : 0;
 };
 const here = highest(products, rank);
-const possible = here.length > 0 ? here : products.filter((node) => rank(node) === 0 || isNamed(node));
-const named = possible.filter(isNamed);
-const candidates = possible.length > 1 && (named.length > 0 || here.length === 0) ? named : possible;
-const product = candidates[0];
-const isCertain = new Set(candidates.map((node) => String(codes(node)))).size === 1;
+const possible = here.length > 0 ? here : products.filter((node) => rank(node) === 0 || nameRank(node) === 2);
+const named = highest(possible, nameRank);
+const likely = named.length > 0 ? named : here.length > 0 || possible.length === 1 ? possible : [];
+const candidates = new Set(likely.map(nameOf)).size === 1 ? likely : [];
+const isCertain = named.length > 0 || here.length > 0;
+const pick = (read) => candidates.map(read).find((value) => value != null);
 
 const meta = (...names) => {
   for (const name of names) {
@@ -99,27 +102,31 @@ const meta = (...names) => {
     if (content) return content;
   }
 };
-const allOffers = isCertain ? flatOffers(product) : [];
-const placed = highest(allOffers, (offer) => (isAddress(offer.url) ? fit(offer.url) : 0));
-const codesOf = (some) => [...new Set(some.flatMap(codes))];
-const offers = placed.length > 0 ? placed : codesOf(allOffers).length <= 1 ? allOffers : [];
-const inOffers = (read) => offers.map(read).find((value) => value != null);
-const offerCodes = codesOf(offers);
-const image = list(product?.image)[0];
-const brand = list(product?.brand)[0];
+const placedOffers = (node) => highest(flatOffers(node), (offer) => (isAddress(offer.url) ? fit(offer.url) : 0));
+const shownOffers = candidates.flatMap((node) => {
+  const placed = placedOffers(node);
+  if (placed.length > 0) return placed;
+  const all = flatOffers(node);
+  return new Set(all.flatMap(codes).map((code) => code.replace(/^0+/, ""))).size > 1 ? [] : all;
+});
+const shownCodes = candidates.flatMap((node) => {
+  const placed = placedOffers(node).flatMap(codes);
+  return placed.length > 0 ? placed : [...codes(node), ...flatOffers(node).flatMap(codes)];
+});
+const inOffers = (read) => shownOffers.map(read).find((value) => value != null);
+const image = pick((node) => list(node.image)[0]);
+const brand = pick((node) => list(node.brand)[0]);
 
 return JSON.stringify({
   address: location.href,
   title: plain(meta("og:title") ?? document.title),
   siteName: meta("og:site_name"),
-  hasProduct: product != null,
-  name: plain(text(product?.name)),
+  hasProduct: candidates.length > 0,
+  name: plain(pick((node) => text(node.name))),
   brand: plain(text(brand?.name ?? brand) ?? meta("product:brand")),
-  description: plain(text(product?.description) ?? meta("og:description", "description")),
-  articleNumber: inOffers((offer) => text(offer.sku)) ?? text(product?.sku) ?? text(product?.mpn) ?? meta("product:retailer_item_id"),
-  codes: isCertain
-    ? [...(offerCodes.length === 1 ? offerCodes : codes(product)), meta("product:ean", "product:gtin")].filter(Boolean)
-    : [],
+  description: plain(pick((node) => text(node.description)) ?? meta("og:description", "description")),
+  articleNumber: inOffers((offer) => text(offer.sku)) ?? pick((node) => text(node.sku) ?? text(node.mpn)) ?? meta("product:retailer_item_id"),
+  codes: [...new Set([...(isCertain ? shownCodes : []), meta("product:ean", "product:gtin")])].filter(Boolean),
   price:
     inOffers((offer) => text(offer.price) ?? text(list(offer.priceSpecification)[0]?.price) ?? text(offer.lowPrice)) ??
     meta("product:price:amount", "og:price:amount"),

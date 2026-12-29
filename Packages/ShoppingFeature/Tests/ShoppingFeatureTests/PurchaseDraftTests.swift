@@ -54,37 +54,56 @@ struct PurchaseDraftTests {
       try Purchase.insert { packs }.execute(db)
       try Purchase.toggle(packs.id, in: db)
 
-      var draft = PurchaseDraft(try #require(try Purchase.find(packs.id).fetchOne(db)))
+      var opened = PurchaseDraft(try #require(try Purchase.find(packs.id).fetchOne(db)))
+      var draft = opened
       draft.name = "Oak planks"
-      var saved = try #require(try draft.save(packs.id, in: db))
+      var saved = try #require(try draft.save(packs.id, openedWith: opened, in: db))
       #expect(saved.isPurchased)
 
       draft.quantity = "8"
-      saved = try #require(try draft.save(packs.id, in: db))
+      saved = try #require(try draft.save(packs.id, openedWith: opened, in: db))
       #expect(saved.remainingQuantity == 2)
       #expect(try Purchase.find(packs.id).fetchOne(db) == saved)
 
       draft.quantity = "5"
-      saved = try #require(try draft.save(packs.id, in: db))
+      saved = try #require(try draft.save(packs.id, openedWith: opened, in: db))
       #expect(saved.isPurchased)
       #expect(saved.purchasedQuantity == 6)
 
-      draft = PurchaseDraft(saved)
+      opened = PurchaseDraft(saved)
+      draft = opened
       #expect(draft.bought == "6")
       draft.bought = "2"
-      saved = try #require(try draft.save(packs.id, in: db))
+      saved = try #require(try draft.save(packs.id, openedWith: opened, in: db))
       #expect(saved.remainingQuantity == 3)
       draft.bought = ""
-      #expect(try draft.save(packs.id, in: db)?.remainingQuantity == 5)
+      #expect(try draft.save(packs.id, openedWith: opened, in: db)?.remainingQuantity == 5)
       draft.bought = "some"
       #expect(draft.problems == [.bought])
+    }
+  }
+
+  @Test func savingKeepsWhatArrivedMeanwhile() throws {
+    let packs = Purchase(projectID: projectID, name: "Oak", quantity: 6, unit: "packs")
+    try database.write { db in
+      try Purchase.insert { packs }.execute(db)
+      let opened = PurchaseDraft(packs)
+      try Purchase.buy(4, of: packs.id, in: db)
+      try Purchase.find(packs.id).update { $0.barcode = #bind("4009071035504") }.execute(db)
+
+      var draft = opened
+      draft.name = "Oak planks"
+      let saved = try #require(try draft.save(packs.id, openedWith: opened, in: db))
+      #expect(saved.name == "Oak planks")
+      #expect(saved.remainingQuantity == 2)
+      #expect(saved.barcode == "4009071035504")
     }
   }
 
   @Test func savingADeletedPurchaseDoesNothing() throws {
     var draft = PurchaseDraft()
     draft.name = "Glue"
-    let saved = try database.write { [draft] db in try draft.save(UUID(), in: db) }
+    let saved = try database.write { [draft] db in try draft.save(UUID(), openedWith: PurchaseDraft(), in: db) }
     #expect(saved == nil)
     let count = try database.read { db in try Purchase.fetchCount(db) }
     #expect(count == 0)

@@ -15,6 +15,7 @@ struct PurchaseEditor: View {
   let onSave: (Purchase) -> Void
 
   @Dependency(\.defaultDatabase) private var database
+  private let opened: PurchaseDraft
   @State private var draft: PurchaseDraft
   @State private var isReading = false
   @FocusState private var focus: PurchaseDraft.Field?
@@ -27,6 +28,7 @@ struct PurchaseEditor: View {
     self.product = product
     self.pageText = pageText
     self.onSave = onSave
+    opened = draft
     _draft = State(initialValue: draft)
   }
 
@@ -82,6 +84,8 @@ struct PurchaseEditor: View {
           } icon: {
             ProgressView()
           }
+        } else if !problems.isDisjoint(with: [.quantity, .bought]), focus != .quantity, focus != .bought {
+          Text("The amount is not a number.", bundle: .module)
         }
       }
       .listRowBackground(Color.surface)
@@ -173,10 +177,10 @@ struct PurchaseEditor: View {
 
   private func save() {
     withErrorReporting {
-      let saved = try database.write { [draft, target] db in
+      let saved = try database.write { [draft, opened, target] db in
         switch target {
         case .new(let projectID): try draft.add(to: projectID, in: db)
-        case .existing(let purchase): try draft.save(purchase.id, in: db)
+        case .existing(let purchase): try draft.save(purchase.id, openedWith: opened, in: db)
         }
       }
       guard let saved else { return }

@@ -23,7 +23,10 @@ extension String {
     String(
       map { character in
         if character == "٫" { return "." }
-        guard let value = character.wholeNumberValue, value < 10 else { return character }
+        guard
+          character.unicodeScalars.first?.properties.generalCategory == .decimalNumber,
+          let value = character.wholeNumberValue
+        else { return character }
         return Character("\(value)")
       })
   }

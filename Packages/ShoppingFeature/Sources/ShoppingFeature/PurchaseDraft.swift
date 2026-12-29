@@ -61,6 +61,10 @@ struct PurchaseDraft: Equatable {
     return problems
   }
 
+  private static var fields: [WritableKeyPath<PurchaseDraft, String>] {
+    [\.name, \.quantity, \.bought, \.unit, \.shop, \.price, \.currency, \.link, \.barcode, \.brand, \.articleNumber, \.details]
+  }
+
   private var boughtQuantity: Double? {
     ["", "0"].contains(bought.withLatinDigits.trimmed) ? 0 : Amount.parse(bought)
   }
@@ -99,8 +103,13 @@ struct PurchaseDraft: Equatable {
     return purchase
   }
 
-  func save(_ id: Purchase.ID, in db: Database) throws -> Purchase? {
-    guard let stored = try Purchase.find(id).fetchOne(db), let purchase = applied(to: stored) else { return nil }
+  func save(_ id: Purchase.ID, openedWith opened: PurchaseDraft, in db: Database) throws -> Purchase? {
+    guard let stored = try Purchase.find(id).fetchOne(db) else { return nil }
+    var merged = Self(stored)
+    for field in Self.fields where self[keyPath: field] != opened[keyPath: field] {
+      merged[keyPath: field] = self[keyPath: field]
+    }
+    guard let purchase = merged.applied(to: stored) else { return nil }
     try Purchase.find(id).update {
       $0.name = purchase.name
       $0.quantity = purchase.quantity

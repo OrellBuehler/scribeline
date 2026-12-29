@@ -23,7 +23,7 @@ struct PageReaderTests {
           {"@graph":[{"@type":"WebPage"},{"@type":["Product","Thing"],"name":"Glue &amp; more","gtin":4006381333931,
           "brand":{"name":"Glueco"},"image":["/a.jpg"],"description":"<p>For parquet</p><p>9 kg</p>",
           "offers":{"@type":"AggregateOffer","lowPrice":5.5,"priceCurrency":"CHF"}}]}
-          """) + "<main>Hello</main>")
+          """) + "<main><h1>Glue &amp; more</h1>Hello</main>")
     let product = try #require(Product(content))
     #expect(product.name == "Glue & more")
     #expect(product.brand == "Glueco")
@@ -67,10 +67,29 @@ struct PageReaderTests {
     let main = data("{\"@type\":\"Product\",\"name\":\"Parquet glue\",\"gtin\":\"2\"}")
     let elsewhere = data("{\"@type\":\"Product\",\"name\":\"Tile glue\",\"gtin\":\"3\",\"url\":\"/tile-glue\"}")
     #expect(try await read(related + main + "<h1>Parquet glue</h1>").codes == ["2"])
-    #expect(try await read(related + elsewhere + "<h1>Something</h1>").codes == ["1"])
+    #expect(try await read(related + "<h1>Something</h1>").codes == [])
+    #expect(try await read(elsewhere + "<h1>Tile glue remover</h1>").codes == [])
     #expect(try await !read(related + main + "<h1>All products</h1>").hasProduct)
     #expect(try await !read(elsewhere + "<h1>Parquet glue</h1>").hasProduct)
     #expect(try await read(elsewhere + "<h1>Tile glue</h1>").codes == ["3"])
+  }
+
+  @Test func usesOnlyClearCodes() async throws {
+    func glue(_ name: String, _ code: String) -> String {
+      data("{\"@type\":\"Product\",\"name\":\"\(name)\",\"offers\":{\"gtin13\":\"\(code)\",\"price\":5}}")
+    }
+    let page = try await read(glue("Wood glue", "1") + glue("Tile glue", "2") + "<h1>Wood glue and Tile glue</h1>")
+    #expect(!page.hasProduct)
+    #expect(page.codes == [])
+    #expect(page.price == nil)
+
+    let twice = try await read(glue("Wood glue", "1") + data("{\"@type\":\"Product\",\"name\":\"Wood glue\",\"brand\":\"B\"}"))
+    #expect(twice.hasProduct == false)
+    let named = try await read(
+      data("{\"@type\":\"Product\",\"name\":\"Wood glue\",\"brand\":\"B\"}") + glue("Wood glue", "1") + "<h1>Wood glue</h1>")
+    #expect(named.codes == ["1"])
+    #expect(named.price == "5")
+    #expect(named.brand == "B")
   }
 
   @Test func readsMicrodata() async throws {

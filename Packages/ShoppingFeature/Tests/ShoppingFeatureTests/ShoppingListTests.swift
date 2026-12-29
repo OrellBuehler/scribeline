@@ -75,7 +75,7 @@ struct ShoppingListTests {
     #expect(Amount.parse(text) == amount)
   }
 
-  @Test(arguments: ["", "0", "-1", "1e3", "1.2.3", "a", ".", "100001", "inf"])
+  @Test(arguments: ["", "0", "-1", "1e3", "1.2.3", "a", ".", "100001", "inf", "2²"])
   func noAmounts(text: String) {
     #expect(Amount.parse(text) == nil)
   }

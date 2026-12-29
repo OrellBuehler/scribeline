@@ -23,7 +23,8 @@ extension Product {
     brand = Self.clean(page.brand) ?? ""
     articleNumber = Self.clean(page.articleNumber) ?? Self.articleNumber(in: text) ?? ""
     details = Self.shorten(page.description ?? "")
-    barcode = page.codes.lazy.compactMap(Barcode.init).first ?? (page.hasProduct ? nil : Self.barcode(in: text))
+    let codes = Set(page.codes.compactMap(Barcode.init))
+    barcode = codes.isEmpty && !page.hasProduct ? Self.barcode(in: text) : codes.count == 1 ? codes.first : nil
     priceInCents = page.price.flatMap { $0.wholeMatch(of: /\d+\.\d+/) == nil ? Self.cents($0) : Self.cents(of: Double($0)) }
     currency = priceInCents == nil ? nil : Self.currency(page.currency)
     shop = Self.clean(page.siteName).flatMap { $0.count <= 24 ? $0 : nil } ?? host.replacing(/^www\./, with: "")

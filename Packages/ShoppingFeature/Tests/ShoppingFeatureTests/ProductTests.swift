@@ -64,6 +64,20 @@ struct ProductTests {
     #expect(Product(page)?.barcode == nil)
   }
 
+  @Test(arguments: [
+    (["4009071035504"], "4009071035504"), (["04009071035504", "4009071035504", "1"], "4009071035504"),
+    (["4009071035504", "4006381333931"], nil), ([], nil),
+  ])
+  func usesOnlyAClearBarcode(codes: [String], digits: String?) {
+    let page = page {
+      $0.name = "Glue"
+      $0.hasProduct = true
+      $0.codes = codes
+      $0.text = "EAN 96385074"
+    }
+    #expect(Product(page)?.barcode?.digits == digits)
+  }
+
   @Test func shortensLongDescriptions() throws {
     let page = page {
       $0.title = "Glue"
@@ -76,7 +90,8 @@ struct ProductTests {
 
   @Test(arguments: [
     ("66.99", 6699), ("12,95", 1295), ("CHF 12.95", 1295), ("1'299.00", 129_900), ("1.299,50 €", 129_950),
-    ("1,299", 129_900), ("5.5", 550), ("12.–", 1200), ("0.125", 13), ("40", 4000), ("1 299,00", 129_900), ("CHF 12.95 15.95", 1295), ("١٢٫٥", 1250),
+    ("1,299", 129_900), ("5.5", 550), ("12.–", 1200), ("0.125", 13), ("40", 4000), ("1 299,00", 129_900), ("CHF 12.95 15.95", 1295), ("١٢٫٥", 1250), ("12,95¹", 1295),
+    ("CHF 29.90¹", 2990),
   ])
   func prices(text: String, cents: Int) {
     #expect(Product.cents(text) == cents)
