@@ -8,7 +8,7 @@ public struct DimensionText: View {
       switch self {
       case .hero: 80
       case .large: 34
-      case .regular: 20
+      case .regular: 22
       }
     }
 
@@ -35,7 +35,7 @@ public struct DimensionText: View {
           .font(.system(size: points, weight: .semibold))
           .monospacedDigit()
         let unit = Text(verbatim: value.unit)
-          .font(.system(size: max(points * 0.45, 13), weight: .medium))
+          .font(.system(size: max(points * 0.45, 16), weight: .medium))
           .foregroundStyle(.inkSecondary)
         Text("\(number)\u{2009}\(unit)")
           .accessibilityLabel(value.accessibilityText)
@@ -72,12 +72,15 @@ public struct SourceLabel: View {
           Capsule().strokeBorder(.mark, style: StrokeStyle(lineWidth: 1, dash: [3, 3]))
         }
       }
-      .accessibilityLabel(value.accessibilityText)
+      .accessibilityLabel(value.source.map { Text("\(status), \($0)") } ?? status)
+  }
+
+  private var status: Text {
+    value.isConfirmed ? Text("Confirmed", bundle: .module) : Text("Estimated", bundle: .module)
   }
 
   private var text: Text {
     let symbol = value.isConfirmed ? Text(Image(systemName: "checkmark")) : Text(verbatim: "≈")
-    let status = value.isConfirmed ? Text("Confirmed", bundle: .module) : Text("Estimated", bundle: .module)
     let start = Text("\(symbol) \(status)").fontWeight(.semibold)
     return if let source = value.source {
       Text("\(start) · \(source)")
@@ -129,7 +132,7 @@ public struct DimensionHero: View {
         .foregroundStyle(.inkSecondary)
       DimensionText(value, size: .hero)
       DimensionLine(isConfirmed: value?.isConfirmed ?? false, isActive: isActive)
-      if let value, value.source != nil {
+      if let value, value.needsSourceLabel {
         SourceLabel(value)
           .padding(.top, Space.xs)
           .accessibilityHidden(true)
@@ -173,7 +176,7 @@ public struct MeasurementRow: View {
       Text(title)
         .font(.body)
         .foregroundStyle(.ink)
-      if let value, value.source != nil {
+      if let value, value.needsSourceLabel {
         SourceLabel(value)
           .accessibilityHidden(true)
       }

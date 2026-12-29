@@ -40,17 +40,20 @@ public struct StepMarker: View {
               .padding(size * 0.3)
           }
       case .upcoming:
-        Circle()
-          .strokeBorder(.mark, lineWidth: 2)
+        openCircle
       case .blocked:
-        Circle()
-          .strokeBorder(.mark, lineWidth: 2)
+        openCircle
           .overlay { symbol("lock.fill", size: size, color: .inkSecondary) }
       }
     }
     .frame(width: size, height: size)
     .accessibilityElement()
     .accessibilityLabel(state.accessibilityText)
+  }
+
+  private var openCircle: some View {
+    Circle()
+      .strokeBorder(.mark, style: .scribe(isSolid: false))
   }
 
   private func symbol(_ name: String, size: CGFloat, color: Color) -> some View {
@@ -67,6 +70,7 @@ public struct StepRow: View {
   let state: StepState
   let isFirst: Bool
   let isLast: Bool
+  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
   @ScaledMetric(relativeTo: .body) private var lineHeight: CGFloat = 22
 
   public init(
@@ -86,7 +90,7 @@ public struct StepRow: View {
   }
 
   public var body: some View {
-    HStack(alignment: .top, spacing: Space.m) {
+    layout {
       VStack(alignment: .leading, spacing: 2) {
         Text(title)
           .font(state == .current ? .body.weight(.semibold) : .body)
@@ -111,6 +115,12 @@ public struct StepRow: View {
     .contentShape(.rect)
     .accessibilityElement(children: .combine)
     .accessibilityValue(state.accessibilityText)
+  }
+
+  private var layout: AnyLayout {
+    dynamicTypeSize.isAccessibilitySize
+      ? AnyLayout(VStackLayout(alignment: .leading, spacing: Space.xs))
+      : AnyLayout(HStackLayout(alignment: .top, spacing: Space.m))
   }
 
   private var rail: some View {

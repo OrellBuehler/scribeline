@@ -17,6 +17,10 @@ public struct DimensionValue: Equatable, Sendable {
   public init(_ measured: MeasuredLength, unit: LengthUnit? = nil, locale: Locale = .autoupdatingCurrent) {
     let isConfirmed = measured.status == .confirmed
     let unit = unit ?? (isConfirmed ? .millimeters : .meters)
+    let length =
+      isConfirmed
+      ? measured.length
+      : Length(tenthsOfMillimeter: Int((Double(measured.length.rawValue) / 100).rounded()) * 100)
     let digits: ClosedRange<Int> =
       switch unit {
       case .millimeters: isConfirmed ? 0...1 : 0...0
@@ -24,7 +28,7 @@ public struct DimensionValue: Equatable, Sendable {
       case .meters: isConfirmed ? 2...4 : 2...2
       }
     self.init(
-      measured.length.value(in: unit).formatted(
+      length.value(in: unit).formatted(
         .number.precision(.fractionLength(digits)).grouping(.never).locale(locale)
       ),
       unit: unit.symbol,
@@ -32,6 +36,8 @@ public struct DimensionValue: Equatable, Sendable {
       isConfirmed: isConfirmed
     )
   }
+
+  var needsSourceLabel: Bool { source != nil || !isConfirmed }
 
   var accessibilityText: Text {
     switch (isConfirmed, source) {

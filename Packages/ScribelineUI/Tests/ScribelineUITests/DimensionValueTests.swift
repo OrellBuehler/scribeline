@@ -32,6 +32,7 @@ struct DimensionValueTests {
 
   @Test func unitCanBeChosen() {
     #expect(value(2478.3, .scan, unit: .centimeters).number == "248")
+    #expect(value(2478.3, .scan, unit: .millimeters).number == "2480")
     #expect(value(2478.3, .laser, unit: .centimeters).number == "247,83")
   }
 }
