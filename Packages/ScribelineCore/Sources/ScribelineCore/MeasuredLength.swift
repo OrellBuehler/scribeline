@@ -83,15 +83,3 @@ public enum MeasuringEdge: String, StoredEnum {
 
   public static let fallback = Self.unknown
 }
-
-public enum MeasurementPlacement: Hashable, Codable, Sendable {
-  case wallLength(Wall.ID)
-  case wallStartHeight(Wall.ID)
-  case wallEndHeight(Wall.ID)
-  case openingOffset(Opening.ID)
-  case openingWidth(Opening.ID)
-  case openingHeight(Opening.ID)
-  case openingSillHeight(Opening.ID)
-  case roomLine(from: RoomPoint, to: RoomPoint)
-  case pageLine(from: PagePoint, to: PagePoint)
-}

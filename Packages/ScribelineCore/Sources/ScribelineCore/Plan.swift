@@ -79,11 +79,6 @@ public struct Plan: Identifiable, Hashable, Codable, Sendable {
     self.scaleCheck = scaleCheck
     self.createdAt = createdAt
   }
-
-  public func length(from: PagePoint, to: PagePoint) -> Length? {
-    guard let metersPerPageUnit = scale?.metersPerPageUnit else { return nil }
-    return Length(checking: from.distance(to: to) * metersPerPageUnit, in: .meters)
-  }
 }
 
 public enum PlanKind: String, StoredEnum {

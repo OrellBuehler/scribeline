@@ -19,17 +19,35 @@ public struct RoomPoint: Hashable, Codable, Sendable {
   }
 }
 
+public struct WallHeight: Hashable, Codable, Sendable {
+  public var offset: Length
+  public var height: Length
+
+  public init(offset: Length, height: Length) {
+    self.offset = offset
+    self.height = height
+  }
+}
+
 public struct Wall: Identifiable, Hashable, Codable, Sendable {
   public let id: UUID
   public var start: RoomPoint
   public var startHeight: Length
   public var endHeight: Length
+  public var heightBreaks: [WallHeight]
 
-  public init(id: UUID = UUID(), start: RoomPoint, startHeight: Length, endHeight: Length) {
+  public init(
+    id: UUID = UUID(),
+    start: RoomPoint,
+    startHeight: Length,
+    endHeight: Length,
+    heightBreaks: [WallHeight] = []
+  ) {
     self.id = id
     self.start = start
     self.startHeight = startHeight
     self.endHeight = endHeight
+    self.heightBreaks = heightBreaks
   }
 
   public init(id: UUID = UUID(), start: RoomPoint, height: Length) {
