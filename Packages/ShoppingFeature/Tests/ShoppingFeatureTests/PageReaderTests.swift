@@ -105,12 +105,20 @@ struct PageReaderTests {
     #expect(content.price == nil)
   }
 
+  @Test func ignoresTrackingInAddresses() async throws {
+    let json = #"{"@type":"Product","name":"Paint","brand":"Col","offers":{"url":"/paint?utm_source=feed","gtin13":"1","price":10}}"#
+    let content = try await read(data(json) + "<h1>Col Paint</h1>", at: "https://shop.example/paint?utm_source=mail")
+    #expect(content.codes == ["1"])
+    #expect(content.price == "10")
+  }
+
   @Test func leavesOutTheCodeOfAnAccessory() async throws {
     let battery = data(#"{"@type":"Product","name":"Battery","gtin":"1"}"#)
     let nameless = data(#"{"@type":"Product","gtin":"2"}"#)
     let drill = data(#"{"@type":"Product","name":"Drill X200","gtin":"3"}"#)
     #expect(try await read(battery + "<h1>Drill X200 with Battery</h1>").codes == [])
     #expect(try await read(nameless + drill + "<h1></h1><h1>Drill X200</h1>").codes == ["3"])
+    #expect(try await read(drill + "<title>Drill X200 | Shop</title><h1>Drills</h1>").codes == ["3"])
   }
 
   @Test func readsMicrodata() async throws {

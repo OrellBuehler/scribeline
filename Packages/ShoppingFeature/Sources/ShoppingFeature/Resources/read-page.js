@@ -65,13 +65,13 @@ for (const scope of document.querySelectorAll('[itemscope][itemtype*="schema.org
 }
 
 const shown = new URLSearchParams(location.search);
+const query = (url) => [...url.searchParams].filter(([name]) => !/^(utm_.*|ref|gclid|fbclid)$/.test(name));
 const fit = (address) => {
   try {
     const url = new URL(address, location.href);
     const path = (one) => decodeURI(one.pathname).replace(/\/$/, "");
-    const query = [...url.searchParams];
     if (path(url) !== path(location)) return -1;
-    return query.every(([name, value]) => shown.getAll(name).includes(value)) ? 1 + query.length : 0;
+    return query(url).every(([name, value]) => shown.getAll(name).includes(value)) ? 1 + query(url).length : 0;
   } catch {
     return -1;
   }
@@ -79,7 +79,7 @@ const fit = (address) => {
 const isOtherVariant = (address) => {
   try {
     const url = new URL(address, location.href);
-    return [...url.searchParams].some(([name, value]) => shown.has(name) && !shown.getAll(name).includes(value));
+    return query(url).some(([name, value]) => shown.has(name) && !shown.getAll(name).includes(value));
   } catch {
     return false;
   }
@@ -97,12 +97,14 @@ const rank = (node) => {
   const top = Math.max(...addresses.map(fit));
   return top === 0 && (own.length > 0 || addresses.length === 1) ? -1 : top;
 };
-const headings = [...[...document.querySelectorAll("h1")].map((heading) => heading.textContent), meta("og:title")].map(words).filter(Boolean);
+const titles = [meta("og:title"), document.title].filter(Boolean).flatMap((title) => [title, title.split(/\||\s[-–—]\s/)[0]]);
+const headings = [...[...document.querySelectorAll("h1")].map((heading) => heading.textContent), ...titles].map(words).filter(Boolean);
 const nameOf = (node) => words(plain(text(node.name)));
+const brandOf = (node) => text(list(node.brand)[0]?.name ?? node.brand);
 const nameRank = (node) => {
   const name = nameOf(node);
-  if (headings.includes(name)) return 2;
-  return name.length > 3 && [words(document.title), ...headings].some((one) => one.includes(name)) ? 1 : 0;
+  if (name && [name, `${words(plain(brandOf(node)))} ${name}`].some((one) => headings.includes(one))) return 2;
+  return name.length > 3 && headings.some((one) => one.includes(name)) ? 1 : 0;
 };
 const here = highest(products, rank);
 const possible = here.length > 0 ? here : products.filter((node) => rank(node) === 0 || nameRank(node) === 2);
@@ -122,7 +124,7 @@ const shownOffers = candidates.flatMap((node) => {
 const agreed = (lists) => (lists.every((one) => one.length > 0) ? lists.flat() : []);
 const codesOf = (node) => {
   const offers = flatOffers(node).filter((offer) => !offer.offers);
-  if (!offers.some((offer) => codes(offer).length > 0)) return codes(node);
+  if (!offers.some((offer) => codes(offer).length > 0)) return [node, ...flatOffers(node)].flatMap(codes);
   const placed = placedOffers(node).filter((offer) => !offer.offers);
   if (placed.length > 0) return agreed(placed.map(codes));
   const found = agreed(offers.filter((offer) => !isOtherVariant(offer.url)).map(codes));
@@ -135,7 +137,6 @@ const shownCodes = [
 ];
 const inOffers = (read) => shownOffers.map(read).find((value) => value != null);
 const image = pick((node) => list(node.image)[0]);
-const brand = pick((node) => list(node.brand)[0]);
 
 return JSON.stringify({
   address: location.href,
@@ -143,7 +144,7 @@ return JSON.stringify({
   siteName: meta("og:site_name"),
   hasProduct: candidates.length > 0,
   name: plain(pick((node) => text(node.name))),
-  brand: plain(text(brand?.name ?? brand) ?? meta("product:brand")),
+  brand: plain(pick(brandOf) ?? meta("product:brand")),
   description: plain(pick((node) => text(node.description)) ?? meta("og:description", "description")),
   articleNumber: inOffers((offer) => text(offer.sku)) ?? pick((node) => text(node.sku) ?? text(node.mpn)) ?? meta("product:retailer_item_id"),
   codes: [...new Set([...(isCertain ? shownCodes : []), meta("product:ean", "product:gtin")])].filter(Boolean),
