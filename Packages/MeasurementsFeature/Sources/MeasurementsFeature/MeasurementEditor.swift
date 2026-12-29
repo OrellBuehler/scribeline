@@ -58,8 +58,15 @@ struct MeasurementEditor: View {
         }
       }
       .mainActionBar {
-        Button(action: save) { Text("Save", bundle: .module) }
-          .disabled(draft.measurement(at: .now) == nil)
+        let measurement = draft.measurement(at: .now)
+        Button(action: save) {
+          if draft.replaced != nil, let measurement {
+            Text("Use \(measurement.formatted(draft.entry.unit))", bundle: .module)
+          } else {
+            Text("Save", bundle: .module)
+          }
+        }
+        .disabled(measurement == nil)
       }
       .alert($failure)
     }
@@ -70,7 +77,7 @@ struct MeasurementEditor: View {
   }
 
   private var title: String {
-    if draft.isReplacement, draft.isNew {
+    if draft.replaced != nil {
       String(localized: "Measure again", bundle: .module)
     } else if draft.isNew {
       String(localized: "New measurement", bundle: .module)
@@ -81,11 +88,6 @@ struct MeasurementEditor: View {
 
   private var details: some View {
     VStack(alignment: .leading, spacing: Space.l) {
-      TextField(text: $draft.label, axis: .vertical) {
-        Text("Name, such as “Niche, width at the bottom”", bundle: .module)
-      }
-      .font(.headline)
-      Divider()
       LabeledContent {
         Picker(selection: $draft.source) {
           ForEach(draft.sources, id: \.self) { source in

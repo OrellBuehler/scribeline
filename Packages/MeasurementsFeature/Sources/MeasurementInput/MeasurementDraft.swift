@@ -12,6 +12,7 @@ public struct MeasurementDraft: Identifiable, Equatable, Sendable {
   private var typedSource: MeasurementSource
   private let base: MeasuredLength
   let original: MeasuredLength?
+  public let replaced: MeasuredLength?
 
   public init(
     projectID: Project.ID,
@@ -62,13 +63,20 @@ public struct MeasurementDraft: Identifiable, Equatable, Sendable {
         source: .tape,
         placement: measurement.placement
       ),
-      entry: LengthEntry(unit: unit)
+      entry: LengthEntry(unit: unit),
+      replaced: measurement
     )
   }
 
-  private init(_ base: MeasuredLength, entry: LengthEntry, original: MeasuredLength? = nil) {
+  private init(
+    _ base: MeasuredLength,
+    entry: LengthEntry,
+    original: MeasuredLength? = nil,
+    replaced: MeasuredLength? = nil
+  ) {
     self.base = base
     self.original = original
+    self.replaced = replaced
     self.entry = entry
     label = base.label
     note = base.note

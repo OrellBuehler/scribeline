@@ -8,34 +8,66 @@ struct LengthCard: View {
   let laser: LaserConnection
   @State private var showsLaser = false
   @FocusState private var isTyping: Bool
-  @ScaledMetric(relativeTo: .largeTitle) private var numberSize: CGFloat = 56
+  @ScaledMetric(relativeTo: .largeTitle) private var numberSize: CGFloat = 72
 
   var body: some View {
     VStack(alignment: .leading, spacing: Space.m) {
-      TextField(text: $draft.entry.text, prompt: Text(verbatim: "0").foregroundStyle(.mark)) {
-        Text("Length", bundle: .module)
+      TextField(text: $draft.label, axis: .vertical) {
+        Text("Name, such as “Niche, width at the bottom”", bundle: .module)
       }
-      .font(.system(size: numberSize, weight: .semibold))
-      .monospacedDigit()
-      .minimumScaleFactor(0.4)
-      .foregroundStyle(.ink)
-      .keyboardType(.decimalPad)
-      .focused($isTyping)
+      .font(.headline)
+      .foregroundStyle(.inkSecondary)
+
+      HStack(alignment: .firstTextBaseline, spacing: Space.s) {
+        TextField(text: $draft.entry.text, prompt: Text(verbatim: "0").foregroundStyle(.mark)) {
+          Text("Length", bundle: .module)
+        }
+        .font(.system(size: numberSize, weight: .semibold))
+        .monospacedDigit()
+        .minimumScaleFactor(0.4)
+        .foregroundStyle(.ink)
+        .keyboardType(.decimalPad)
+        .focused($isTyping)
+
+        Menu {
+          Picker(selection: $draft.entry.unit) {
+            ForEach(LengthUnit.allCases, id: \.self) { unit in
+              Text(verbatim: unit.symbol).tag(unit)
+            }
+          } label: {
+            Text("Unit", bundle: .module)
+          }
+        } label: {
+          HStack(spacing: Space.xs) {
+            Text(verbatim: draft.entry.unit.symbol).font(.title.weight(.medium))
+            Image(systemName: "chevron.up.chevron.down").imageScale(.small)
+          }
+          .foregroundStyle(.inkSecondary)
+          .frame(minWidth: TouchTarget.minimum, minHeight: TouchTarget.minimum)
+        }
+        .accessibilityLabel(Text("Unit", bundle: .module))
+        .accessibilityValue(Text(verbatim: draft.entry.unit.symbol))
+      }
 
       DimensionLine(isConfirmed: draft.source.status == .confirmed, isActive: laser.state == .ready)
 
-      Text(hint)
-        .font(.subheadline.monospacedDigit())
-        .foregroundStyle(isRefused ? .laserText : .inkSecondary)
-
-      Picker(selection: $draft.entry.unit) {
-        ForEach(LengthUnit.allCases, id: \.self) { unit in
-          Text(verbatim: unit.symbol).tag(unit)
-        }
-      } label: {
-        Text("Unit", bundle: .module)
+      if let measurement = draft.measurement(at: .now) {
+        SourceLabel(DimensionValue(measurement))
       }
-      .pickerStyle(.segmented)
+
+      Text(hint)
+        .font(.subheadline.weight(isRefused ? .semibold : .regular).monospacedDigit())
+        .foregroundStyle(isRefused ? .ink : .inkSecondary)
+
+      if let replaced = draft.replaced {
+        Divider()
+        LabeledContent {
+          DimensionText(DimensionValue(replaced))
+        } label: {
+          Text("Before", bundle: .module)
+          Text(replaced.source.name)
+        }
+      }
 
       Button { showsLaser = true } label: {
         Label { Text(laserTitle) } icon: { Image(systemName: "dot.radiowaves.left.and.right") }
@@ -62,6 +94,7 @@ struct LengthCard: View {
       guard let value = laser.lastValue else { return }
       draft.entry.take(value)
       isTyping = false
+      showsLaser = false
     }
     .sensoryFeedback(.success, trigger: laser.readingCount)
   }

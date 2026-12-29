@@ -131,6 +131,7 @@ struct MeasurementDetail: View {
 private struct StoredPhoto: View {
   let photo: Photo
   @State private var image: UIImage?
+  @State private var isMissing = false
   @Dependency(\.defaultDatabase) private var database
 
   var body: some View {
@@ -140,15 +141,21 @@ private struct StoredPhoto: View {
           .resizable()
           .scaledToFit()
           .clipShape(.rect(cornerRadius: Radius.control, style: .continuous))
+      } else if isMissing {
+        Label { Text("The photo is not on this device yet", bundle: .module) } icon: { Image(systemName: "icloud") }
+          .font(.footnote)
+          .foregroundStyle(.inkSecondary)
       } else {
         ProgressView().frame(maxWidth: .infinity, minHeight: 120)
       }
     }
     .accessibilityLabel(photo.title)
     .task(id: photo.fileID) {
-      guard let url = try? await database.fileURL(for: photo.fileID) else { return }
-      image = await UIImage(contentsOfFile: url.path(percentEncoded: false))?
+      let url = try? await database.fileURL(for: photo.fileID)
+      image = await url
+        .flatMap { UIImage(contentsOfFile: $0.path(percentEncoded: false)) }?
         .byPreparingThumbnail(ofSize: CGSize(width: 1200, height: 1200))
+      isMissing = image == nil
     }
   }
 }
