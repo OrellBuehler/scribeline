@@ -7,6 +7,7 @@ import ProjectsFeature
 import RoomScanFeature
 import ScribelineStore
 import ScribelineUI
+import ShoppingFeature
 import SwiftUI
 
 struct RootView: View {
@@ -38,6 +39,8 @@ struct RootView: View {
     switch destination {
     case .measurements(let projectID):
       MeasurementsView(projectID: projectID)
+    case .shopping(let projectID):
+      ShoppingListView(projectID: projectID)
     case .plans(let projectID):
       PlansView(projectID: projectID) { path.append(Destination.plan($0)) }
     case .plan(let planID):
@@ -66,6 +69,7 @@ struct RootView: View {
 
 enum Destination: Hashable {
   case measurements(Project.ID)
+  case shopping(Project.ID)
   case plans(Project.ID)
   case plan(Plan.ID)
   case models(Project.ID)
@@ -84,6 +88,9 @@ private struct ProjectLinks: View {
   var body: some View {
     NavigationLink(value: Destination.measurements(project.id)) {
       Label("Measurements", systemImage: "ruler")
+    }
+    NavigationLink(value: Destination.shopping(project.id)) {
+      Label("Shopping list", systemImage: "cart")
     }
     NavigationLink(value: Destination.plans(project.id)) {
       Label("Plans", systemImage: "map")
