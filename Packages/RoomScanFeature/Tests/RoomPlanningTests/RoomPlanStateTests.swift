@@ -295,29 +295,7 @@ import Testing
       }
       var state = drawn(draft)
       for _ in 0..<12 {
-        let wall = state.draft.walls.indices.randomElement(using: &generator)!
-        switch Int.random(in: 0..<6, using: &generator) {
-        case 0:
-          try? state.edit { draft throws(RoomEditError) in
-            try draft.split(wall: wall, at: draft.length(of: wall) * 0.4)
-          }
-        case 1: try? state.edit { draft throws(RoomEditError) in try draft.remove(corner: wall) }
-        case 2:
-          if let moved = state.draft.moving(wall: wall, by: Double.random(in: -300...300, using: &generator)) {
-            try? state.edit { $0 = moved }
-          }
-        case 3:
-          if let opening = state.draft.newOpening(.window, on: wall) {
-            try? state.edit { draft throws(RoomEditError) in try draft.put(opening, on: wall) }
-          }
-        default:
-          let all = state.placements + state.draft.walls.flatMap(\.openings).flatMap {
-            [.openingOffset($0.id), .openingSillHeight($0.id)]
-          }
-          let placement = all.randomElement(using: &generator)!
-          let value = state.value(of: placement)! + Double.random(in: -20...20, using: &generator)
-          _ = try? state.confirm(placement, Length(roundingMillimeters: value), source: .laser)
-        }
+        state.editSomething(using: &generator)
         try expectHonest(state, "random")
       }
     }

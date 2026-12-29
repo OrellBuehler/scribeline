@@ -92,6 +92,30 @@ import Testing
     }
   }
 
+  @Test func whatIsSavedIsWhatIsLoaded() throws {
+    var generator = SeededGenerator(state: 3)
+    for _ in 0..<15 {
+      try database.write { db in
+        try RoomPlanStore.create(try scan(), scan: nil, in: db)
+        var state = try #require(try RoomPlanStore.load(room.id, in: db))
+        var past = [state]
+        for _ in 0..<12 {
+          let old = state
+          if past.count > 1, Int.random(in: 0..<5, using: &generator) == 0 {
+            state = past.removeLast()
+          } else {
+            state.editSomething(using: &generator)
+            past.append(old)
+          }
+          try RoomPlanStore.save(state, replacing: old, in: db)
+          let loaded = try #require(try RoomPlanStore.refresh(room.id, in: db))
+          let isSame = loaded.isSame(as: state)
+          #expect(isSame)
+        }
+      }
+    }
+  }
+
   @Test func sampleRoomSurvivesUntouched() throws {
     try database.write { db in
       try RoomPlanStore.applyNewMeasurements(in: db)
