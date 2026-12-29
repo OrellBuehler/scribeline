@@ -95,6 +95,7 @@ jobs:
             CODE_SIGNING_ALLOWED=NO \
             | xcbeautify --renderer github-actions
       - name: Build for a device
+        if: ${{ !cancelled() }}
         run: |
           xcodebuild build \
             -project Scribeline.xcodeproj \
@@ -117,6 +118,9 @@ jobs:
             sleep 10
             xcrun simctl io "$udid" screenshot "screenshots/$style.png"
             kill -0 "$pid"
+            xcrun simctl launch --terminate-running-process "$udid" ch.orellbuehler.scribeline -sampleData -settings
+            sleep 5
+            xcrun simctl io "$udid" screenshot "screenshots/settings-$style.png"
           done
           xcrun simctl launch --terminate-running-process "$udid" ch.orellbuehler.scribeline | awk '{print $2}' > pid
           sleep 10

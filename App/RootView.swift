@@ -12,7 +12,7 @@ import SwiftUI
 
 struct RootView: View {
   @State private var path = NavigationPath()
-  @State private var isShowingSettings = false
+  @State private var isShowingSettings = ProcessInfo.processInfo.arguments.contains("-settings")
   @State private var exporting: Project?
   @Dependency(\.defaultDatabase) private var database
 
