@@ -46,6 +46,9 @@ struct ScribelineApp: App {
             await iCloud.updateAccount()
             await iCloud.backUpIfDue()
           }
+          .task(id: scenePhase) {
+            if scenePhase == .active { await iCloud.keepSyncRunning() }
+          }
       }
     }
   }

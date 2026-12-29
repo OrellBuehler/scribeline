@@ -55,14 +55,21 @@ final class ICloud: SyncEngineDelegate {
   func updateSync() {
     changeSync { [self] in
       guard syncs else { return syncEngine.stop() }
-      let current = await currentAccount()
-      if let account, let current, account != current {
+      guard let current = await currentAccount() else { return }
+      if let account, account != current {
         syncEngine.stop()
         accountChange = .switched
       } else {
-        account = current ?? account
+        account = current
         try await syncEngine.start()
       }
+    }
+  }
+
+  func keepSyncRunning() async {
+    while !Task.isCancelled {
+      if canSync, syncs, accountChange == nil, !syncEngine.isRunning { updateSync() }
+      try? await Task.sleep(for: .seconds(60))
     }
   }
 
@@ -119,9 +126,13 @@ final class ICloud: SyncEngineDelegate {
     accountChanged changeType: CKSyncEngine.Event.AccountChange.ChangeType
   ) async {
     switch changeType {
-    case .signIn, .switchAccounts: updateSync()
-    case .signOut: accountChange = .signedOut
-    @unknown default: break
+    case .signIn(let user), .switchAccounts(_, let user):
+      if let account, account != user.recordName { syncEngine.stop() }
+      updateSync()
+    case .signOut:
+      accountChange = .signedOut
+    @unknown default:
+      break
     }
   }
 

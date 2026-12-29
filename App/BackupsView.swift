@@ -51,8 +51,8 @@ struct BackupsView: View {
           do { try await iCloud.deleteBackups(ofDeviceWith: backup) } catch { problem = error.localizedDescription }
         }
       }
-    } message: { _ in
-      Text("Projects that are only in these backups are lost.")
+    } message: { newest in
+      Text("The newest one is from \(newest.madeAt, format: .dateTime.day().month(.wide).year()). Projects that are only in these backups are lost.")
     }
     .alert("The backups could not be deleted", isPresented: Binding { problem != nil } set: { if !$0 { problem = nil } }) {
       Button("OK") {}
