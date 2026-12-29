@@ -34,6 +34,17 @@ import Testing
     #expect(room.walls[0].openings[0].width == 1000)
   }
 
+  @Test func openingsDoNotSlideOntoEachOther() throws {
+    var room = room
+    let door = OpeningDraft(kind: .door, offset: 100, width: 1800, height: 2000, sill: 0)
+    let window = OpeningDraft(kind: .window, offset: 2000, width: 1800, height: 1200, sill: 900)
+    try room.put(door, on: 0)
+    try room.put(window, on: 0)
+    try room.setLength(3000, of: 0)
+    #expect(!room.walls[0].openings.overlap)
+    #expect(room.walls[0].openings.allSatisfy { $0.width == 1350 })
+  }
+
   @Test func confirmedOpeningBlocksAWallThatIsTooShort() throws {
     var room = room
     let door = OpeningDraft(kind: .door, offset: 3000, width: 900, height: 2000, sill: 0, confirmed: [.offset, .width])

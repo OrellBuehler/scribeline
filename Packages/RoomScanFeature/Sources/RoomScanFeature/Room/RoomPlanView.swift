@@ -40,7 +40,12 @@ struct RoomPlanView: View {
         Button { open(next) } label: { Text(verbatim: next.measureTitle(in: state.draft)) }
       }
     }
-    .sheet(item: $measured) { model.selection = nil } content: { measure($0) }
+    .sheet(item: $measured) {
+      model.selection = nil
+      model.endMeasuring()
+    } content: {
+      measure($0)
+    }
     .fullScreenCover(isPresented: $isEditing) { RoomEditor(model: model, measure: measure) }
     .confirmationDialog(
       Text("Replace this plan?", bundle: .module),

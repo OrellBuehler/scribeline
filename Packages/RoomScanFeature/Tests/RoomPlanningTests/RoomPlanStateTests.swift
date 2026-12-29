@@ -34,7 +34,10 @@ import Testing
       let drawn = try #require(state.value(of: placement))
       #expect(abs(shown - drawn) < 0.5, "\(step) \(placement)", sourceLocation: sourceLocation)
     }
-    #expect(try reloaded(state).isSame(as: state), "\(step)", sourceLocation: sourceLocation)
+    let isStable = try reloaded(state).isSame(as: state)
+    #expect(isStable, "\(step)", sourceLocation: sourceLocation)
+    let overlaps = state.draft.walls.contains { $0.openings.overlap }
+    #expect(!overlaps, "\(step)", sourceLocation: sourceLocation)
   }
 
   @Test func scanStoresEstimatesForEveryWallAndTheCeiling() throws {
@@ -269,7 +272,7 @@ import Testing
     try expectHonest(state, "split")
   }
 
-  @Test func cutOrMovedOpeningsAreNoLongerConfirmed() throws {
+  @Test func cutOpeningsAreNoLongerConfirmed() throws {
     var state = drawn(RoomDraft(corners: ScanFixture.lShape, height: 2500))
     let door = OpeningDraft(kind: .door, offset: 500, width: 900, height: 2000, sill: 0)
     try state.edit { draft throws(RoomEditError) in try draft.put(door, on: 1) }
@@ -277,8 +280,7 @@ import Testing
     try state.confirm(.openingWidth(door.id), .millimeters(900), source: .tape)
     var merged = state
     try merged.edit { draft throws(RoomEditError) in try draft.remove(corner: 2) }
-    #expect(!merged.isConfirmed(.openingOffset(door.id)))
-    #expect(merged.isConfirmed(.openingWidth(door.id)))
+    #expect(merged.draft.opening(door.id)?.opening.offset == 500)
     try expectHonest(merged, "merge")
     try state.edit { draft throws(RoomEditError) in try draft.split(wall: 1, at: 1000) }
     #expect(!state.isConfirmed(.openingWidth(door.id)))
@@ -286,8 +288,8 @@ import Testing
   }
 
   @Test func confirmedValuesStayTrueThroughAnyEdit() throws {
-    var generator = SeededGenerator(state: 5)
-    for _ in 0..<60 {
+    for seed in 0..<60 {
+      var generator = SeededGenerator(state: UInt64(seed))
       var draft = RoomDraft(corners: ScanFixture.lShape, height: 2500)
       for i in draft.walls.indices where Int.random(in: 0..<4, using: &generator) == 0 {
         draft.walls[i].startHeight = Double.random(in: 1200...2500, using: &generator).rounded()
@@ -322,6 +324,18 @@ import Testing
     #expect(loaded.draft.opening(door.id)?.opening.offset == 3100)
     #expect(loaded.draft.opening(door.id)?.opening.width == 850)
     try expectHonest(loaded, "loaded")
+  }
+
+  @Test func aValueThatFitsAfterAnEditAppliesAtOnce() throws {
+    var state = drawn(RoomDraft(corners: ScanFixture.rectangle, height: 2500))
+    let door = OpeningDraft(kind: .door, offset: 500, width: 900, height: 2000, sill: 0)
+    try state.edit { draft throws(RoomEditError) in try draft.put(door, on: 0) }
+    state = try reloaded(state, rows: state.measurements + [row(state, .openingOffset(door.id), 3500, .tape)])
+    #expect(state.conflicts.keys.contains(.openingOffset(door.id)))
+    try state.edit { $0 = $0.moving(wall: 1, by: -600)! }
+    #expect(state.conflicts.isEmpty)
+    #expect(state.draft.opening(door.id)?.opening.offset == 3500)
+    try expectHonest(state, "moved")
   }
 
   @Test func otherEstimatesAreKeptButDoNotMoveThePlan() throws {

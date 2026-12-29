@@ -21,7 +21,7 @@ struct RoomEditor: View {
         .navigationTitle(Text("Edit the plan", bundle: .module))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar { toolbar }
-        .sheet(item: $measured) { measure($0) }
+        .sheet(item: $measured, onDismiss: model.endMeasuring) { measure($0) }
     }
     .onDisappear {
       model.selection = nil
@@ -116,10 +116,14 @@ private struct EditorCanvas: View {
     }
   }
 
-  private func element(_ target: PlanSelection, name: String) -> some View {
-    Button { model.selection = target } label: { Text(verbatim: name) }
+  @ViewBuilder private func element(_ target: PlanSelection, name: String) -> some View {
+    let button = Button { model.selection = target } label: { Text(verbatim: name) }
       .accessibilityAddTraits(model.selection == target ? .isSelected : [])
-      .accessibilityAdjustableAction { model.nudge(target, by: $0 == .increment ? 10 : -10) }
+    if case .corner = target {
+      button
+    } else {
+      button.accessibilityAdjustableAction { model.nudge(target, by: $0 == .increment ? 10 : -10) }
+    }
   }
 
   private func hit(_ location: CGPoint) -> PlanSelection? {

@@ -47,11 +47,9 @@ public struct DrawnOutline: Hashable, Sendable {
   @discardableResult
   public mutating func setLastLength(_ length: Double?) -> Bool {
     guard corners.count > 1 else { return true }
-    guard let length, length >= RoomDraft.minimumLength else {
-      corners[corners.count - 1] = drawnEnd
-      confirmed[confirmed.count - 1] = nil
-      return true
-    }
+    corners[corners.count - 1] = drawnEnd
+    confirmed[confirmed.count - 1] = nil
+    guard let length, length >= RoomDraft.minimumLength else { return true }
     let from = corners[corners.count - 2]
     let end = from + (drawnEnd - from).normalized * length
     var open = self

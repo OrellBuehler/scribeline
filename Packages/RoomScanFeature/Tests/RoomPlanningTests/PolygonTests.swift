@@ -2,6 +2,24 @@ import Testing
 @testable import RoomPlanning
 
 @Suite struct PolygonTests {
+  @Test func wallsInOneLineDoNotCross() {
+    var generator = SeededGenerator(state: 8)
+    for _ in 0..<2000 {
+      let turn = Double.random(in: 0..<(2 * .pi), using: &generator)
+      let shift = Vec2(Double.random(in: -5000...5000, using: &generator), Double.random(in: -5000...5000, using: &generator))
+      let cuts = (0..<3).map { _ in Double.random(in: 100...3900, using: &generator) }.sorted()
+      let corners = ([Vec2(0, 0)] + cuts.map { Vec2($0, 0) } + [Vec2(4000, 0), Vec2(4000, 3000), Vec2(0, 3000)])
+        .map { $0.rotated(by: turn) + shift }
+      let isApart = zip(cuts, cuts.dropFirst()).allSatisfy { $1 - $0 > 1 }
+      #expect(Polygon.isSimple(corners) || !isApart)
+      let area = stride(from: 0, to: Polygon.triangulate(corners).count, by: 3).reduce(0.0) { sum, i in
+        let triangle = Polygon.triangulate(corners)[i..<(i + 3)].map { corners[$0] }
+        return sum + abs(Polygon.signedArea(triangle))
+      }
+      #expect(abs(area - 12_000_000) < 1)
+    }
+  }
+
   @Test func areaAndCentroid() {
     #expect(Polygon.signedArea(ScanFixture.rectangle) == 12_000_000)
     #expect(Polygon.signedArea(ScanFixture.rectangle.reversed()) == -12_000_000)

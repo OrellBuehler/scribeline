@@ -13,11 +13,27 @@ import Testing
     )
   }
 
+  func arrive(_ model: RoomPlanModel, _ placement: MeasurementPlacement, _ length: Length) throws {
+    let state = model.state
+    let row = MeasuredLength(
+      projectID: state.projectID, roomID: state.roomID, replacesID: state.current(placement)?.id, length: length,
+      source: .tape, placement: placement
+    )
+    let room = Room(id: state.roomID, projectID: state.projectID, name: "", shape: state.draft.shape)
+    model.reload(try #require(RoomPlanState(room: room, measurements: state.measurements + [row])))
+  }
+
+  func measure(_ model: RoomPlanModel, _ placement: MeasurementPlacement, _ length: Length) throws {
+    _ = model.storedRow(for: placement)
+    try arrive(model, placement, length)
+    model.endMeasuring()
+  }
+
   @Test func undoAndRedoAreSaved() {
     var saves: [RoomPlanState] = []
     let model = model { _, new in saves.append(new) }
     let start = model.state
-    #expect(model.confirm(.wallLength(model.draft.walls[0].id), .meters(3.9), source: .tape))
+    model.add(.door, to: model.draft.walls[0].id)
     let changed = model.state
     model.undo()
     #expect(model.state == start && model.canRedo)
@@ -57,10 +73,12 @@ import Testing
 
   @Test func failedEditsExplainThemselves() {
     let model = model()
+    model.edit { draft throws(RoomEditError) in try draft.remove(corner: 0) }
     let state = model.state
-    #expect(!model.confirm(.wallLength(model.draft.walls[0].id), .millimeters(1), source: .tape))
-    #expect(model.problem == .tooSmall)
-    #expect(model.state == state && !model.canUndo)
+    let removed = model.edit { draft throws(RoomEditError) in try draft.remove(corner: 0) }
+    #expect(!removed)
+    #expect(model.problem == .tooFewCorners)
+    #expect(model.state == state)
     model.clearProblem()
     #expect(model.problem == nil)
   }
@@ -77,33 +95,41 @@ import Testing
 
   @Test func reloadIgnoresItsOwnChanges() throws {
     let model = model()
-    model.confirm(.wallLength(model.draft.walls[0].id), .meters(3.9), source: .tape)
+    model.add(.window, to: model.draft.walls[0].id)
     let state = model.state
     let room = Room(id: state.roomID, projectID: state.projectID, name: "", shape: state.draft.shape)
     model.reload(try #require(RoomPlanState(room: room, measurements: state.measurements)))
     #expect(model.canUndo)
-    let deleted = state.measurements.filter { $0.source != .tape }
-    let other = try #require(RoomPlanState(room: room, measurements: deleted))
-    model.reload(other)
-    #expect(!model.canUndo && model.state == other)
   }
 
-  @Test func aMeasurementFromTheSheetCanBeUndone() throws {
+  @Test func onlyMeasurementsFromTheSheetCanBeUndone() throws {
     let model = model()
     let start = model.state
     let placement = MeasurementPlacement.wallLength(model.draft.walls[0].id)
-    let estimate = try #require(model.storedRow(for: placement))
-    let typed = MeasuredLength(
-      projectID: start.projectID, roomID: start.roomID, replacesID: estimate.id, length: .meters(39), source: .tape,
-      placement: placement
-    )
-    let room = Room(id: start.roomID, projectID: start.projectID, name: "", shape: start.draft.shape)
-    model.reload(try #require(RoomPlanState(room: room, measurements: start.measurements + [typed])))
+    try measure(model, placement, .meters(39))
     #expect(abs(model.draft.length(of: 0) - 39_000) < 1e-6)
     model.undo()
     #expect(model.state == start)
     model.redo()
     #expect(model.state.isConfirmed(placement))
+    model.undo()
+
+    _ = model.storedRow(for: placement)
+    model.endMeasuring()
+    try arrive(model, placement, .meters(3.9))
+    #expect(!model.canUndo)
+  }
+
+  @Test func deletingAMeasurementBringsTheEstimateBack() throws {
+    let model = model()
+    let placement = MeasurementPlacement.wallLength(model.draft.walls[0].id)
+    try measure(model, placement, .meters(3.9))
+    let state = model.state
+    let room = Room(id: state.roomID, projectID: state.projectID, name: "", shape: state.draft.shape)
+    let left = state.measurements.filter { $0.source != .tape }
+    model.reload(try #require(RoomPlanState(room: room, measurements: left)))
+    #expect(!model.canUndo && !model.state.isConfirmed(placement))
+    #expect(model.state.displayed(placement)?.length == .meters(3.9))
   }
 
   @Test func aNewCornerDoesNotCutADoor() throws {
@@ -134,7 +160,7 @@ import Testing
   @Test func reportsWhenSavingFails() {
     struct Failure: Error {}
     let model = model { _, _ in throw Failure() }
-    model.confirm(.wallLength(model.draft.walls[0].id), .meters(3.9), source: .tape)
+    model.add(.door, to: model.draft.walls[0].id)
     #expect(model.saveFailed)
   }
 }

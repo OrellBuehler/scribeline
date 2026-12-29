@@ -53,22 +53,39 @@ extension RoomDraft {
       guard abs(length - old[i]) > 1e-6 else { continue }
       let ratio = length / max(old[i], 1e-6)
       next.walls[i].heightBreaks = walls[i].heightBreaks.map { Vec2($0.x * ratio, $0.y) }
-      next.walls[i].openings = try walls[i].openings.map { opening throws(RoomEditError) in
-        var opening = opening
-        if !opening.confirmed.contains(.offset) {
-          let center = (opening.offset + opening.width / 2) * ratio
-          opening.offset = max(0, min(center - opening.width / 2, length - opening.width))
-        }
-        if opening.end > length + 0.05 {
-          guard !opening.confirmed.contains(.width), length - opening.offset > 50 else {
-            throw .openingDoesNotFit(opening.id)
-          }
-          opening.width = length - opening.offset
-        }
-        return opening
-      }
+      next.walls[i].openings = try fitted(walls[i].openings, ratio: ratio, length: length)
     }
     self = next
+  }
+
+  private func fitted(
+    _ openings: [OpeningDraft], ratio: Double, length: Double
+  ) throws(RoomEditError) -> [OpeningDraft] {
+    let result = try fitted(openings, ratio: ratio, length: length, narrowing: 1)
+    guard result.overlap, !openings.overlap else { return result }
+    let narrow = try fitted(openings, ratio: ratio, length: length, narrowing: min(ratio, 1))
+    if narrow.overlap { throw .openingsOverlap }
+    return narrow
+  }
+
+  private func fitted(
+    _ openings: [OpeningDraft], ratio: Double, length: Double, narrowing: Double
+  ) throws(RoomEditError) -> [OpeningDraft] {
+    try openings.map { opening throws(RoomEditError) in
+      let center = (opening.offset + opening.width / 2) * ratio
+      var opening = opening
+      if !opening.confirmed.contains(.width) { opening.width *= narrowing }
+      if !opening.confirmed.contains(.offset) {
+        opening.offset = max(0, min(center - opening.width / 2, length - opening.width))
+      }
+      if opening.end > length + 0.05 {
+        guard !opening.confirmed.contains(.width), length - opening.offset > 50 else {
+          throw .openingDoesNotFit(opening.id)
+        }
+        opening.width = length - opening.offset
+      }
+      return opening
+    }
   }
 
   public mutating func setHeight(_ height: Double, of wall: Int) throws(RoomEditError) {
@@ -224,12 +241,7 @@ extension RoomDraft {
     let index = corner == 0 ? before - 1 : before
     let ratio = next.length(of: index) / (a + b)
     next.walls[index].heightBreaks = merged.heightBreaks.map { Vec2($0.x * ratio, $0.y) }
-    next.walls[index].openings = merged.openings.map {
-      var opening = $0
-      opening.offset *= ratio
-      opening.width = min(opening.width, next.length(of: index) - opening.offset)
-      return opening
-    }
+    next.walls[index].openings = try fitted(merged.openings, ratio: ratio, length: next.length(of: index))
     self = next
   }
 

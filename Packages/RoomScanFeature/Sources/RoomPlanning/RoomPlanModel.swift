@@ -27,21 +27,6 @@ public final class RoomPlanModel {
   public var canRedo: Bool { !future.isEmpty }
 
   @discardableResult
-  public func confirm(
-    _ placement: MeasurementPlacement,
-    _ length: Length,
-    source: MeasurementSource,
-    deviceName: String? = nil,
-    measuringEdge: MeasuringEdge? = nil
-  ) -> Bool {
-    change { state throws(RoomEditError) in
-      strongestTurn = try state.confirm(
-        placement, length, source: source, deviceName: deviceName, measuringEdge: measuringEdge
-      )
-    }
-  }
-
-  @discardableResult
   public func edit(_ body: (inout RoomDraft) throws(RoomEditError) -> Void) -> Bool {
     change { state throws(RoomEditError) in try state.edit(body) }
   }
@@ -54,6 +39,10 @@ public final class RoomPlanModel {
       store(from: origin)
     }
     return state.current(placement) ?? state.displayed(placement)
+  }
+
+  public func endMeasuring() {
+    measuring = nil
   }
 
   public func add(_ kind: OpeningKind, to wall: UUID) {
@@ -159,6 +148,7 @@ public final class RoomPlanModel {
     past = onlyMeasured(in: state) ? past + [self.state] : []
     future = []
     self.state = state
+    measuring = nil
     dropMissingSelection()
   }
 

@@ -24,7 +24,7 @@ The camera needs `NSCameraUsageDescription`. Scanning needs LiDAR, everything el
 
 - A scan gives estimates. Only a tape or a laser confirms a length, and only confirmed lengths are fixed.
 - A confirmed length keeps the angles of the walls if the room still closes, and turns walls otherwise. The app says so when a wall turns by more than 5°.
-- When confirmed lengths do not fit together, the plan keeps its shape and names the length that does not fit.
+- When confirmed lengths do not fit together, the plan keeps its shape and names the length that does not fit. It tries that length again after every edit.
 - A wall next to a confirmed wall cannot be dragged. Splitting or merging walls detaches every confirmed value that is no longer true in the plan. The values stay in the project.
 - Estimates from other screens, such as a photo, are kept but never move a wall.
 - Walls the scan did not see keep the source "Other" instead of "Room scan".

@@ -60,6 +60,7 @@ import Testing
     var outline = DrawnOutline()
     for point in [Vec2(0, 0), Vec2(3000, 0), Vec2(3000, 3000), Vec2(1000, 3000), Vec2(1000, 1000)] { outline.add(point) }
     let before = outline
+    outline.setLastLength(400)
     let tooLong = outline.setLastLength(4000)
     #expect(!tooLong)
     #expect(outline == before)

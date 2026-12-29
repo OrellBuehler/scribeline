@@ -107,6 +107,13 @@ public struct OpeningDraft: Identifiable, Hashable, Sendable {
   }
 }
 
+extension [OpeningDraft] {
+  var overlap: Bool {
+    let sorted = sorted { $0.offset < $1.offset }
+    return zip(sorted, sorted.dropFirst()).contains { $1.offset < $0.end - RoomDraft.tolerance }
+  }
+}
+
 extension RoomDraft {
   public func start(of wall: Int) -> Vec2 { corners[wall] }
   public func end(of wall: Int) -> Vec2 { corners[(wall + 1) % corners.count] }

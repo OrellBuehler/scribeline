@@ -1,6 +1,8 @@
 import Foundation
 
 public enum Polygon {
+  static let tolerance = 1e-6
+
   public static func signedArea(_ p: [Vec2]) -> Double {
     guard p.count > 2 else { return 0 }
     return p.indices.reduce(0) { $0 + p[$1].cross(p[($1 + 1) % p.count]) } / 2
@@ -51,15 +53,15 @@ public enum Polygon {
 
   static func segmentsTouch(_ a: Vec2, _ b: Vec2, _ c: Vec2, _ d: Vec2) -> Bool {
     func side(_ p: Vec2, _ q: Vec2, _ r: Vec2) -> Int {
-      let v = (q - p).cross(r - p)
-      return abs(v) < 1e-9 ? 0 : (v > 0 ? 1 : -1)
+      let v = (q - p).normalized.cross(r - p)
+      return abs(v) < tolerance ? 0 : (v > 0 ? 1 : -1)
     }
     func within(_ p: Vec2, _ q: Vec2, _ r: Vec2) -> Bool {
-      min(p.x, q.x) - 1e-9 <= r.x && r.x <= max(p.x, q.x) + 1e-9
-        && min(p.y, q.y) - 1e-9 <= r.y && r.y <= max(p.y, q.y) + 1e-9
+      min(p.x, q.x) - tolerance <= r.x && r.x <= max(p.x, q.x) + tolerance
+        && min(p.y, q.y) - tolerance <= r.y && r.y <= max(p.y, q.y) + tolerance
     }
     let s1 = side(a, b, c), s2 = side(a, b, d), s3 = side(c, d, a), s4 = side(c, d, b)
-    if s1 != s2, s3 != s4 { return true }
+    if s1 * s2 < 0, s3 * s4 < 0 { return true }
     return (s1 == 0 && within(a, b, c)) || (s2 == 0 && within(a, b, d))
       || (s3 == 0 && within(c, d, a)) || (s4 == 0 && within(c, d, b))
   }
@@ -79,19 +81,23 @@ public enum Polygon {
       guard let ear = ring.indices.first(where: { isEar(p, ring, $0) }) else { return triangles }
       let n = ring.count
       let (a, b, c) = (ring[(ear + n - 1) % n], ring[ear], ring[(ear + 1) % n])
-      if (p[b] - p[a]).cross(p[c] - p[b]) > 1e-9 { triangles += [a, b, c] }
+      if turn(p[a], p[b], p[c]) > tolerance { triangles += [a, b, c] }
       ring.remove(at: ear)
     }
     return triangles + ring
+  }
+
+  private static func turn(_ a: Vec2, _ b: Vec2, _ c: Vec2) -> Double {
+    (b - a).cross(c - b) / max((b - a).length, (c - b).length, tolerance)
   }
 
   private static func isEar(_ p: [Vec2], _ ring: [Int], _ i: Int) -> Bool {
     let n = ring.count
     let (ia, ib, ic) = (ring[(i + n - 1) % n], ring[i], ring[(i + 1) % n])
     let (a, b, c) = (p[ia], p[ib], p[ic])
-    let turn = (b - a).cross(c - b)
-    if turn < -1e-9 { return false }
-    if turn <= 1e-9 { return true }
+    let turn = turn(a, b, c)
+    if turn < -tolerance { return false }
+    if turn <= tolerance { return true }
     return !ring.contains { k in
       guard k != ia, k != ib, k != ic else { return false }
       let q = p[k]
