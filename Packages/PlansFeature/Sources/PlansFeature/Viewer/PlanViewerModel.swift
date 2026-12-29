@@ -24,6 +24,8 @@ import SwiftUI
   private(set) var editedMarkup: PaperMarkup?
   private(set) var renderedMarkup: RenderedMarkup?
   private(set) var placedPoints = 0
+  private(set) var isFinishingMarkup = false
+  private(set) var hasDeletedPlan = false
   var problem: String?
   var distanceToRename: PlanDistance?
 
@@ -151,9 +153,11 @@ import SwiftUI
 
   func deletePlan() -> Bool {
     do {
+      hasDeletedPlan = true
       try edits.deletePlan()
       return true
     } catch {
+      hasDeletedPlan = false
       report(error)
       return false
     }
@@ -190,6 +194,7 @@ import SwiftUI
       do {
         try await edits.saveMarkup(markup.dataRepresentation())
       } catch {
+        guard !contents.isMissing else { return }
         unsavedMarkup = unsavedMarkup ?? markup
         report(error)
       }
@@ -197,13 +202,29 @@ import SwiftUI
   }
 
   func finishMarkup() async {
+    guard !isFinishingMarkup else { return }
+    isFinishingMarkup = true
+    defer { isFinishingMarkup = false }
+    await saveMarkupNow()
+    guard unsavedMarkup == nil else { return }
+    await renderMarkup()
+    await saveMarkupNow()
+    guard unsavedMarkup == nil else { return }
+    finish()
+    editedMarkup = nil
+  }
+
+  private func saveMarkupNow() async {
     saveDelay?.cancel()
     saveMarkup()
     await saveTask?.value
-    guard unsavedMarkup == nil else { return }
-    await renderMarkup()
-    finish()
+  }
+
+  func planWentMissing() {
+    saveDelay?.cancel()
+    unsavedMarkup = nil
     editedMarkup = nil
+    finish()
   }
 
   func renderMarkup() async {

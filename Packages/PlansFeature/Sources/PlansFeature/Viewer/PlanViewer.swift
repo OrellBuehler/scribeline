@@ -36,10 +36,15 @@ public struct PlanViewer: View {
       .navigationTitle(model.contents.plan?.title ?? "")
       .navigationBarTitleDisplayMode(.inline)
       .navigationBarBackButtonHidden(model.mode != .browse)
-      .toolbar { toolbar }
+      .toolbar {
+        if !model.contents.isMissing { toolbar }
+      }
       .task(id: model.contents.file) { await load() }
       .task(id: model.mode == .markup ? nil : model.contents.markup) {
         if model.mode != .markup { await model.renderMarkup() }
+      }
+      .onChange(of: model.contents.isMissing) {
+        if model.contents.isMissing { model.planWentMissing() }
       }
       .onChange(of: scenePhase) {
         if scenePhase != .active { model.saveMarkup() }
@@ -50,7 +55,7 @@ public struct PlanViewer: View {
   }
 
   @ViewBuilder private var content: some View {
-    if model.contents.isMissing {
+    if model.contents.isMissing, !model.hasDeletedPlan {
       ContentUnavailableView {
         Label {
           Text("This plan was deleted", bundle: .module)
@@ -88,6 +93,7 @@ public struct PlanViewer: View {
           camera: model.camera,
           onChange: model.markupChanged
         )
+        .allowsHitTesting(!model.isFinishingMarkup)
       } else {
         PlanCanvas(
           page: loaded.page,
@@ -243,6 +249,7 @@ public struct PlanViewer: View {
         Button(role: .confirm) {
           Task { await model.finishMarkup() }
         }
+        .disabled(model.isFinishingMarkup)
       }
     }
   }
