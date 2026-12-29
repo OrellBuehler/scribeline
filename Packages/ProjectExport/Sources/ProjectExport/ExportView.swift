@@ -124,13 +124,15 @@ struct ExportContents: View {
       .frame(maxWidth: .infinity, alignment: .leading)
   }
 
-  private func row(_ label: Text, count: Int) -> some View {
-    LabeledContent {
-      Text(count, format: .number).monospacedDigit()
-    } label: {
-      label
+  @ViewBuilder private func row(_ label: Text, count: Int) -> some View {
+    if count > 0 {
+      LabeledContent {
+        Text(count, format: .number).monospacedDigit()
+      } label: {
+        label
+      }
+      .foregroundStyle(.ink)
     }
-    .foregroundStyle(.ink)
   }
 }
 
