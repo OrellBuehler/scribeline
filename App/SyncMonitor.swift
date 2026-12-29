@@ -2,7 +2,7 @@ import CloudKit
 import ScribelineStore
 import SwiftUI
 
-@Observable
+@MainActor @Observable
 final class SyncMonitor: SyncEngineDelegate {
   var didAccountChange = false
   var isStorageFull = false
