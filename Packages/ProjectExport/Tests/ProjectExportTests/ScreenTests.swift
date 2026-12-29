@@ -12,7 +12,13 @@ import UIKit
 struct ScreenTests {
   @Test func packsAndOffersTheZIP() async throws {
     let database = try appDatabase()
-    try await database.write(SampleData.insert)
+    try await database.write { db in
+      try SampleData.insert(in: db)
+      for _ in 0..<3 {
+        let file = try StoredFile.add(Data(count: 2_400_000), name: "Photo.jpg", to: SampleData.floor.id, in: db)
+        try Photo.insert { Photo(projectID: SampleData.floor.id, fileID: file.id) }.execute(db)
+      }
+    }
     try await render("export", in: database)
   }
 
@@ -38,13 +44,27 @@ struct ScreenTests {
     let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 402, height: 874))
     window.rootViewController = UIHostingController(rootView: view.tint(.ink))
     window.isHidden = false
-    window.layoutIfNeeded()
-    try await Task.sleep(for: .seconds(1))
-    window.layoutIfNeeded()
-    let image = UIGraphicsImageRenderer(bounds: window.bounds).image { _ in
-      window.drawHierarchy(in: window.bounds, afterScreenUpdates: true)
+    for variant in Variant.allCases {
+      window.overrideUserInterfaceStyle = variant == .dark ? .dark : .light
+      window.traitOverrides.preferredContentSizeCategory = variant == .largeText ? .accessibilityLarge : .large
+      window.layoutIfNeeded()
+      try await Task.sleep(for: .seconds(1))
+      window.layoutIfNeeded()
+      let image = UIGraphicsImageRenderer(bounds: window.bounds).image { window.layer.render(in: $0.cgContext) }
+      #expect(isDrawn(image), "\(name) \(variant)")
+      guard let folder = ProcessInfo.processInfo.environment["GALLERY_DIR"] else { continue }
+      try image.pngData()?.write(to: URL(filePath: folder).appending(path: "\(name)-\(variant).png"))
     }
-    guard let folder = ProcessInfo.processInfo.environment["GALLERY_DIR"] else { return }
-    try image.pngData()?.write(to: URL(filePath: folder).appending(path: "\(name).png"))
+  }
+
+  private enum Variant: CaseIterable {
+    case light, dark, largeText
+  }
+
+  private func isDrawn(_ image: UIImage) -> Bool {
+    let size = CGSize(width: 40, height: 80)
+    let small = UIGraphicsImageRenderer(size: size).image { _ in image.draw(in: CGRect(origin: .zero, size: size)) }
+    guard let bytes = small.cgImage?.dataProvider?.data as Data? else { return false }
+    return Set(bytes).count > 16
   }
 }
