@@ -1,19 +1,4 @@
-import Foundation
-
-public struct ReferenceDistance: Hashable, Codable, Sendable {
-    public var line: PlanLine
-    public var millimetres: Double
-
-    public init?(line: PlanLine, millimetres: Double) {
-        guard line.length > 0, millimetres > 0, line.length.isFinite, millimetres.isFinite else { return nil }
-        self.line = line
-        self.millimetres = millimetres
-    }
-
-    public var millimetresPerPoint: Double {
-        millimetres / line.length
-    }
-}
+import ScribelineCore
 
 public struct PlanScale: Hashable, Sendable {
     public enum Status: Hashable, Sendable {
@@ -24,42 +9,60 @@ public struct PlanScale: Hashable, Sendable {
 
     public static let tolerance = 0.02
 
-    public var reference: ReferenceDistance
-    public var check: ReferenceDistance?
+    public var reference: ScaleReference
+    public var check: ScaleReference?
 
-    public init(reference: ReferenceDistance, check: ReferenceDistance? = nil) {
+    public init?(reference: ScaleReference, check: ScaleReference? = nil) {
+        guard reference.metersPerPageUnit != nil else { return nil }
         self.reference = reference
         self.check = check
     }
 
-    public var expectedCheckMillimetres: Double? {
-        check.map { $0.line.length * reference.millimetresPerPoint }
+    public init?(_ plan: Plan) {
+        guard let reference = plan.scale else { return nil }
+        self.init(reference: reference, check: plan.scaleCheck)
+    }
+
+    public var expectedCheckLength: Length? {
+        guard let check, let metersPerPageUnit = reference.metersPerPageUnit else { return nil }
+        return Length(checking: check.line.length * metersPerPageUnit, in: .meters)
     }
 
     public var deviation: Double? {
-        guard let check, let expectedCheckMillimetres else { return nil }
-        return abs(expectedCheckMillimetres - check.millimetres) / check.millimetres
+        guard let check, let expected = check.metersPerPageUnit, let actual = reference.metersPerPageUnit
+        else { return nil }
+        return abs(actual - expected) / expected
     }
 
     public var status: Status {
-        guard let deviation else { return .unconfirmed }
+        guard check != nil else { return .unconfirmed }
+        guard let deviation else { return .mismatch }
         return deviation <= Self.tolerance ? .confirmed : .mismatch
     }
 
-    public var millimetresPerPoint: Double? {
+    public var metersPerPageUnit: Double? {
         guard let check, status == .confirmed else { return nil }
-        return (reference.millimetres + check.millimetres) / (reference.line.length + check.line.length)
+        return (reference.length.meters + check.length.meters) / (reference.line.length + check.line.length)
     }
 
-    public func millimetres(for line: PlanLine) -> Double? {
-        millimetresPerPoint.map { $0 * line.length }
+    public func length(of line: PlanLine) -> Length? {
+        metersPerPageUnit.flatMap { Length(checking: $0 * line.length, in: .meters) }
     }
 
     public func isSeparateDistance(_ line: PlanLine) -> Bool {
-        let margin = reference.line.length * 0.05
-        let a = reference.line
-        let sameWay = max(a.start.distance(to: line.start), a.end.distance(to: line.end))
-        let reversed = max(a.start.distance(to: line.end), a.end.distance(to: line.start))
-        return min(sameWay, reversed) > margin
+        let first = reference.line
+        let sameWay = max(first.start.distance(to: line.start), first.end.distance(to: line.end))
+        let reversed = max(first.start.distance(to: line.end), first.end.distance(to: line.start))
+        return min(sameWay, reversed) > first.length * 0.05
+    }
+}
+
+extension ScaleReference {
+    public var line: PlanLine {
+        PlanLine(start: from, end: to)
+    }
+
+    public init(line: PlanLine, length: Length) {
+        self.init(from: line.start, to: line.end, length: length)
     }
 }

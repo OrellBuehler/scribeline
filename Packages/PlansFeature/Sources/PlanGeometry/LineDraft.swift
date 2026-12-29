@@ -1,6 +1,8 @@
+import ScribelineCore
+
 public struct LineDraft: Hashable, Sendable {
-    public private(set) var start: PlanPoint?
-    public private(set) var end: PlanPoint?
+    public private(set) var start: PagePoint?
+    public private(set) var end: PagePoint?
 
     public init() {}
 
@@ -10,7 +12,7 @@ public struct LineDraft: Hashable, Sendable {
     }
 
     @discardableResult
-    public mutating func place(_ point: PlanPoint) -> Bool {
+    public mutating func place(_ point: PagePoint) -> Bool {
         guard let start else {
             start = point
             return true
@@ -28,7 +30,7 @@ public struct LineDraft: Hashable, Sendable {
         }
     }
 
-    public func preview(to point: PlanPoint) -> PlanLine? {
+    public func preview(to point: PagePoint) -> PlanLine? {
         guard let start else { return nil }
         return PlanLine(start: start, end: end ?? point)
     }

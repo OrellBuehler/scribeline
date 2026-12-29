@@ -1,22 +1,19 @@
 // swift-tools-version: 6.2
+
 import PackageDescription
 
 let package = Package(
     name: "PlansFeature",
-    platforms: [.iOS(.v26)],
+    defaultLocalization: "en",
+    platforms: [.iOS(.v26), .macOS(.v26)],
     products: [
         .library(name: "PlanGeometry", targets: ["PlanGeometry"])
     ],
+    dependencies: [
+        .package(path: "../ScribelineCore")
+    ],
     targets: [
-        .target(name: "PlanGeometry"),
+        .target(name: "PlanGeometry", dependencies: ["ScribelineCore"]),
         .testTarget(name: "PlanGeometryTests", dependencies: ["PlanGeometry"])
     ]
 )
-
-#if !os(Linux)
-package.products.append(.library(name: "PlansFeature", targets: ["PlansFeature"]))
-package.targets += [
-    .target(name: "PlansFeature", dependencies: ["PlanGeometry"]),
-    .testTarget(name: "PlansFeatureTests", dependencies: ["PlansFeature"])
-]
-#endif
