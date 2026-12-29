@@ -45,6 +45,7 @@ public final class LaserConnection: NSObject {
   private var picksRemembered = false
 
   private static let rememberedKey = "rememberedLaser"
+  private static let otherBoschService = CBUUID(string: "FDE8")
 
   public static let shared = LaserConnection()
 
@@ -75,6 +76,7 @@ public final class LaserConnection: NSObject {
 
   public func connect(_ laser: Laser) {
     guard let central else { return }
+    note("connecting to \(laser.name)")
     central.stopScan()
     current = laser
     problem = nil
@@ -106,6 +108,7 @@ public final class LaserConnection: NSObject {
   }
 
   private func startSearch(_ central: CBCentralManager) {
+    note("bluetooth state \(central.state.rawValue)")
     switch central.state {
     case .poweredOn:
       if let current {
@@ -116,7 +119,9 @@ public final class LaserConnection: NSObject {
       problem = nil
       state = .searching
       note("searching")
-      central.scanForPeripherals(withServices: drivers.map { CBUUID(string: $0.serviceID) })
+      central.scanForPeripherals(
+        withServices: drivers.map { CBUUID(string: $0.serviceID) } + [Self.otherBoschService]
+      )
     case .poweredOff:
       state = .bluetoothOff
     case .unauthorized:
@@ -174,10 +179,9 @@ extension LaserConnection: @preconcurrency CBCentralManagerDelegate {
     rssi RSSI: NSNumber
   ) {
     let services = advertisementData[CBAdvertisementDataServiceUUIDsKey] as? [CBUUID] ?? []
-    guard state == .searching,
-       !found.contains(where: { $0.id == peripheral.identifier }),
-       let driver = drivers.first(where: { services.contains(CBUUID(string: $0.serviceID)) })
-    else { return }
+    guard state == .searching, !found.contains(where: { $0.id == peripheral.identifier }) else { return }
+    note("found \(peripheral.name ?? "a device without a name"), services \(services.map(\.uuidString))")
+    guard let driver = drivers.first(where: { services.contains(CBUUID(string: $0.serviceID)) }) else { return }
 
     let laser = Laser(
       id: peripheral.identifier,
@@ -186,7 +190,6 @@ extension LaserConnection: @preconcurrency CBCentralManagerDelegate {
       peripheral: peripheral
     )
     found.append(laser)
-    note("found \(peripheral.name ?? "a laser without a name"), services \(services.map(\.uuidString))")
     if picksRemembered, UserDefaults.standard.string(forKey: Self.rememberedKey) == laser.id.uuidString {
       connect(laser)
     }
@@ -264,6 +267,7 @@ extension LaserConnection: @preconcurrency CBPeripheralDelegate {
       for: characteristic,
       type: characteristic.properties.contains(.writeWithoutResponse) ? .withoutResponse : .withResponse
     )
+    note("start command sent")
     UserDefaults.standard.set(current.id.uuidString, forKey: Self.rememberedKey)
     picksRemembered = true
     state = .ready
@@ -274,7 +278,9 @@ extension LaserConnection: @preconcurrency CBPeripheralDelegate {
     didUpdateValueFor characteristic: CBCharacteristic,
     error: Error?
   ) {
-    guard let driver = current?.driver, let value = characteristic.value else { return }
+    guard let driver = current?.driver, error == nil, let value = characteristic.value else {
+      return note("no value", error)
+    }
     receive([UInt8](value), using: driver)
   }
 
