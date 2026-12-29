@@ -287,6 +287,60 @@ import Testing
     try expectHonest(state, "split")
   }
 
+  @Test func aConflictingValueNeverMovesToAnotherCorner() throws {
+    var state = drawn(RoomDraft(corners: ScanFixture.lShape, height: 2500))
+    let door = OpeningDraft(kind: .door, offset: 200, width: 900, height: 2000, sill: 0)
+    try state.edit { draft throws(RoomEditError) in try draft.put(door, on: 1) }
+    let offset = MeasurementPlacement.openingOffset(door.id)
+    state = try reloaded(state, rows: state.measurements + [row(state, offset, 1400, .tape)])
+    #expect(state.conflicts.keys.contains(offset))
+    try state.edit { draft throws(RoomEditError) in try draft.remove(corner: 1) }
+    #expect(state.conflicts.isEmpty && !state.isConfirmed(offset))
+    #expect(state.measurements.filter { $0.source == .tape }.map(\.placement) == [nil])
+    try expectHonest(state, "merge")
+  }
+
+  @Test func aConflictingHeightDoesNotMoveToANewCorner() throws {
+    var draft = RoomDraft(corners: ScanFixture.rectangle, height: 2500)
+    draft.walls[0].startHeight = 2400
+    var state = drawn(draft)
+    let wall = state.draft.walls[0].id
+    let door = OpeningDraft(kind: .door, offset: 2900, width: 900, height: 2200, sill: 0)
+    try state.edit { draft throws(RoomEditError) in try draft.put(door, on: 0) }
+    try state.confirm(.openingHeight(door.id), .meters(2.2), source: .tape)
+    state = try reloaded(state, rows: state.measurements + [row(state, .wallEndHeight(wall), 2100, .laser)])
+    #expect(state.conflicts.keys.contains(.wallEndHeight(wall)))
+    try state.edit { draft throws(RoomEditError) in try draft.split(wall: 0, at: 2000) }
+    #expect(!state.isConfirmed(.wallEndHeight(wall)))
+    #expect(state.displayed(.wallEndHeight(wall))?.length == .meters(2.45))
+    #expect(state.isConfirmed(.openingHeight(door.id)))
+    try expectHonest(state, "split")
+  }
+
+  @Test func valuesStayWhereTheyWereMeasured() throws {
+    for seed in 0..<60 {
+      var generator = SeededGenerator(state: UInt64(1000 + seed))
+      var state = drawn(RoomDraft(corners: ScanFixture.lShape, height: 2500))
+      var anchors: [UUID: [UUID]] = [:]
+      for _ in 0..<12 {
+        state.editSomething(using: &generator)
+        let openings = state.draft.walls.flatMap(\.openings).map { MeasurementPlacement.openingOffset($0.id) }
+        let placement = (state.placements + openings).randomElement(using: &generator)!
+        let value = state.value(of: placement)! + Double.random(in: -1500...1500, using: &generator)
+        if value > 0 {
+          state = try reloaded(state, rows: state.measurements + [row(state, placement, value.rounded(), .tape)])
+        }
+        for row in state.measurements where row.status == .confirmed {
+          guard let placement = row.placement else { continue }
+          let anchor = state.draft.anchor(of: placement)
+          #expect(anchors[row.id, default: anchor] == anchor)
+          anchors[row.id] = anchor
+        }
+        try expectHonest(state, "random")
+      }
+    }
+  }
+
   @Test func confirmedValuesStayTrueThroughAnyEdit() throws {
     for seed in 0..<60 {
       var generator = SeededGenerator(state: UInt64(seed))

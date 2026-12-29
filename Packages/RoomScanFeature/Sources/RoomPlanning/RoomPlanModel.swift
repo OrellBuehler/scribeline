@@ -153,9 +153,9 @@ public final class RoomPlanModel {
   }
 
   private func onlyMeasured(in new: RoomPlanState) -> Bool {
-    let known = Set(state.measurements.map(\.id))
-    let added = new.measurements.filter { !known.contains($0.id) }
-    return !added.isEmpty && added.count == new.measurements.count - known.count
+    let known = Set(state.planMeasurements.map(\.id))
+    let added = new.planMeasurements.filter { !known.contains($0.id) }
+    return !added.isEmpty && added.count == new.planMeasurements.count - known.count
       && added.allSatisfy { $0.placement == measuring }
   }
 

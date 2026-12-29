@@ -71,12 +71,12 @@ public enum RoomPlanStore {
   ) throws {
     let before = Dictionary(old.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
     let kept = Set(state.measurements.map(\.id))
-    for row in old where !kept.contains(row.id) {
+    for row in old where !kept.contains(row.id) && row.placement?.belongsToRoomPlan == true {
       try MeasuredLength.find(row.id).delete().execute(db)
     }
     for row in state.measurements {
       guard let previous = before[row.id] else {
-        try MeasuredLength.insert { row }.execute(db)
+        if row.placement?.belongsToRoomPlan == true { try MeasuredLength.insert { row }.execute(db) }
         continue
       }
       guard previous != row else { continue }

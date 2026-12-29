@@ -98,8 +98,21 @@ import Testing
     model.add(.window, to: model.draft.walls[0].id)
     let state = model.state
     let room = Room(id: state.roomID, projectID: state.projectID, name: "", shape: state.draft.shape)
-    model.reload(try #require(RoomPlanState(room: room, measurements: state.measurements)))
+    let loose = MeasuredLength(projectID: state.projectID, roomID: state.roomID, length: .meters(1), source: .tape)
+    model.reload(try #require(RoomPlanState(room: room, measurements: state.measurements + [loose])))
     #expect(model.canUndo)
+    model.reload(try #require(RoomPlanState(room: room, measurements: state.measurements + [loose])))
+    let placement = MeasurementPlacement.wallLength(model.draft.walls[1].id)
+    _ = model.storedRow(for: placement)
+    let row = MeasuredLength(
+      projectID: state.projectID, roomID: state.roomID, replacesID: model.state.current(placement)?.id,
+      length: .meters(3.1), source: .tape, placement: placement
+    )
+    model.reload(try #require(RoomPlanState(room: room, measurements: model.state.measurements + [loose, row])))
+    #expect(model.state.isConfirmed(placement) && model.canUndo)
+    model.undo()
+    model.undo()
+    #expect(!model.canUndo && model.draft.walls[0].openings.isEmpty)
   }
 
   @Test func onlyMeasurementsFromTheSheetCanBeUndone() throws {
