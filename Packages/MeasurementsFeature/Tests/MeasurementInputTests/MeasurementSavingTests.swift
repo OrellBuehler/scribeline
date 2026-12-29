@@ -34,6 +34,7 @@ import Testing
     draft.note = "Above the skirting board"
     draft.roomID = nil
     draft.entry.text = "5199"
+    draft.source = .tape
     let saved = try #require(try save(draft).first { $0.id == original.id })
     #expect(saved == draft.measurement(at: now))
     #expect(saved.source == .tape)

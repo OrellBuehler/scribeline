@@ -37,17 +37,7 @@ public struct MeasurementDraft: Identifiable, Equatable, Sendable {
   }
 
   public init(editing measurement: MeasuredLength, unit: LengthUnit) {
-    var entry = LengthEntry(measurement.length, unit: unit)
-    if measurement.source == .laser {
-      entry.take(
-        LengthEntry.LaserValue(
-          length: measurement.length,
-          edge: measurement.measuringEdge,
-          deviceName: measurement.deviceName
-        )
-      )
-    }
-    self.init(measurement, entry: entry, original: measurement)
+    self.init(measurement, entry: LengthEntry(measurement.length, unit: unit), original: measurement)
   }
 
   public init(replacing measurement: MeasuredLength, unit: LengthUnit) {
@@ -83,7 +73,7 @@ public struct MeasurementDraft: Identifiable, Equatable, Sendable {
     roomID = base.roomID
     planID = base.planID
     photoID = base.photoID
-    typedSource = base.source == .laser ? .tape : base.source
+    typedSource = base.source
   }
 
   public var id: MeasuredLength.ID { base.id }
@@ -119,8 +109,8 @@ public struct MeasurementDraft: Identifiable, Equatable, Sendable {
     result.placement = placement
     result.length = length
     result.source = source
-    result.deviceName = entry.laserValue?.deviceName
-    result.measuringEdge = entry.laserValue?.edge
+    result.deviceName = isSameValue ? base.deviceName : entry.laserValue?.deviceName
+    result.measuringEdge = isSameValue ? base.measuringEdge : entry.laserValue?.edge
     result.measuredAt = isSameValue ? base.measuredAt : date
     return result
   }

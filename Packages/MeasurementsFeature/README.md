@@ -8,7 +8,7 @@ Lengths a person enters by hand or takes with a laser measure.
 ## Rules
 
 - Typing always works. No screen needs a laser.
-- A value from the laser fills the length field and is saved only when the person taps "Save". Changing the number by hand turns it into a typed value.
+- A value from the laser fills the length field and is saved only when the person taps "Save". Changing the number by hand drops the device and the measuring edge.
 - A number read off the display of any laser can be typed in with "Laser" as its source. It has no device and no measuring edge.
 - Editing keeps an estimate an estimate. Only "Confirm" and "Measure again" take new values from the laser.
 - Confirming an estimate adds a new measurement that points to the old one with `replacesID`. A replacement can only come from a tape or a laser.
@@ -37,4 +37,4 @@ None of this has run against a device yet.
 2. The start command makes the laser send a value after each press on its button.
 3. The value matches the display for the front edge, the back edge and the tripod thread, and the app names the right edge.
 4. Area, volume, continuous and angle mode show the hint to switch to single length.
-5. The app reconnects after the laser switched itself off, and does not repeat the last value.
+5. The app reconnects after the laser switched itself off, or after Bluetooth was off, and does not repeat the last value.

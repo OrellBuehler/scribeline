@@ -90,6 +90,25 @@ import Testing
     draft.entry.text = "60"
     #expect(draft.measurement(at: now)?.measuredAt == now)
     #expect(draft.measurement(at: now)?.id == original.id)
+    #expect(draft.measurement(at: now)?.source == .laser)
+    #expect(draft.measurement(at: now)?.deviceName == nil)
+    #expect(draft.measurement(at: now)?.measuringEdge == nil)
+  }
+
+  @Test func choosingTheOldSourceAgainKeepsTheLaserDetails() {
+    let original = MeasuredLength(
+      projectID: UUID(),
+      length: .meters(1),
+      source: .laser,
+      deviceName: "GLM",
+      measuringEdge: .back,
+      measuredAt: earlier
+    )
+    var draft = MeasurementDraft(editing: original, unit: .meters)
+    draft.source = .tape
+    #expect(draft.measurement(at: now)?.deviceName == nil)
+    draft.source = .laser
+    #expect(draft.measurement(at: now) == original)
   }
 
   @Test(arguments: MeasurementSource.allCases)

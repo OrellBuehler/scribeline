@@ -52,7 +52,7 @@ public final class LaserConnection: NSObject {
   }
 
   public func search() {
-    picksRemembered = false
+    if current == nil { picksRemembered = false }
     start()
   }
 
@@ -83,7 +83,7 @@ public final class LaserConnection: NSObject {
   }
 
   public func stopSearching() {
-    guard state == .searching || state == .connecting else { return }
+    guard state != .ready, state != .asleep else { return }
     end()
   }
 
@@ -107,7 +107,10 @@ public final class LaserConnection: NSObject {
   private func startSearch(_ central: CBCentralManager) {
     switch central.state {
     case .poweredOn:
-      guard current == nil else { return }
+      if let current {
+        if state == .bluetoothOff { waitForReturn(of: current.peripheral, central) }
+        return
+      }
       found = []
       problem = nil
       state = .searching
@@ -151,10 +154,8 @@ public final class LaserConnection: NSObject {
 extension LaserConnection: @preconcurrency CBCentralManagerDelegate {
   public func centralManagerDidUpdateState(_ central: CBCentralManager) {
     guard wantsLaser else { return }
-    if central.state != .poweredOn {
-      current = nil
-      found = []
-    }
+    if central.state != .poweredOn { found = [] }
+    if central.state != .poweredOn, central.state != .poweredOff { current = nil }
     startSearch(central)
   }
 
@@ -209,7 +210,7 @@ extension LaserConnection: @preconcurrency CBCentralManagerDelegate {
   }
 
   private func waitForReturn(of peripheral: CBPeripheral, _ central: CBCentralManager) {
-    guard peripheral.identifier == current?.id else { return }
+    guard peripheral.identifier == current?.id, central.state == .poweredOn else { return }
     state = .asleep
     central.connect(peripheral)
   }
@@ -248,6 +249,7 @@ extension LaserConnection: @preconcurrency CBPeripheralDelegate {
       type: characteristic.properties.contains(.writeWithoutResponse) ? .withoutResponse : .withResponse
     )
     UserDefaults.standard.set(current.id.uuidString, forKey: Self.rememberedKey)
+    picksRemembered = true
     state = .ready
   }
 
