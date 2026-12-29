@@ -121,10 +121,9 @@ private struct ICloudOfferModifier: ViewModifier {
       .task {
         await iCloud.updateAccount()
         guard !wasOffered, iCloud.isSignedIn else { return }
-        wasOffered = true
-        isOffering = !iCloud.syncs && !iCloud.backsUp
+        if iCloud.syncs || iCloud.backsUp { wasOffered = true } else { isOffering = true }
       }
-      .sheet(isPresented: $isOffering) { ICloudOffer() }
+      .sheet(isPresented: $isOffering) { ICloudOffer().onAppear { wasOffered = true } }
   }
 }
 
