@@ -126,6 +126,48 @@ import Testing
     }
   }
 
+  @Test func placementStaysWhileItsWallOrPageExists() throws {
+    let projectID = SampleData.floor.id
+    let roomID = SampleData.livingRoom.id
+    let plan = Plan(projectID: projectID, title: "Page", fileID: UUID(), kind: .pdf, pageWidth: 1, pageHeight: 1)
+    let photo = Photo(projectID: projectID, fileID: UUID())
+    let line = MeasurementPlacement.pageLine(from: PagePoint(x: 0, y: 0), to: PagePoint(x: 1, y: 1))
+    let wall = MeasurementPlacement.wallLength(SampleData.livingRoom.shape!.walls[0].id)
+    let onWall = MeasuredLength(
+      projectID: projectID, roomID: roomID, planID: plan.id, photoID: photo.id, length: .meters(1), source: .tape,
+      placement: wall)
+    let onPlan = MeasuredLength(
+      projectID: projectID, roomID: roomID, planID: plan.id, length: .meters(1), source: .plan, placement: line)
+    let onPhoto = MeasuredLength(
+      projectID: projectID, roomID: roomID, photoID: photo.id, length: .meters(1), source: .lidarPhoto, placement: line)
+
+    func placements(afterDeleting delete: (Database) throws -> Void) throws -> [MeasurementPlacement?] {
+      let database = try appDatabase()
+      return try database.write { db in
+        try SampleData.insert(in: db)
+        try Plan.insert { plan }.execute(db)
+        try Photo.insert { photo }.execute(db)
+        try MeasuredLength.insert { [onWall, onPlan, onPhoto] }.execute(db)
+        try delete(db)
+        return try [onWall, onPlan, onPhoto].map { try MeasuredLength.find($0.id).fetchOne(db)?.placement }
+      }
+    }
+    #expect(try placements { try Room.find(roomID).delete().execute($0) } == [nil, line, line])
+    #expect(try placements { try Plan.find(plan.id).delete().execute($0) } == [wall, nil, line])
+    #expect(try placements { try Photo.find(photo.id).delete().execute($0) } == [wall, line, nil])
+  }
+
+  @Test func replacedMeasurementStaysReplaced() throws {
+    let first = SampleData.measurements[1]
+    let second = MeasuredLength(projectID: first.projectID, replacesID: first.id, length: .meters(1), source: .laser)
+    let third = MeasuredLength(projectID: first.projectID, replacesID: second.id, length: .meters(1), source: .tape)
+    try database.write { db in
+      try MeasuredLength.insert { [second, third] }.execute(db)
+      try MeasuredLength.find(second.id).delete().execute(db)
+      #expect(try MeasuredLength.find(third.id).fetchOne(db)?.replacesID == first.id)
+    }
+  }
+
   @Test func planFileStaysUntilItsLastPageIsDeleted() throws {
     try database.write { db in
       let file = try StoredFile.add(Data("pdf".utf8), name: "plan.pdf", to: SampleData.floor.id, in: db)
@@ -187,6 +229,17 @@ import Testing
     let file = StoredFile(projectID: SampleData.floor.id, name: "photo.jpg", byteCount: 5)
     try await database.write { db in try StoredFile.insert { file }.execute(db) }
     #expect(try await database.fileURL(for: file.id) == nil)
+  }
+
+  @Test func copiesWithTheSameNameStayApart() async throws {
+    let files = try await database.write { db in
+      try ["one", "two"].map { try StoredFile.add(Data($0.utf8), name: "photo.jpg", to: SampleData.floor.id, in: db) }
+    }
+    let folder = URL.temporaryDirectory.appending(path: UUID().uuidString, directoryHint: .isDirectory)
+    let urls = try #require(try await database.copyFiles(files.map(\.id), to: folder))
+    #expect(try urls.map { try String(contentsOf: $0, encoding: .utf8) } == ["one", "two"])
+    let second = try #require(try await database.copyFiles([files[1].id], to: folder))
+    #expect(try String(contentsOf: second[0], encoding: .utf8) == "two")
   }
 
   @Test func namesCannotLeaveTheFolder() async throws {

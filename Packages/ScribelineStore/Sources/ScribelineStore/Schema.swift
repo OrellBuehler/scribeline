@@ -216,7 +216,9 @@ private let cleanupTriggers = [
   CREATE TEMPORARY TRIGGER "clean_up_after_room" AFTER DELETE ON "rooms" BEGIN
     UPDATE "steps" SET "roomID" = NULL WHERE "roomID" = OLD."id";
     UPDATE "photos" SET "roomID" = NULL WHERE "roomID" = OLD."id";
-    UPDATE "measuredLengths" SET "roomID" = NULL, "placement" = NULL WHERE "roomID" = OLD."id";
+    UPDATE "measuredLengths" SET "roomID" = NULL,
+      "placement" = CASE WHEN json_extract("placement", '$.kind') = 'pageLine' THEN "placement" END
+    WHERE "roomID" = OLD."id";
     UPDATE "plans" SET "roomID" = NULL WHERE "roomID" = OLD."id";
     UPDATE "modelAssets" SET "roomID" = NULL WHERE "roomID" = OLD."id";
     DELETE FROM "storedFiles" WHERE "id" IN (OLD."scanFileID", OLD."scanModelFileID");
@@ -239,14 +241,18 @@ private let cleanupTriggers = [
   """,
   """
   CREATE TEMPORARY TRIGGER "clean_up_after_photo" AFTER DELETE ON "photos" BEGIN
-    UPDATE "measuredLengths" SET "photoID" = NULL, "placement" = NULL WHERE "photoID" = OLD."id";
+    UPDATE "measuredLengths" SET "photoID" = NULL,
+      "placement" = CASE
+        WHEN json_extract("placement", '$.kind') = 'pageLine' AND "planID" IS NULL THEN NULL ELSE "placement"
+      END
+    WHERE "photoID" = OLD."id";
     DELETE FROM "storedFiles" WHERE "id" IN (OLD."fileID", OLD."depthFileID");
   END
   """,
   """
   CREATE TEMPORARY TRIGGER "clean_up_after_measurement" AFTER DELETE ON "measuredLengths" BEGIN
     UPDATE "stepMeasurements" SET "measurementID" = NULL WHERE "measurementID" = OLD."id";
-    UPDATE "measuredLengths" SET "replacesID" = NULL WHERE "replacesID" = OLD."id";
+    UPDATE "measuredLengths" SET "replacesID" = OLD."replacesID" WHERE "replacesID" = OLD."id";
   END
   """,
   """
@@ -256,7 +262,9 @@ private let cleanupTriggers = [
   """,
   """
   CREATE TEMPORARY TRIGGER "clean_up_after_plan" AFTER DELETE ON "plans" BEGIN
-    UPDATE "measuredLengths" SET "planID" = NULL, "placement" = NULL WHERE "planID" = OLD."id";
+    UPDATE "measuredLengths" SET "planID" = NULL,
+      "placement" = CASE WHEN json_extract("placement", '$.kind') = 'pageLine' THEN NULL ELSE "placement" END
+    WHERE "planID" = OLD."id";
     DELETE FROM "storedFiles"
     WHERE "id" = OLD."fileID"
     AND NOT EXISTS (SELECT 1 FROM "plans" WHERE "fileID" = OLD."fileID");
