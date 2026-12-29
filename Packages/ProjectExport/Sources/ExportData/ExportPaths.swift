@@ -1,17 +1,17 @@
 import Foundation
 import ScribelineStore
 
-struct ArchivePaths {
+struct ExportPaths {
   private(set) var files: [StoredFile.ID: String] = [:]
   private(set) var drawings: [Plan.ID: String] = [:]
   private var taken: Set<String> = []
 
-  init(for archive: ProjectArchive, files stored: [StoredFile]) {
+  init(for manifest: ProjectManifest, files stored: [StoredFile]) {
     let storedNames = Dictionary(uniqueKeysWithValues: stored.map { ($0.id, $0.name) })
-    let stepTitles = Dictionary(uniqueKeysWithValues: archive.steps.map { ($0.id, $0.title) })
-    let roomNames = Dictionary(uniqueKeysWithValues: archive.rooms.map { ($0.id, $0.name) })
+    let stepTitles = Dictionary(uniqueKeysWithValues: manifest.steps.map { ($0.id, $0.title) })
+    let roomNames = Dictionary(uniqueKeysWithValues: manifest.rooms.map { ($0.id, $0.name) })
 
-    for photo in archive.photos {
+    for photo in manifest.photos {
       let day = photo.takenAt.formatted(Date.ISO8601FormatStyle(timeZone: .current).year().month().day())
       let titles = [photo.caption, photo.stepID.flatMap { stepTitles[$0] }, photo.roomID.flatMap { roomNames[$0] }]
       let title = titles.compactMap(\.self).first { !$0.isEmpty } ?? "Photo"
@@ -19,17 +19,17 @@ struct ArchivePaths {
       guard let depthID = photo.depthFileID, let photoName = files[photo.fileID].map(FileName.init) else { continue }
       add(depthID, named: storedNames[depthID], as: photoName.stem, to: "photos/depth")
     }
-    for room in archive.rooms {
+    for room in manifest.rooms {
       let ids = [room.scanFileID, room.scanModelFileID].compactMap(\.self).filter { storedNames[$0] != nil }
       guard !ids.isEmpty else { continue }
       let folder = claim(room.name, in: "scans")
       for id in ids { add(id, named: storedNames[id], to: folder) }
     }
-    for plan in archive.plans {
+    for plan in manifest.plans {
       add(plan.fileID, named: storedNames[plan.fileID], to: "plans")
       drawings[plan.id] = claim(plan.title, extension: "papermarkup", in: "plans/drawings")
     }
-    for model in archive.models {
+    for model in manifest.models {
       let folder = claim(model.name, in: "models")
       for id in model.originalFileIDs + [model.usdzFileID].compactMap(\.self) {
         add(id, named: storedNames[id], to: folder)
@@ -85,5 +85,6 @@ func cleaned(_ name: String) -> String {
     .trimmingCharacters(in: edges)
   while name.utf8.count > 120 { name.removeLast() }
   name = name.trimmingCharacters(in: edges)
+  if name.wholeMatch(of: /(?i)(con|prn|aux|nul|com\d|lpt\d)(\..*)?/) != nil { return "_\(name)" }
   return name.isEmpty ? "Untitled" : name
 }

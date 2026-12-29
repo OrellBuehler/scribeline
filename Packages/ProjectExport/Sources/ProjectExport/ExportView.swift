@@ -1,4 +1,4 @@
-import ProjectArchive
+import ExportData
 import ScribelineStore
 import ScribelineUI
 import SwiftUI
@@ -88,8 +88,8 @@ public struct ExportView: View {
 struct ExportContents: View {
   let export: ExportedProject
 
-  private var archive: ProjectArchive { export.archive }
-  private var scanCount: Int { archive.rooms.count { $0.scanFileID != nil } }
+  private var manifest: ProjectManifest { export.manifest }
+  private var scanCount: Int { manifest.rooms.count { $0.scanFileID != nil } }
 
   var body: some View {
     VStack(alignment: .leading, spacing: Space.l) {
@@ -100,15 +100,15 @@ struct ExportContents: View {
         Text(Int64(export.byteCount), format: .byteCount(style: .file))
           .foregroundStyle(.inkSecondary)
       }
-      row(Text("Photos", bundle: .module), count: archive.photos.count)
+      row(Text("Photos", bundle: .module), count: manifest.photos.count)
       row(Text("Room scans", bundle: .module), count: scanCount)
-      row(Text("Plans", bundle: .module), count: archive.plans.count)
-      row(Text("3D models", bundle: .module), count: archive.models.count)
-      row(Text("Measurements", bundle: .module), count: archive.measurements.count)
-      row(Text("Steps", bundle: .module), count: archive.steps.count)
+      row(Text("Plans", bundle: .module), count: manifest.plans.count)
+      row(Text("3D models", bundle: .module), count: manifest.models.count)
+      row(Text("Measurements", bundle: .module), count: manifest.measurements.count)
+      row(Text("Steps", bundle: .module), count: manifest.steps.count)
     }
     .card()
-    if archive.missingFileCount > 0 {
+    if manifest.missingFileCount > 0 {
       Callout(
         .note,
         title: String(localized: "Some files are still in iCloud", bundle: .module),

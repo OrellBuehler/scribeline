@@ -5,7 +5,7 @@ import ZIPFoundation
 package struct ExportedProject: Equatable, Sendable {
   package let url: URL
   package let byteCount: Int
-  package let archive: ProjectArchive
+  package let manifest: ProjectManifest
 }
 
 extension DatabaseReader {
@@ -21,9 +21,10 @@ extension DatabaseReader {
       return try await read { db in
         guard let project = try Project.find(id).fetchOne(db) else { throw CocoaError(.fileNoSuchFile) }
         let url = folder.appending(path: "\(cleaned(project.name)).zip", directoryHint: .notDirectory)
-        let archive = try writeZIP(of: project, to: url, in: db, progress: progress)
+        let manifest = try writeZIP(of: project, to: url, in: db, progress: progress)
+        guard try Archive(url: url, accessMode: .read)["project.json"] != nil else { throw CocoaError(.fileWriteUnknown) }
         let size = try url.resourceValues(forKeys: [.fileSizeKey]).fileSize ?? 0
-        return ExportedProject(url: url, byteCount: size, archive: archive)
+        return ExportedProject(url: url, byteCount: size, manifest: manifest)
       }
     } catch {
       try? FileManager.default.removeItem(at: folder)
@@ -34,31 +35,31 @@ extension DatabaseReader {
 
 private func writeZIP(
   of project: Project, to url: URL, in db: Database, progress: (Double) -> Void
-) throws -> ProjectArchive {
+) throws -> ProjectManifest {
   let zip = try Archive(url: url, accessMode: .create)
-  var archive = try ProjectArchive(of: project, in: db)
+  var manifest = try ProjectManifest(of: project, in: db)
   let files = try StoredFile.where { $0.projectID.eq(project.id) }.order { ($0.addedAt, $0.id) }.fetchAll(db)
-  let paths = ArchivePaths(for: archive, files: files)
+  let paths = ExportPaths(for: manifest, files: files)
   let totalSize = files.reduce(0) { $0 + $1.byteCount }
   var writtenSize = 0
 
   for file in files {
-    var entry = ProjectArchive.File(id: file.id, name: file.name, addedAt: file.addedAt)
+    var entry = ProjectManifest.File(id: file.id, name: file.name, addedAt: file.addedAt)
     if let path = paths.files[file.id], let data = try StoredFile.data(for: file.id, in: db) {
       try zip.add(data, at: path, date: file.addedAt)
       entry.path = path
     }
-    archive.files.append(entry)
+    manifest.files.append(entry)
     writtenSize += file.byteCount
     if totalSize > 0 { progress(Double(writtenSize) / Double(totalSize)) }
   }
-  for plan in archive.plans {
+  for plan in manifest.plans {
     guard let path = paths.drawings[plan.id], let markup = try PlanMarkup.find(plan.id).fetchOne(db) else { continue }
     try zip.add(markup.data, at: path, date: plan.createdAt)
-    archive.planDrawings.append(ProjectArchive.Drawing(planID: plan.id, path: path))
+    manifest.planDrawings.append(ProjectManifest.Drawing(planID: plan.id, path: path))
   }
-  try zip.add(archive.encoded(), at: "project.json", date: archive.exportedAt)
-  return archive
+  try zip.add(manifest.encoded(), at: "project.json", date: manifest.exportedAt)
+  return manifest
 }
 
 private let compressedTypes: Set = ["heic", "jpeg", "jpg", "pdf", "png", "usdz"]

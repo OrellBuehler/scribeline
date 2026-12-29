@@ -2,12 +2,13 @@ import Foundation
 import ScribelineStore
 import Testing
 
-@testable import ProjectArchive
+@testable import ExportData
 
-@Suite struct ArchivePathsTests {
+@Suite struct ExportPathsTests {
   @Test(arguments: [
     ("Küche", "Küche"), ("Ku\u{0308}che", "Küche"), ("a/b\\c:d", "a-b-c-d"), ("..", "Untitled"), ("", "Untitled"),
     (" .hidden. ", "hidden"), ("two\nlines", "two-lines"), ("Oak 2.0", "Oak 2.0"),
+    ("NUL", "_NUL"), ("com1.obj", "_com1.obj"), ("Connor", "Connor"),
   ])
   func cleansNames(name: String, expected: String) {
     #expect(Array(cleaned(name).unicodeScalars) == Array(expected.unicodeScalars))
@@ -46,7 +47,7 @@ import Testing
         expected[file.id] = path
       }
       let files = try StoredFile.order(by: \.addedAt).fetchAll(db)
-      #expect(ArchivePaths(for: try ProjectArchive(of: project, in: db), files: files).files == expected)
+      #expect(ExportPaths(for: try ProjectManifest(of: project, in: db), files: files).files == expected)
     }
   }
 }

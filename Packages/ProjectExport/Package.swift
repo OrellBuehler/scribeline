@@ -11,8 +11,8 @@ let package = Package(
     .package(url: "https://github.com/weichsel/ZIPFoundation", from: "0.9.21"),
   ],
   targets: [
-    .target(name: "ProjectArchive", dependencies: ["ScribelineStore", "ZIPFoundation"]),
-    .testTarget(name: "ProjectArchiveTests", dependencies: ["ProjectArchive"]),
+    .target(name: "ExportData", dependencies: ["ScribelineStore", "ZIPFoundation"]),
+    .testTarget(name: "ExportDataTests", dependencies: ["ExportData"]),
   ]
 )
 
@@ -22,7 +22,7 @@ let package = Package(
   package.targets += [
     .target(
       name: "ProjectExport",
-      dependencies: ["ProjectArchive", "ScribelineStore", "ScribelineUI"],
+      dependencies: ["ExportData", "ScribelineStore", "ScribelineUI"],
       resources: [.process("Resources")]
     ),
     .testTarget(name: "ProjectExportTests", dependencies: ["ProjectExport"]),

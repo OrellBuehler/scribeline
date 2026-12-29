@@ -3,7 +3,7 @@ import ScribelineStore
 import Testing
 import ZIPFoundation
 
-@testable import ProjectArchive
+@testable import ExportData
 
 @Suite struct ExportTests {
   let database: any DatabaseWriter
@@ -19,12 +19,12 @@ import ZIPFoundation
     let export = try await database.exportProject(sample.project.id, in: folder)
     let entries = try unzip(export.url)
     #expect(export.url.lastPathComponent == "Oak floor.zip")
-    #expect(export.archive.files.count == sample.paths.count + 1)
-    for file in export.archive.files where file.id != sample.missingFile.id {
+    #expect(export.manifest.files.count == sample.paths.count + 1)
+    for file in export.manifest.files where file.id != sample.missingFile.id {
       #expect(file.path == sample.paths[file.id])
       #expect(entries[file.path ?? ""] == sample.contents[file.id])
     }
-    let drawing = try #require(export.archive.planDrawings.first)
+    let drawing = try #require(export.manifest.planDrawings.first)
     #expect(drawing.path == "plans/drawings/Upper floor.papermarkup")
     #expect(entries[drawing.path] == sample.drawing)
     #expect(entries.count == sample.paths.count + 2)
@@ -63,22 +63,44 @@ import ZIPFoundation
     decoder.dateDecodingStrategy = .custom { decoder in
       try Date(try decoder.singleValueContainer().decode(String.self), strategy: timestamp)
     }
-    let archive = try decoder.decode(ProjectArchive.self, from: json)
-    #expect(archive.project == sample.project)
-    #expect(archive.rooms == export.archive.rooms)
-    #expect(archive.measurements == SampleData.measurements)
-    #expect(archive.photos == export.archive.photos)
-    #expect(archive.models == export.archive.models)
-    #expect(archive.planDrawings == export.archive.planDrawings)
-    #expect(archive.floorCoverings == export.archive.floorCoverings)
-    #expect(archive.files.map(\.path) == export.archive.files.map(\.path))
+    let manifest = try decoder.decode(ProjectManifest.self, from: json)
+    #expect(manifest.project == sample.project)
+    #expect(manifest.rooms == export.manifest.rooms)
+    #expect(manifest.measurements == SampleData.measurements)
+    #expect(manifest.photos == export.manifest.photos)
+    #expect(manifest.models == export.manifest.models)
+    #expect(manifest.planDrawings == export.manifest.planDrawings)
+    #expect(manifest.floorCoverings == export.manifest.floorCoverings)
+    #expect(manifest.files.map(\.path) == export.manifest.files.map(\.path))
   }
 
   @Test func saysWhichFilesAreNotDownloaded() async throws {
     let export = try await database.exportProject(sample.project.id, in: folder)
-    #expect(export.archive.missingFileCount == 1)
-    let missing = export.archive.files.first { $0.path == nil }
+    #expect(export.manifest.missingFileCount == 1)
+    let missing = export.manifest.files.first { $0.path == nil }
     #expect(missing?.name == sample.missingFile.name)
+  }
+
+  @Test func countsFilesWhoseRecordIsMissing() async throws {
+    try await database.write { db in
+      try Photo.insert { Photo(projectID: sample.project.id, fileID: UUID(), depthFileID: UUID()) }.execute(db)
+    }
+    let export = try await database.exportProject(sample.project.id, in: folder)
+    #expect(export.manifest.missingFileCount == 3)
+  }
+
+  @Test func keepsMilliseconds() async throws {
+    let days = (0..<1000).map { Date(timeIntervalSince1970: 1_798_000_000 + Double($0) / 1000) }
+    try await database.write { db in
+      try Step.insert { days.map { Step(projectID: sample.project.id, title: "Step", completedAt: $0) } }.execute(db)
+    }
+    let export = try await database.exportProject(sample.project.id, in: folder)
+    let json = try #require(try unzip(export.url)["project.json"])
+    let text = String(decoding: json, as: UTF8.self)
+    for number in 0..<1000 {
+      let milliseconds = String(repeating: "0", count: 3 - String(number).count) + String(number)
+      #expect(text.contains("\"2026-12-23T04:26:40.\(milliseconds)Z\""))
+    }
   }
 
   @Test func exportsAnEmptyProject() async throws {

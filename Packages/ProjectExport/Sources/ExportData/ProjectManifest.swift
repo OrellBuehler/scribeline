@@ -1,7 +1,7 @@
 import Foundation
 import ScribelineStore
 
-package struct ProjectArchive: Codable, Equatable, Sendable {
+package struct ProjectManifest: Codable, Equatable, Sendable {
   package struct File: Codable, Equatable, Sendable {
     package let id: StoredFile.ID
     package let name: String
@@ -58,14 +58,21 @@ package struct ProjectArchive: Codable, Equatable, Sendable {
     purchases = try Purchase.where { $0.projectID.eq(id) }.order(by: \.id).fetchAll(db)
   }
 
-  package var missingFileCount: Int { files.count { $0.path == nil } }
+  package var missingFileCount: Int {
+    var linked = Set(files.map(\.id))
+    linked.formUnion(photos.flatMap { [$0.fileID, $0.depthFileID] }.compactMap(\.self))
+    linked.formUnion(rooms.flatMap { [$0.scanFileID, $0.scanModelFileID] }.compactMap(\.self))
+    linked.formUnion(plans.map(\.fileID))
+    linked.formUnion(models.flatMap { $0.originalFileIDs + [$0.usdzFileID].compactMap(\.self) })
+    return linked.subtracting(files.filter { $0.path != nil }.map(\.id)).count
+  }
 
   func encoded() throws -> Data {
     let encoder = JSONEncoder()
     encoder.outputFormatting = [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]
     encoder.dateEncodingStrategy = .custom { date, encoder in
       var container = encoder.singleValueContainer()
-      try container.encode(date.formatted(timestamp))
+      try container.encode(date.addingTimeInterval(0.0005).formatted(timestamp))
     }
     return try encoder.encode(self)
   }
