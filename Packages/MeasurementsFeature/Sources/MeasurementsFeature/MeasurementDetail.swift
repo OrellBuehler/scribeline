@@ -9,12 +9,11 @@ struct MeasurementDetail: View {
   let room: Room?
   let plan: Plan?
   let photo: Photo?
-  let unit: LengthUnit
 
   var body: some View {
     ScrollView {
       VStack(alignment: .leading, spacing: Space.l) {
-        DimensionHero(measurement.title, value: DimensionValue(measurement, in: unit))
+        DimensionHero(measurement.title, value: DimensionValue(measurement))
           .card()
 
         VStack(alignment: .leading, spacing: Space.m) {
@@ -43,7 +42,7 @@ struct MeasurementDetail: View {
             ForEach(history) { older in
               MeasurementRow(
                 older.measuredAt.formatted(date: .abbreviated, time: .omitted),
-                value: DimensionValue(older, in: unit)
+                value: DimensionValue(older)
               )
             }
           }

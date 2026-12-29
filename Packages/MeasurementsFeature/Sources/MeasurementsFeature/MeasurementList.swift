@@ -12,9 +12,8 @@ struct MeasurementList: View {
 
   let groups: [Group]
   let estimatedCount: Int
-  let unit: LengthUnit
 
-  init(measurements: [MeasuredLength], rooms: [Room], unit: LengthUnit) {
+  init(measurements: [MeasuredLength], rooms: [Room]) {
     let current = measurements.current
     let names = Set(rooms.map(\.id))
     let inRooms = rooms.map { room in
@@ -25,7 +24,6 @@ struct MeasurementList: View {
     })
     groups = (inRooms + [elsewhere]).filter { !$0.measurements.isEmpty }
     estimatedCount = current.count { $0.status == .estimated }
-    self.unit = unit
   }
 
   var body: some View {
@@ -43,7 +41,7 @@ struct MeasurementList: View {
         Section {
           ForEach(group.measurements) { measurement in
             NavigationLink(value: measurement.id) {
-              MeasurementRow(measurement.title, value: DimensionValue(measurement, in: unit))
+              MeasurementRow(measurement.title, value: DimensionValue(measurement))
             }
           }
         } header: {
@@ -67,16 +65,5 @@ struct MeasurementList: View {
         }
       }
     }
-  }
-}
-
-extension DimensionValue {
-  init(_ measurement: MeasuredLength, in unit: LengthUnit) {
-    self.init(
-      measurement.length.plainText(in: unit),
-      unit: unit.symbol,
-      source: measurement.source.name,
-      isConfirmed: measurement.status == .confirmed
-    )
   }
 }

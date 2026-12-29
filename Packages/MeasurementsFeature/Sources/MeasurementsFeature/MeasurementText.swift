@@ -2,17 +2,6 @@ import Foundation
 import ScribelineCore
 
 extension MeasurementSource {
-  var name: String {
-    switch self {
-    case .tape: String(localized: "Tape measure", bundle: .module)
-    case .laser: String(localized: "Laser measure", bundle: .module)
-    case .scan: String(localized: "Room scan", bundle: .module)
-    case .lidarPhoto: String(localized: "Measured photo", bundle: .module)
-    case .plan: String(localized: "Read off a plan", bundle: .module)
-    case .other: String(localized: "Other", bundle: .module)
-    }
-  }
-
   var isTypedIn: Bool {
     switch self {
     case .tape, .laser, .plan, .other: true
