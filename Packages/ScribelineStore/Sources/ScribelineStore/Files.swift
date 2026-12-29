@@ -15,6 +15,13 @@ extension StoredFile {
     try FileContent.find(id).fetchOne(db)?.data
   }
 
+  func write(to url: URL, in db: Database) throws -> Bool {
+    guard let data = try Self.data(for: id, in: db) else { return false }
+    try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+    try data.write(to: url, options: .atomic)
+    return true
+  }
+
   var relativePath: String {
     let parts = name.split(separator: "/").filter { $0 != "." && $0 != ".." }
     return parts.isEmpty ? id.uuidString : parts.joined(separator: "/")
@@ -37,8 +44,12 @@ extension DatabaseWriter {
 
 extension DatabaseReader {
   public func fileURL(for id: StoredFile.ID) async throws -> URL? {
-    let folder = fileCache.appending(path: id.uuidString, directoryHint: .isDirectory)
-    return try await copyFiles([id], to: folder)?.first
+    try await read { db in
+      guard let file = try StoredFile.find(id).fetchOne(db) else { return nil }
+      let url = fileCache.appending(path: "\(id.uuidString)/\(file.relativePath)", directoryHint: .notDirectory)
+      if FileManager.default.fileExists(atPath: url.path(percentEncoded: false)) { return url }
+      return try file.write(to: url, in: db) ? url : nil
+    }
   }
 
   @discardableResult
@@ -46,15 +57,13 @@ extension DatabaseReader {
     try await read { db in
       var urls: [URL] = []
       for id in ids {
-        guard
-          let file = try StoredFile.find(id).fetchOne(db),
-          try FileContent.find(id).fetchCount(db) == 1
-        else { return nil }
-        let url = folder.appending(path: file.relativePath, directoryHint: .notDirectory)
+        guard let file = try StoredFile.find(id).fetchOne(db) else { return nil }
+        var url = folder.appending(path: file.relativePath, directoryHint: .notDirectory)
+        if urls.contains(url) {
+          url = folder.appending(path: "\(id.uuidString)/\(file.relativePath)", directoryHint: .notDirectory)
+        }
+        guard try file.write(to: url, in: db) else { return nil }
         urls.append(url)
-        guard !FileManager.default.fileExists(atPath: url.path(percentEncoded: false)) else { continue }
-        try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
-        try StoredFile.data(for: id, in: db)?.write(to: url, options: .atomic)
       }
       return urls
     }
