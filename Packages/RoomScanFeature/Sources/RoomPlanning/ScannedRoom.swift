@@ -57,6 +57,9 @@ public struct ScannedRoom: Hashable, Sendable {
     self.surfaces = surfaces
   }
 
+  public func count(of kind: ScannedSurface.Kind) -> Int { all(kind).count }
+  public var wallLines: [[Vec2]] { all(.wall).map { [$0.start, $0.end] } }
+
   func all(_ kinds: ScannedSurface.Kind...) -> [ScannedSurface] {
     surfaces.filter { kinds.contains($0.kind) }
   }

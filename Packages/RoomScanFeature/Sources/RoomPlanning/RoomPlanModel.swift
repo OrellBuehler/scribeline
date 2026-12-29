@@ -55,7 +55,7 @@ public final class RoomPlanModel {
       state.addMissingEstimates()
       store(from: origin)
     }
-    return state.current(placement)
+    return state.current(placement) ?? state.displayed(placement)
   }
 
   public func add(_ kind: OpeningKind, to wall: UUID) {
@@ -119,6 +119,12 @@ public final class RoomPlanModel {
     dragStart = nil
     guard state != origin else { return }
     commit(from: origin)
+  }
+
+  public func cancelDrag() {
+    guard let origin = dragStart else { return }
+    dragStart = nil
+    state = origin
   }
 
   public func undo() {

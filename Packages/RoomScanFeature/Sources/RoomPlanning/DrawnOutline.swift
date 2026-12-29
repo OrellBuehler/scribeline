@@ -6,6 +6,7 @@ public struct DrawnOutline: Hashable, Sendable {
 
   public init() {}
 
+  public var lastLength: Double? { confirmed.last ?? nil }
   public var canClose: Bool { corners.count > 2 && Polygon.isSimple(corners) }
 
   public func snapped(_ point: Vec2, tolerance: Double) -> Vec2 {
@@ -41,8 +42,12 @@ public struct DrawnOutline: Hashable, Sendable {
     return false
   }
 
-  public mutating func setLastLength(_ length: Double) {
-    guard corners.count > 1, length >= RoomDraft.minimumLength else { return }
+  public mutating func setLastLength(_ length: Double?) {
+    guard corners.count > 1 else { return }
+    guard let length, length >= RoomDraft.minimumLength else {
+      confirmed[confirmed.count - 1] = nil
+      return
+    }
     let from = corners[corners.count - 2]
     corners[corners.count - 1] = from + (corners[corners.count - 1] - from).normalized * length
     confirmed[confirmed.count - 1] = length

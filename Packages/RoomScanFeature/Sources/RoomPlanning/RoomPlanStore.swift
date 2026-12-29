@@ -1,7 +1,7 @@
 import Foundation
 import ScribelineStore
 
-public struct ScanFiles: Sendable {
+public struct ScanFiles: Hashable, Sendable {
   public var scan: Data
   public var model: Data?
   public var date: Date

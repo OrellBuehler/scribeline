@@ -44,7 +44,7 @@ public struct RoomMesh: Hashable, Sendable {
     floor.add(shape.corners.map { world($0, 0) }, triangles: Polygon.triangulate(shape.corners).reversed())
     parts = [floor]
 
-    let outer = Self.outerCorners(shape, wallThickness)
+    let outer = shape.outerCorners(thickness: wallThickness)
     for i in shape.walls.indices {
       let id = shape.walls[i].id
       let length = shape.length(of: i)
@@ -91,14 +91,16 @@ public struct RoomMesh: Hashable, Sendable {
     let height = shape.walls.indices.flatMap { shape.topProfile(of: $0).map(\.y) }.max() ?? 0
     size = SIMD3<Float>(SIMD3(bounds.max.x - bounds.min.x, height, bounds.max.y - bounds.min.y) / 1000)
   }
+}
 
-  static func outerCorners(_ shape: RoomDraft, _ thickness: Double) -> [Vec2] {
-    shape.corners.indices.map { i in
-      let before = shape.direction(of: shape.previous(i))
-      let after = shape.direction(of: i)
+extension RoomDraft {
+  public func outerCorners(thickness: Double) -> [Vec2] {
+    corners.indices.map { i in
+      let before = direction(of: previous(i))
+      let after = direction(of: i)
       let bisector = (before.perpendicular + after.perpendicular).normalized
       let stretch = max(bisector.dot(after.perpendicular), 0.35)
-      return shape.corners[i] + bisector * (-thickness / stretch)
+      return corners[i] + bisector * (-thickness / stretch)
     }
   }
 }

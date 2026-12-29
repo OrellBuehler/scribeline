@@ -43,4 +43,15 @@ import Testing
     #expect(outline.confirmed.count == 1)
     #expect(!outline.canClose)
   }
+
+  @Test func clearingATypedLengthMakesItAnEstimateAgain() {
+    var outline = DrawnOutline()
+    outline.add(Vec2(0, 0))
+    outline.add(Vec2(3000, 0))
+    outline.setLastLength(3456)
+    #expect(outline.lastLength == 3456)
+    outline.setLastLength(nil)
+    #expect(outline.lastLength == nil)
+    #expect(outline.corners[1] == Vec2(3456, 0))
+  }
 }
