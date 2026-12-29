@@ -31,7 +31,8 @@ var migrator: DatabaseMigrator {
           "kind" TEXT NOT NULL ON CONFLICT REPLACE DEFAULT 'other',
           "status" TEXT NOT NULL ON CONFLICT REPLACE DEFAULT 'planned',
           "notes" TEXT NOT NULL ON CONFLICT REPLACE DEFAULT '',
-          "createdAt" TEXT NOT NULL
+          "createdAt" TEXT NOT NULL,
+          "archivedAt" TEXT
         ) STRICT;
 
         CREATE TABLE "rooms" (
@@ -98,7 +99,8 @@ var migrator: DatabaseMigrator {
           "depthFileID" TEXT,
           "caption" TEXT NOT NULL ON CONFLICT REPLACE DEFAULT '',
           "position" INTEGER NOT NULL ON CONFLICT REPLACE DEFAULT 0,
-          "takenAt" TEXT NOT NULL
+          "takenAt" TEXT NOT NULL,
+          "showsResult" INTEGER NOT NULL ON CONFLICT REPLACE DEFAULT 0
         ) STRICT;
         CREATE INDEX "photos_projectID" ON "photos"("projectID");
 
