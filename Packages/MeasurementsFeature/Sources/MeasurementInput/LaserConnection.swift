@@ -83,7 +83,7 @@ public final class LaserConnection: NSObject {
   }
 
   public func stopSearching() {
-    guard state != .ready, state != .asleep else { return }
+    guard state != .ready, state != .asleep || !picksRemembered else { return }
     end()
   }
 

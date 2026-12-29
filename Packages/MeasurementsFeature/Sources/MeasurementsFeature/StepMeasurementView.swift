@@ -23,6 +23,7 @@ private struct LinkedMeasurement: View {
   let item: StepMeasurement
   let step: Step
   private var project: ProjectMeasurements
+  @State private var draft: MeasurementDraft?
 
   init(item: StepMeasurement, step: Step) {
     self.item = item
@@ -31,11 +32,14 @@ private struct LinkedMeasurement: View {
   }
 
   var body: some View {
-    if let measurementID = item.measurementID, project.measurements.newest(from: measurementID) != nil {
-      MeasurementDetail(id: measurementID, projectID: step.projectID, stepMeasurementID: item.id)
-    } else {
-      MissingMeasurement(item: item, step: step, measurements: project.measurements.current)
+    Group {
+      if let measurementID = item.measurementID, project.measurements.newest(from: measurementID) != nil {
+        MeasurementDetail(id: measurementID, projectID: step.projectID, stepMeasurementID: item.id)
+      } else {
+        MissingMeasurement(item: item, step: step, measurements: project.measurements.current, draft: $draft)
+      }
     }
+    .sheet(item: $draft) { MeasurementEditor(draft: $0, stepMeasurementID: item.id) }
   }
 }
 
@@ -43,7 +47,7 @@ private struct MissingMeasurement: View {
   let item: StepMeasurement
   let step: Step
   let measurements: [MeasuredLength]
-  @State private var draft: MeasurementDraft?
+  @Binding var draft: MeasurementDraft?
   @State private var failure: Failure?
   @AppStorage("lengthUnit") private var unit = LengthUnit.millimeters
   @Dependency(\.defaultDatabase) private var database
@@ -80,7 +84,6 @@ private struct MissingMeasurement: View {
         Text("Measure", bundle: .module)
       }
     }
-    .sheet(item: $draft) { MeasurementEditor(draft: $0, stepMeasurementID: item.id) }
     .alert($failure)
   }
 
