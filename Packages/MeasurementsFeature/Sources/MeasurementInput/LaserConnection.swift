@@ -39,7 +39,9 @@ public final class LaserConnection: NSObject {
   private let drivers: [any LaserDriver]
   private var central: CBCentralManager?
   private var inbox = LaserInbox()
+  private var inboxOwner: UUID?
   private var wantsLaser = false
+  private var picksRemembered = false
 
   private static let rememberedKey = "rememberedLaser"
 
@@ -50,17 +52,24 @@ public final class LaserConnection: NSObject {
   }
 
   public func search() {
+    picksRemembered = false
+    start()
+  }
+
+  public func resume() {
+    problem = nil
+    guard state == .off, UserDefaults.standard.string(forKey: Self.rememberedKey) != nil else { return }
+    picksRemembered = true
+    start()
+  }
+
+  private func start() {
     wantsLaser = true
     if let central {
       startSearch(central)
     } else {
       central = CBCentralManager(delegate: self, queue: .main)
     }
-  }
-
-  public func resume() {
-    guard state == .off, UserDefaults.standard.string(forKey: Self.rememberedKey) != nil else { return }
-    search()
   }
 
   public func connect(_ laser: Laser) {
@@ -115,7 +124,8 @@ public final class LaserConnection: NSObject {
   }
 
   private func giveUp(on peripheral: CBPeripheral) {
-    guard peripheral.identifier == current?.id else { return }
+    guard peripheral.identifier == current?.id, peripheral.state == .connected else { return }
+    UserDefaults.standard.removeObject(forKey: Self.rememberedKey)
     current = nil
     wantsLaser = false
     state = .incompatible
@@ -167,14 +177,17 @@ extension LaserConnection: @preconcurrency CBCentralManagerDelegate {
       peripheral: peripheral
     )
     found.append(laser)
-    if UserDefaults.standard.string(forKey: Self.rememberedKey) == laser.id.uuidString {
+    if picksRemembered, UserDefaults.standard.string(forKey: Self.rememberedKey) == laser.id.uuidString {
       connect(laser)
     }
   }
 
   public func centralManager(_ central: CBCentralManager, didConnect peripheral: CBPeripheral) {
     guard let current, current.id == peripheral.identifier else { return }
-    inbox = LaserInbox()
+    if inboxOwner != current.id {
+      inbox = LaserInbox()
+      inboxOwner = current.id
+    }
     state = .connecting
     peripheral.discoverServices([CBUUID(string: current.driver.serviceID)])
   }

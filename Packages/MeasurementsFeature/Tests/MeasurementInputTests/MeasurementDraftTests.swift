@@ -92,6 +92,20 @@ import Testing
     #expect(draft.measurement(at: now)?.id == original.id)
   }
 
+  @Test(arguments: MeasurementSource.allCases)
+  func editingNeverTurnsAnEstimateIntoAConfirmedValue(source: MeasurementSource) {
+    let original = MeasuredLength(projectID: UUID(), length: .meters(1), source: source)
+    let draft = MeasurementDraft(editing: original, unit: .meters)
+    #expect(draft.sources.allSatisfy { $0.status == original.status })
+  }
+
+  @Test func changingOnlyTheUnitKeepsTheLengthAndDate() {
+    let original = MeasuredLength(projectID: UUID(), length: .millimeters(600), source: .tape, measuredAt: earlier)
+    var draft = MeasurementDraft(editing: original, unit: .millimeters)
+    draft.entry.unit = .centimeters
+    #expect(draft.measurement(at: now) == original)
+  }
+
   @Test func movingAMeasurementDropsItsPlacement() {
     let line = MeasurementPlacement.pageLine(from: PagePoint(x: 0, y: 0), to: PagePoint(x: 1, y: 1))
     let original = MeasuredLength(projectID: UUID(), planID: UUID(), length: .meters(1), source: .plan, placement: line)

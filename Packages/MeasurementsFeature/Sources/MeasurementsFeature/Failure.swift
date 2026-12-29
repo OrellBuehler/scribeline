@@ -3,6 +3,10 @@ import SwiftUI
 struct Failure {
   let message: String
 
+  init(message: String) {
+    self.message = message
+  }
+
   init(_ error: any Error) {
     message = error.localizedDescription
   }

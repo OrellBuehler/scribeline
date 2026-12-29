@@ -9,7 +9,10 @@ Lengths a person enters by hand or takes with a laser measure.
 
 - Typing always works. No screen needs a laser.
 - A value from the laser fills the length field and is saved only when the person taps "Save". Changing the number by hand turns it into a typed value.
+- A number read off the display of any laser can be typed in with "Laser" as its source. It has no device and no measuring edge.
+- Editing keeps an estimate an estimate. Only "Confirm" and "Measure again" take new values from the laser.
 - Confirming an estimate adds a new measurement that points to the old one with `replacesID`. A replacement can only come from a tape or a laser.
+- A checklist step keeps pointing to the measurement it was linked to. `newest(from:)` follows `replacesID` to the value that counts.
 - `Room.shape` is not changed here.
 
 ## Laser measures (experimental)

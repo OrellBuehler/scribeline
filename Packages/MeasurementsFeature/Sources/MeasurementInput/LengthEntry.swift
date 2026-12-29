@@ -23,11 +23,13 @@ public struct LengthEntry: Equatable, Sendable {
   private var typedText = ""
   private var chosenUnit: LengthUnit
   private let locale: Locale
+  private var prefilled: Length?
   public private(set) var laserValue: LaserValue?
 
   public init(_ length: Length? = nil, unit: LengthUnit, locale: Locale = .current) {
     chosenUnit = unit
     self.locale = locale
+    prefilled = length
     if let length { typedText = length.plainText(in: unit, locale: locale) }
   }
 
@@ -36,6 +38,7 @@ public struct LengthEntry: Equatable, Sendable {
     set {
       guard newValue != typedText else { return }
       typedText = newValue
+      prefilled = nil
       laserValue = nil
     }
   }
@@ -44,12 +47,12 @@ public struct LengthEntry: Equatable, Sendable {
     get { chosenUnit }
     set {
       chosenUnit = newValue
-      if let laserValue { take(laserValue) }
+      if let known { typedText = known.plainText(in: newValue, locale: locale) }
     }
   }
 
   public var result: Result<Length, Problem> {
-    if let laserValue { return .success(laserValue.length) }
+    if let known { return .success(known) }
     guard typedText.contains(where: { !$0.isWhitespace }) else { return .failure(.empty) }
     guard let length = Length(parsing: typedText, defaultUnit: chosenUnit) else { return .failure(.unreadable) }
     guard length > .zero, length <= Self.longest else { return .failure(.outOfRange) }
@@ -62,8 +65,11 @@ public struct LengthEntry: Equatable, Sendable {
   }
 
   mutating func forgetLaser() {
+    prefilled = known
     laserValue = nil
   }
+
+  private var known: Length? { laserValue?.length ?? prefilled }
 }
 
 extension Length {

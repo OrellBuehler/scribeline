@@ -5,6 +5,7 @@ import SwiftUI
 
 struct MeasurementDetail: View {
   let id: MeasuredLength.ID
+  let stepMeasurementID: StepMeasurement.ID?
   private var project: ProjectMeasurements
 
   @State private var draft: MeasurementDraft?
@@ -14,8 +15,9 @@ struct MeasurementDetail: View {
   @Dependency(\.defaultDatabase) private var database
   @Environment(\.dismiss) private var dismiss
 
-  init(id: MeasuredLength.ID, projectID: Project.ID) {
+  init(id: MeasuredLength.ID, projectID: Project.ID, stepMeasurementID: StepMeasurement.ID? = nil) {
     self.id = id
+    self.stepMeasurementID = stepMeasurementID
     project = ProjectMeasurements(projectID)
   }
 
@@ -55,6 +57,11 @@ struct MeasurementDetail: View {
         if measurement.source.isTypedIn {
           Button { draft = MeasurementDraft(editing: measurement, unit: unit) } label: {
             Label { Text("Edit", bundle: .module) } icon: { Image(systemName: "pencil") }
+          }
+        }
+        if let stepMeasurementID {
+          Button { unlink(stepMeasurementID) } label: {
+            Label { Text("Choose another measurement", bundle: .module) } icon: { Image(systemName: "arrow.left.arrow.right") }
           }
         }
         Button(role: .destructive) { asksToDelete = true } label: {
@@ -118,6 +125,14 @@ struct MeasurementDetail: View {
   private func fact(_ name: String, _ value: String) -> some View {
     LabeledContent(name, value: value)
       .foregroundStyle(.ink)
+  }
+
+  private func unlink(_ stepMeasurementID: StepMeasurement.ID) {
+    failure = Failure {
+      try database.write {
+        try StepMeasurement.find(stepMeasurementID).update { $0.measurementID = #bind(nil) }.execute($0)
+      }
+    }
   }
 
   private func delete(_ measurement: MeasuredLength) {

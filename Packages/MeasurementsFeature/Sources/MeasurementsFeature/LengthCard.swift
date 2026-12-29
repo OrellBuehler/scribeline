@@ -3,11 +3,15 @@ import ScribelineStore
 import ScribelineUI
 import SwiftUI
 
+enum EntryField {
+  case label, length, note
+}
+
 struct LengthCard: View {
   @Binding var draft: MeasurementDraft
   let laser: LaserConnection
+  @FocusState.Binding var focus: EntryField?
   @State private var showsLaser = false
-  @FocusState private var isTyping: Bool
   @ScaledMetric(relativeTo: .largeTitle) private var numberSize: CGFloat = 72
 
   var body: some View {
@@ -17,6 +21,7 @@ struct LengthCard: View {
       }
       .font(.headline)
       .foregroundStyle(.inkSecondary)
+      .focused($focus, equals: .label)
 
       HStack(alignment: .firstTextBaseline, spacing: Space.s) {
         TextField(text: $draft.entry.text, prompt: Text(verbatim: "0").foregroundStyle(.mark)) {
@@ -27,7 +32,7 @@ struct LengthCard: View {
         .minimumScaleFactor(0.4)
         .foregroundStyle(.ink)
         .keyboardType(.decimalPad)
-        .focused($isTyping)
+        .focused($focus, equals: .length)
 
         Menu {
           Picker(selection: $draft.entry.unit) {
@@ -49,7 +54,7 @@ struct LengthCard: View {
         .accessibilityValue(Text(verbatim: draft.entry.unit.symbol))
       }
 
-      DimensionLine(isConfirmed: draft.source.status == .confirmed, isActive: laser.state == .ready)
+      DimensionLine(isConfirmed: draft.source.status == .confirmed, isActive: draft.isNew && laser.state == .ready)
 
       if let measurement = draft.measurement(at: .now) {
         SourceLabel(DimensionValue(measurement))
@@ -69,31 +74,29 @@ struct LengthCard: View {
         }
       }
 
-      Button { showsLaser = true } label: {
-        Label { Text(laserTitle) } icon: { Image(systemName: "dot.radiowaves.left.and.right") }
-      }
-      .buttonStyle(.sideAction)
+      if draft.isNew {
+        Button { showsLaser = true } label: {
+          Label { Text(laserTitle) } icon: { Image(systemName: "dot.radiowaves.left.and.right") }
+        }
+        .buttonStyle(.sideAction)
 
-      if let laserNote {
-        Text(laserNote)
-          .font(.footnote)
-          .foregroundStyle(.inkSecondary)
+        if let laserNote {
+          Text(laserNote)
+            .font(.footnote)
+            .foregroundStyle(.inkSecondary)
+        }
       }
     }
     .card()
     .sheet(isPresented: $showsLaser) { LaserView(laser: laser) }
-    .toolbar {
-      ToolbarItemGroup(placement: .keyboard) {
-        Spacer()
-        Button { isTyping = false } label: { Text("Done", bundle: .module) }
-      }
+    .onAppear {
+      if draft.isNew { laser.resume() }
     }
-    .onAppear { laser.resume() }
     .onDisappear { laser.stopSearching() }
     .onChange(of: laser.readingCount) {
-      guard let value = laser.lastValue else { return }
+      guard draft.isNew, let value = laser.lastValue else { return }
       draft.entry.take(value)
-      isTyping = false
+      focus = nil
       showsLaser = false
     }
     .sensoryFeedback(.success, trigger: laser.readingCount)
@@ -114,7 +117,9 @@ struct LengthCard: View {
         .map { "\(length.plainText(in: $0))\u{00A0}\($0.symbol)" }
         .joined(separator: " · ")
     case .failure(.empty):
-      String(localized: "Type the length or use a laser.", bundle: .module)
+      draft.isNew
+        ? String(localized: "Type the length or use a laser.", bundle: .module)
+        : String(localized: "Type the length.", bundle: .module)
     case .failure(.unreadable):
       String(
         localized: "This is not a length in \(draft.entry.unit.symbol). The finest step is 0.1 mm.",

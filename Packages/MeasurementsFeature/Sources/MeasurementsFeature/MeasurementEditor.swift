@@ -13,12 +13,14 @@ struct MeasurementEditor: View {
   @State private var newPhoto: NewPhoto?
   @State private var preview: UIImage?
   @State private var pickedPhoto: PhotosPickerItem?
+  @State private var isLoadingPhoto = false
   @State private var hasChanges = false
   @State private var asksToDiscard = false
   @State private var failure: Failure?
   @AppStorage("lengthUnit") private var unit = LengthUnit.millimeters
   @Dependency(\.defaultDatabase) private var database
   @Environment(\.dismiss) private var dismiss
+  @FocusState private var focus: EntryField?
 
   init(draft: MeasurementDraft, stepMeasurementID: StepMeasurement.ID? = nil, laser: LaserConnection = .shared) {
     self.stepMeasurementID = stepMeasurementID
@@ -31,7 +33,7 @@ struct MeasurementEditor: View {
     NavigationStack {
       ScrollView {
         VStack(alignment: .leading, spacing: Space.l) {
-          LengthCard(draft: $draft, laser: laser)
+          LengthCard(draft: $draft, laser: laser, focus: $focus)
           details.card()
           attachments.card()
         }
@@ -56,6 +58,10 @@ struct MeasurementEditor: View {
             Button(role: .destructive) { dismiss() } label: { Text("Discard", bundle: .module) }
           }
         }
+        ToolbarItemGroup(placement: .keyboard) {
+          Spacer()
+          Button { focus = nil } label: { Text("Done", bundle: .module) }
+        }
       }
       .mainActionBar {
         let measurement = draft.measurement(at: .now)
@@ -66,7 +72,7 @@ struct MeasurementEditor: View {
             Text("Save", bundle: .module)
           }
         }
-        .disabled(measurement == nil)
+        .disabled(measurement == nil || isLoadingPhoto)
       }
       .alert($failure)
     }
@@ -104,6 +110,7 @@ struct MeasurementEditor: View {
         .foregroundStyle(.inkSecondary)
       Divider()
       TextField(text: $draft.note, axis: .vertical) { Text("Note", bundle: .module) }
+        .focused($focus, equals: .note)
     }
     .foregroundStyle(.ink)
   }
@@ -152,6 +159,8 @@ struct MeasurementEditor: View {
           Text("Remove photo", bundle: .module)
         }
         .buttonStyle(.sideAction)
+      } else if isLoadingPhoto {
+        ProgressView().frame(maxWidth: .infinity, minHeight: TouchTarget.minimum)
       } else {
         PhotosPicker(selection: $pickedPhoto, matching: .images) {
           Label { Text("Add a photo", bundle: .module) } icon: { Image(systemName: "photo") }
@@ -163,16 +172,24 @@ struct MeasurementEditor: View {
 
   private func loadPhoto() {
     guard let pickedPhoto else { return }
+    isLoadingPhoto = true
     Task {
+      defer { isLoadingPhoto = false }
       do {
-        guard let data = try await pickedPhoto.loadTransferable(type: Data.self) else { return }
-        let image = await UIImage(data: data)?.byPreparingThumbnail(ofSize: CGSize(width: 1200, height: 1200))
-        guard pickedPhoto == self.pickedPhoto else { return }
+        let data = try await pickedPhoto.loadTransferable(type: Data.self)
+        let image = await data.flatMap(UIImage.init(data:))?
+          .byPreparingThumbnail(ofSize: CGSize(width: 1200, height: 1200))
+        guard let data, let image else {
+          self.pickedPhoto = nil
+          failure = Failure(message: String(localized: "The photo could not be read.", bundle: .module))
+          return
+        }
         let type = pickedPhoto.supportedContentTypes.first?.preferredFilenameExtension ?? "jpg"
         newPhoto = NewPhoto(data: data, name: "photo.\(type)")
         preview = image
         hasChanges = true
       } catch {
+        self.pickedPhoto = nil
         failure = Failure(error)
       }
     }

@@ -92,10 +92,10 @@ public struct MeasurementDraft: Identifiable, Equatable, Sendable {
 
   public var isNew: Bool { original == nil }
 
-  public var isReplacement: Bool { base.replacesID != nil }
-
   public var sources: [MeasurementSource] {
-    isReplacement ? MeasurementSource.confirmed : [.tape, .laser, .plan, .other]
+    let typed: [MeasurementSource] = [.tape, .laser, .plan, .other]
+    if let original { return typed.filter { $0.status == original.status } }
+    return replaced == nil ? typed : MeasurementSource.confirmed
   }
 
   public var source: MeasurementSource {

@@ -37,6 +37,17 @@ import Testing
     #expect(entry.result == .success(.meters(2.45)))
   }
 
+  @Test func aPrefilledLengthFollowsTheUnitUntilItIsEdited() {
+    var entry = LengthEntry(.millimeters(600), unit: .millimeters, locale: swiss)
+    entry.unit = .centimeters
+    #expect(entry.text == "60")
+    #expect(entry.result == .success(.millimeters(600)))
+    entry.text = "61"
+    entry.unit = .meters
+    #expect(entry.text == "61")
+    #expect(entry.result == .success(.meters(61)))
+  }
+
   @Test(arguments: [
     ("", LengthEntry.Problem.empty), ("  ", .empty), ("abc", .unreadable), ("-5", .unreadable),
     ("1.234", .unreadable), ("1.000", .unreadable), ("0", .outOfRange), ("1000001", .outOfRange),

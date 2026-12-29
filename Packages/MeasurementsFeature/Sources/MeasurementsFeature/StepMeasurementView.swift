@@ -15,7 +15,7 @@ public struct StepMeasurementView: View {
   public var body: some View {
     if let item, let step {
       if let measurementID = item.measurementID {
-        MeasurementDetail(id: measurementID, projectID: step.projectID)
+        MeasurementDetail(id: measurementID, projectID: step.projectID, stepMeasurementID: item.id)
       } else {
         MissingMeasurement(item: item, step: step)
       }

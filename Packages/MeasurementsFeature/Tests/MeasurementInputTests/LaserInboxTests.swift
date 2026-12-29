@@ -26,4 +26,11 @@ private struct EchoDriver: LaserDriver {
     #expect(inbox.receive([1, 50], using: EchoDriver()) == .ignored)
     #expect(inbox.receive([2, 50], using: EchoDriver()) == .reading(second))
   }
+
+  @Test func acceptsANewLengthWhenTheCounterStartsAgain() {
+    var inbox = LaserInbox()
+    _ = inbox.receive([1, 50], using: EchoDriver())
+    let next = LaserReading(length: .millimeters(6), edge: .back, number: 1)
+    #expect(inbox.receive([1, 60], using: EchoDriver()) == .reading(next))
+  }
 }
