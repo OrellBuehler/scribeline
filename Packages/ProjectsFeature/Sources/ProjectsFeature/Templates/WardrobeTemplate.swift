@@ -7,18 +7,19 @@ extension ProjectTemplate {
       TemplateStep(
         "walls",
         "Check the walls",
-        "Knock and drill a small test hole to find out if the walls are masonry or plasterboard. Look for sockets, switches, pipes and damp patches. On an outside wall, plan a few centimetres of air behind the cabinets.",
-        warning: "Look for cables and pipes with a detector before every hole. Moving a socket or switch is a job for an electrician, and a gas pipe is one for a gas fitter. In a building from before 1990, plaster, filler and tile adhesive can contain asbestos: have a sample tested before you drill or sand."
+        "Look for cables and pipes with a detector first. Then knock and drill a small test hole to find out if the walls are masonry or plasterboard. Note sockets and switches. Have the cause of any damp patch fixed before you build. On an outside wall, plan a few centimetres of air behind the cabinets, with openings at the bottom and top.",
+        warning: "Use the detector before every hole. It can miss plastic water pipes. Moving a socket or switch is a job for an electrician, a gas pipe is one for a gas fitter, and a junction box must stay within reach. In a building built or renovated before 1994, plaster, filler and tile adhesive can contain asbestos: have a sample tested before you drill or sand."
       ),
       TemplateStep(
         "measure",
         "Measure the niche",
-        "Measure the width at the bottom, middle and top, the height and depth on both sides, and both diagonals. If the diagonals differ, the niche is out of square. The smallest width counts.",
+        "Measure from wall to wall, above the skirting: the width at the bottom, middle and top, the height and depth on both sides, and both diagonals. If the diagonals differ, the niche is out of square. The smallest width counts. Use a level to see how much higher the floor is at one end.",
         measurements: [
           "Width at the bottom", "Width in the middle", "Width at the top",
           "Height, left side", "Height, right side",
           "Depth, left side", "Depth, right side",
           "Diagonal, bottom left to top right", "Diagonal, bottom right to top left",
+          "Height difference of the floor",
         ]
       ),
       TemplateStep(
@@ -30,14 +31,14 @@ extension ProjectTemplate {
       TemplateStep(
         "assembly-height",
         "Check that the cabinets can be stood up",
-        "A cabinet that is put together lying down needs its diagonal as free height to stand up. If the ceiling is too low, make the plinth separately or put the cabinet together standing.",
+        "A cabinet that is put together lying down needs its diagonal as free height to stand up. Draw height and depth of the cabinet side on the floor and measure from corner to corner. If the ceiling is too low, make the plinth separately or put the cabinet together standing.",
         measurements: ["Ceiling height", "Diagonal of the cabinet side"],
         requires: ["plan"]
       ),
       TemplateStep(
         "cut-list",
         "Write the cut list and order",
-        "List every part with length, width, thickness and edge banding. Use only measurements you took by tape or laser. Have the boards cut at the timber shop and order hinges, rails and fixings.",
+        "List every part with length, width, thickness and edge banding. Use only measurements you took by tape or laser. All cabinets together should be 2 to 4 cm narrower than the smallest width, and filler strips wider than the gap they cover. Have the boards cut at the timber shop and order hinges, rails and fixings.",
         requires: ["assembly-height"]
       ),
       TemplateStep(
@@ -50,7 +51,6 @@ extension ProjectTemplate {
         "plinth",
         "Build and level the plinth",
         "Set the plinth on the highest point of the floor and shim it until it is level in both directions. Everything above depends on it.",
-        measurements: ["Height difference of the floor"],
         requires: ["cut-list", "clear"]
       ),
       TemplateStep(

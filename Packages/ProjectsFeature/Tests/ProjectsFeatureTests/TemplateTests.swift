@@ -35,7 +35,7 @@ func measurementLabelsAreUniquePerStep(template: ProjectTemplate) {
   func warned(_ template: ProjectTemplate) -> Set<String> {
     Set(template.steps.filter { $0.warning != nil }.map(\.id))
   }
-  #expect(warned(.floor) == ["hazards", "subfloor"])
+  #expect(warned(.floor) == ["hazards", "strip", "subfloor", "level", "doors", "skirting"])
   #expect(warned(.door) == ["opening", "remove"])
   #expect(warned(.wardrobe) == ["walls", "secure"])
 }
