@@ -7,7 +7,7 @@ enum Amount {
   static func parse(_ text: String) -> Double? {
     let number = text.withLatinDigits.trimmingCharacters(in: .whitespaces).replacing(",", with: ".")
     guard
-      number.wholeMatch(of: /\d+(\.\d+)?/) != nil,
+      number.wholeMatch(of: /\d+(\.\d+)?/.asciiOnlyDigits()) != nil,
       let value = Double(number), value > 0, value <= 100_000
     else { return nil }
     return value

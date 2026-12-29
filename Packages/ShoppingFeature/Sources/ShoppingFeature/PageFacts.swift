@@ -19,7 +19,7 @@ extension String {
   }
 
   fileprivate var numbers: [Substring] {
-    matches(of: /\d+(?:[.,]\d+)*/).map(\.output)
+    matches(of: /\d+(?:[.,]\d+)*/.asciiOnlyDigits()).map(\.output)
   }
 }
 

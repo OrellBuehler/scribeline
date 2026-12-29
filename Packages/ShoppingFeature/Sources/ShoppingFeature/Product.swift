@@ -65,8 +65,8 @@ extension Product {
   }
 
   static func cents(_ text: String) -> Int? {
-    let number = text.withLatinDigits.firstMatch(of: /\d{1,3}(?:[\s'’]\d{3})+(?:[.,]\d{1,2})?(?!\d)|\d[\d.,'’]*/)?.0
-    guard let number else { return nil }
+    let pattern = /\d{1,3}(?:[\s'’]\d{3})+(?:[.,]\d{1,2})?(?!\d)|\d[\d.,'’]*/.asciiOnlyDigits()
+    guard let number = text.withLatinDigits.firstMatch(of: pattern)?.0 else { return nil }
     let digits = number.filter { $0.isNumber || $0 == "." || $0 == "," }
     var whole = digits[...]
     var fraction = ""[...]
