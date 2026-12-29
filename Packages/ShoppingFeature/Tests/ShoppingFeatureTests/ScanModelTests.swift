@@ -1,0 +1,96 @@
+import Foundation
+import ScribelineStore
+import Testing
+
+@testable import ShoppingFeature
+
+@MainActor
+struct ScanModelTests {
+  let database: any DatabaseWriter
+  let glue = Purchase(projectID: SampleData.floor.id, name: "Glue", quantity: 3, barcode: "4009071035504")
+  let more = Purchase(projectID: SampleData.floor.id, name: "Glue for the hall", quantity: 1, barcode: "4009071035504")
+  let tape = Purchase(projectID: SampleData.floor.id, name: "Tape")
+  let other = Purchase(projectID: SampleData.wardrobe.id, name: "Screws", barcode: "4006381333931")
+
+  init() throws {
+    database = try appDatabase()
+    try database.write { [glue, tape, other] db in
+      try SampleData.insert(in: db)
+      try Purchase.insert { [glue, tape, other] }.execute(db)
+    }
+  }
+
+  private func makeModel() async throws -> ScanModel {
+    let model = withDependencies {
+      $0.defaultDatabase = database
+    } operation: {
+      ScanModel(projectID: SampleData.floor.id)
+    }
+    try await model.$purchases.load()
+    return model
+  }
+
+  @Test func showsAndChecksOff() async throws {
+    let model = try await makeModel()
+    model.scan("4009071035504")
+    #expect(model.purchase == glue)
+    #expect(model.amount == 3)
+
+    model.amount = 2
+    model.checkOff()
+    try await model.$purchases.load()
+    #expect(model.purchase?.remainingQuantity == 1)
+    #expect(model.amount == 1)
+    #expect(model.boughtBefore == 0)
+
+    model.undo()
+    try await model.$purchases.load()
+    #expect(model.purchase?.remainingQuantity == 3)
+    #expect(model.amount == 3)
+    #expect(model.boughtBefore == nil)
+  }
+
+  @Test func sameCodeKeepsTheAmountAndUndo() async throws {
+    let model = try await makeModel()
+    model.scan("4009071035504")
+    model.amount = 2
+    model.scan("4009071035504")
+    #expect(model.amount == 2)
+
+    model.amount = 3
+    model.checkOff()
+    try await model.$purchases.load()
+    model.scan("4009071035504")
+    #expect(model.purchase?.isPurchased == true)
+    #expect(model.boughtBefore == 0)
+  }
+
+  @Test func nextEntryWithTheSameCodeFollows() async throws {
+    try await database.write { db in try Purchase.insert { more }.execute(db) }
+    let model = try await makeModel()
+    model.scan("4009071035504")
+    let first = try #require(model.purchase)
+    model.checkOff()
+    try await model.$purchases.load()
+    model.scan("4009071035504")
+    #expect(model.purchase?.id != first.id)
+    #expect(model.purchase?.remainingQuantity ?? 0 > 0)
+    #expect(model.boughtBefore == nil)
+  }
+
+  @Test func learnsTheBarcodeOfAnEntry() async throws {
+    let model = try await makeModel()
+    model.scan("not a code")
+    #expect(model.barcode == nil)
+    model.scan("4006381333931")
+    #expect(model.barcode?.digits == "4006381333931")
+    #expect(model.purchase == nil)
+    #expect(model.withoutBarcode == [tape])
+
+    model.link(to: tape)
+    try await model.$purchases.load()
+    #expect(model.purchase?.id == tape.id)
+    #expect(model.purchase?.barcode == "4006381333931")
+    #expect(model.withoutBarcode.isEmpty)
+  }
+}
