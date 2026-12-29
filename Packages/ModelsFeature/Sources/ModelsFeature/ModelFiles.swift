@@ -5,8 +5,9 @@ import UniformTypeIdentifiers
 struct PickedModel: Sendable {
   let folder: URL
   let model: URL
+  let source: URL
   let names: [String]
-  let hasMissingFiles: Bool
+  private(set) var hasMissingFiles: Bool
 
   static let modelExtensions = ["usdz", "obj", "stl"]
   static let companionExtensions = ["mtl", "png", "jpg", "jpeg"]
@@ -20,43 +21,47 @@ struct PickedModel: Sendable {
     guard let model = models.first else { throw ModelImportError.noModel }
     guard models.count == 1 else { throw ModelImportError.severalModels }
     let companions = model.hasExtension("obj") ? urls.filter { $0 != model } : []
-
     let folder = newFolder()
     do {
       try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-      let modelCopy = try copy(model, to: folder, name: model.lastPathComponent)
-      let materials = try companions.filter { $0.hasExtension("mtl") }.map {
-        try copy($0, to: folder, name: $0.lastPathComponent)
-      }
-      let references = OBJReferences(model: modelCopy, materials: materials)
-      let images = companions.filter { !$0.hasExtension("mtl") }.map { image in
-        (image, references.path(for: image.lastPathComponent))
-      }
-      for (image, name) in images {
-        try copy(image, to: folder, name: name)
-      }
-      return PickedModel(
-        folder: folder,
-        model: modelCopy,
-        names: ([modelCopy] + materials).map(\.lastPathComponent) + images.map(\.1),
-        hasMissingFiles: references.isMissingFiles(besides: urls.map(\.lastPathComponent))
-      )
+      return try PickedModel(([model] + companions).map { try copy($0, to: folder) }, in: folder)
     } catch {
       try? FileManager.default.removeItem(at: folder)
       throw error
     }
   }
 
+  @concurrent
   static func copy(_ model: ModelAsset, from database: any DatabaseReader) async throws -> PickedModel {
     let folder = newFolder()
-    guard
-      let files = try await database.copyFiles(model.originalFileIDs, to: folder),
-      let file = files.first(where: { modelExtensions.contains($0.pathExtension.lowercased()) })
-    else {
+    do {
+      guard let files = try await database.copyFiles(model.originalFileIDs, to: folder) else {
+        throw ModelImportError.notDownloaded
+      }
+      var picked = try PickedModel(files, in: folder)
+      picked.hasMissingFiles = false
+      return picked
+    } catch {
       try? FileManager.default.removeItem(at: folder)
-      throw ModelImportError.notDownloaded
+      throw error
     }
-    return PickedModel(folder: folder, model: file, names: [], hasMissingFiles: false)
+  }
+
+  private init(_ files: [URL], in folder: URL) throws {
+    guard let model = files.first(where: { Self.modelExtensions.contains($0.pathExtension.lowercased()) }) else {
+      throw ModelImportError.noModel
+    }
+    self.folder = folder
+    self.model = model
+    names = files.map(\.lastPathComponent)
+    if model.hasExtension("obj") {
+      let readable = try ReadableOBJ(model, companions: files.filter { $0 != model }, in: folder.appending(path: "source"))
+      source = readable.url
+      hasMissingFiles = readable.isMissingFiles
+    } else {
+      source = model
+      hasMissingFiles = false
+    }
   }
 
   func discard() {
@@ -68,14 +73,12 @@ struct PickedModel: Sendable {
       .appending(path: "model-import-\(UUID().uuidString)", directoryHint: .isDirectory)
   }
 
-  @discardableResult
-  private static func copy(_ url: URL, to folder: URL, name: String) throws -> URL {
+  private static func copy(_ url: URL, to folder: URL) throws -> URL {
     #if canImport(Darwin)
       let isScoped = url.startAccessingSecurityScopedResource()
       defer { if isScoped { url.stopAccessingSecurityScopedResource() } }
     #endif
-    let copy = folder.appending(path: name, directoryHint: .notDirectory)
-    try FileManager.default.createDirectory(at: copy.deletingLastPathComponent(), withIntermediateDirectories: true)
+    let copy = folder.appending(path: url.lastPathComponent, directoryHint: .notDirectory)
     try FileManager.default.copyItem(at: url, to: copy)
     return copy
   }

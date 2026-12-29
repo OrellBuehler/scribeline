@@ -10,6 +10,7 @@ struct ModelDetailView: View {
   @State private var file: URL?
   @State private var preview: Entity?
   @State private var originals: [URL] = []
+  @State private var isMissingOriginal = false
   @State private var problem: Problem?
   @State private var isPlacing = false
   @State private var isRenaming = false
@@ -28,50 +29,59 @@ struct ModelDetailView: View {
   }
 
   var body: some View {
-    VStack(spacing: Space.l) {
-      Group {
-        if let preview {
-          ModelPreview(entity: preview, size: ModelSize(model))
-            .id(ObjectIdentifier(preview))
-        } else if let problem {
-          ContentUnavailableView {
-            Label {
-              switch problem {
-              case .notDownloaded: Text("Still on its way from iCloud", bundle: .module)
-              case .unreadable: Text("This model couldn’t be opened.", bundle: .module)
+    ScrollView {
+      VStack(spacing: Space.l) {
+        Group {
+          if let preview {
+            ModelPreview(entity: preview, size: ModelSize(model))
+              .id(ObjectIdentifier(preview))
+          } else if let problem {
+            ContentUnavailableView {
+              Label {
+                switch problem {
+                case .notDownloaded: Text("Still on its way from iCloud", bundle: .module)
+                case .unreadable: Text("This model couldn’t be opened.", bundle: .module)
+                }
+              } icon: {
+                Image(systemName: "cube")
               }
-            } icon: {
-              Image(systemName: "cube")
+            } actions: {
+              Button { Task { await load() } } label: { Text("Try again", bundle: .module) }
             }
-          } actions: {
-            Button { Task { await load() } } label: { Text("Try again", bundle: .module) }
+          } else {
+            ProgressView()
           }
-        } else {
-          ProgressView()
         }
-      }
-      .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .frame(maxWidth: .infinity)
+        .containerRelativeFrame(.vertical) { height, _ in max(280, height * 0.7) }
 
-      VStack(spacing: 0) {
-        if canChangeSize {
-          Button { changeSize() } label: { sizeRow }
-            .disabled(isOpening)
-        } else {
-          sizeRow
-        }
-        if let original = originals.first {
-          Divider()
-          ShareLink(items: originals) {
-            InfoRow(icon: "doc", value: original.lastPathComponent, hasAction: true) {
+        VStack(spacing: 0) {
+          if canChangeSize {
+            Button { changeSize() } label: { sizeRow }
+              .disabled(isOpening)
+          } else {
+            sizeRow
+          }
+          if let original = originals.first {
+            Divider()
+            ShareLink(items: originals) {
+              InfoRow(icon: "doc", value: original.lastPathComponent, hasAction: true) {
+                Text("Original file", bundle: .module)
+              }
+            }
+          } else if isMissingOriginal {
+            Divider()
+            InfoRow(icon: "doc", value: String(localized: "Still on its way from iCloud", bundle: .module), hasAction: false) {
               Text("Original file", bundle: .module)
             }
           }
         }
+        .buttonStyle(.plain)
+        .card(padding: 0)
       }
-      .buttonStyle(.plain)
-      .card(padding: 0)
+      .padding(Space.l)
     }
-    .padding(Space.l)
+    .scrollBounceBehavior(.basedOnSize)
     .background(.canvas)
     .navigationTitle(Text(verbatim: model.name))
     .toolbar {
@@ -153,24 +163,31 @@ struct ModelDetailView: View {
   }
 
   private func load() async {
+    preview = nil
     problem = nil
+    originals = []
     do {
       guard let id = model.usdzFileID, let file = try await database.fileURL(for: id) else {
         problem = .notDownloaded
         return
       }
-      preview = try await Entity(contentsOf: file)
+      let entity = try await Entity(contentsOf: file)
+      try Task.checkCancellation()
       self.file = file
-      var originals: [URL] = []
-      for id in model.originalFileIDs {
-        guard let original = try await database.fileURL(for: id) else { return }
-        originals.append(original)
-      }
-      self.originals = originals
+      preview = entity
     } catch is CancellationError {
+      return
     } catch {
-      if preview == nil { problem = .unreadable }
+      problem = .unreadable
+      return
     }
+    var originals: [URL] = []
+    for id in model.originalFileIDs {
+      guard let original = try? await database.fileURL(for: id) else { break }
+      originals.append(original)
+    }
+    isMissingOriginal = originals.count < model.originalFileIDs.count
+    self.originals = isMissingOriginal ? [] : originals
   }
 
   private func rename() {

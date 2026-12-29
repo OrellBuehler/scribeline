@@ -2,6 +2,7 @@ import Foundation
 import RealityKit
 import ScribelineStore
 import Testing
+import UIKit
 @testable import ModelsFeature
 
 @MainActor
@@ -37,6 +38,29 @@ struct ModelConverterTests {
       return [red, green, blue].map { Int($0.rounded()) }
     }
     #expect(Set(colours) == [[1, 0, 0], [0, 0, 1]])
+  }
+
+  @Test func putsTexturesIntoTheConvertedFile() async throws {
+    let folder = try BoxFiles.folder()
+    let obj = folder.appending(path: "square.obj")
+    let mtl = folder.appending(path: "square.mtl")
+    let png = folder.appending(path: "oak.png")
+    try "mtllib square.mtl\nv 0 0 0\nv 1 0 0\nv 1 1 0\nv 0 1 0\nvt 0 0\nvt 1 0\nvt 1 1\nvt 0 1\nusemtl oak\nf 1/1 2/2 3/3 4/4\n"
+      .write(to: obj, atomically: true, encoding: .utf8)
+    try "newmtl oak\nKd 1 1 1\nmap_Kd textures\\oak.png\n".write(to: mtl, atomically: true, encoding: .utf8)
+    let image = UIGraphicsImageRenderer(size: CGSize(width: 8, height: 8)).pngData {
+      UIColor.red.setFill()
+      $0.fill(CGRect(x: 0, y: 0, width: 8, height: 8))
+    }
+    try image.write(to: png)
+
+    let picked = try await PickedModel.copy([obj, mtl, png])
+    #expect(!picked.hasMissingFiles)
+    let output = folder.appending(path: "out.usdz")
+    _ = try await ModelConverter.convert(picked.source, unit: .meters, upAxis: .y, to: output)
+    picked.discard()
+    let material = try await materials(in: Entity(contentsOf: output)).first as? PhysicallyBasedMaterial
+    #expect(material?.baseColor.texture != nil)
   }
 
   @Test func rejectsFilesWithoutAShape() async throws {
