@@ -45,6 +45,44 @@ enum TestPlan {
     return try write(data as Data, name: "plan.png")
   }
 
+  static func floorPlan() throws -> URL {
+    let bounds = CGRect(x: 0, y: 0, width: 842, height: 595)
+    let data = UIGraphicsPDFRenderer(bounds: bounds).pdfData { context in
+      context.beginPage()
+      let cgContext = context.cgContext
+      func line(_ width: CGFloat, _ points: [(CGFloat, CGFloat)]) {
+        cgContext.setLineWidth(width)
+        cgContext.addLines(between: points.map { CGPoint(x: $0.0, y: $0.1) })
+        cgContext.strokePath()
+      }
+      func text(_ string: String, x: CGFloat, y: CGFloat, size: CGFloat = 12) {
+        string.draw(at: CGPoint(x: x, y: y), withAttributes: [.font: UIFont.systemFont(ofSize: size)])
+      }
+      line(9, [(210, 415), (150, 415), (150, 120), (240, 120)])
+      line(9, [(340, 120), (626, 120), (626, 415), (260, 415)])
+      line(5, [(430, 120), (430, 210)])
+      line(5, [(430, 260), (430, 415)])
+      line(5, [(430, 300), (626, 300)])
+      line(1, [(240, 117), (340, 117)])
+      line(1, [(240, 123), (340, 123)])
+      line(1, [(210, 415), (210, 465)])
+      line(1, [(430, 210), (480, 210)])
+      cgContext.addArc(center: CGPoint(x: 210, y: 415), radius: 50, startAngle: 0, endAngle: .pi / 2, clockwise: false)
+      cgContext.strokePath()
+      cgContext.addArc(center: CGPoint(x: 430, y: 210), radius: 50, startAngle: 0, endAngle: .pi / 2, clockwise: false)
+      cgContext.strokePath()
+      line(0.7, [(150, 85), (626, 85)])
+      line(0.7, [(115, 120), (115, 415)])
+      text("8.40", x: 376, y: 66)
+      text("5.20", x: 84, y: 260)
+      text("Living room", x: 240, y: 250)
+      text("Kitchen", x: 510, y: 200)
+      text("Bath", x: 515, y: 350)
+      text("Ground floor, sample", x: 150, y: 500, size: 18)
+    }
+    return try write(data, name: "ground-floor.pdf")
+  }
+
   static func write(_ data: Data, name: String) throws -> URL {
     let folder = URL.temporaryDirectory.appending(path: UUID().uuidString)
     try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
