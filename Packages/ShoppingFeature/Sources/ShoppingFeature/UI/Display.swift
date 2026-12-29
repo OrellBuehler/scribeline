@@ -64,7 +64,7 @@ struct PurchaseAmount: View {
       } else {
         DimensionHero(
           String(localized: "Bought", bundle: .module),
-          value: DimensionValue(max(purchase.purchasedQuantity, purchase.quantity), of: purchase.unit))
+          value: DimensionValue(purchase.boughtQuantity, of: purchase.unit))
       }
     }
   }

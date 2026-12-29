@@ -15,6 +15,7 @@ struct PurchaseEditor: View {
   let onSave: (Purchase) -> Void
 
   @Dependency(\.defaultDatabase) private var database
+  @State private var opened: PurchaseDraft
   @State private var draft: PurchaseDraft
   @State private var isReading = false
   @FocusState private var focus: PurchaseDraft.Field?
@@ -27,6 +28,7 @@ struct PurchaseEditor: View {
     self.product = product
     self.pageText = pageText
     self.onSave = onSave
+    _opened = State(initialValue: draft)
     _draft = State(initialValue: draft)
   }
 
@@ -70,6 +72,11 @@ struct PurchaseEditor: View {
           .fixedSize()
         }
         .frame(minHeight: TouchTarget.minimum)
+        if case .existing(let purchase) = target, purchase.boughtQuantity > 0 {
+          field(Text("Already bought", bundle: .module), text: $draft.bought)
+            .focused($focus, equals: .bought)
+            .keyboardType(.decimalPad)
+        }
       } footer: {
         if isReading {
           Label {
@@ -77,6 +84,8 @@ struct PurchaseEditor: View {
           } icon: {
             ProgressView()
           }
+        } else if !problems.isDisjoint(with: [.quantity, .bought]), focus != .quantity, focus != .bought {
+          Text("The amount is not a number.", bundle: .module)
         }
       }
       .listRowBackground(Color.surface)
@@ -127,7 +136,7 @@ struct PurchaseEditor: View {
         Text("To find it in the shop", bundle: .module)
       } footer: {
         if problems.contains(.barcode), focus != .barcode {
-          Text("This barcode has a wrong digit. Check the number under the bars.", bundle: .module)
+          Text("This is not a valid barcode. Enter all 8, 12 or 13 digits under the bars.", bundle: .module)
         } else if draft.barcode.isEmpty {
           Text("You can leave the barcode empty. The app learns it when you scan the product for the first time.", bundle: .module)
         }
@@ -168,10 +177,10 @@ struct PurchaseEditor: View {
 
   private func save() {
     withErrorReporting {
-      let saved = try database.write { [draft, target] db in
+      let saved = try database.write { [draft, opened, target] db in
         switch target {
         case .new(let projectID): try draft.add(to: projectID, in: db)
-        case .existing(let purchase): try draft.save(purchase.id, in: db)
+        case .existing(let purchase): try draft.save(purchase.id, openedWith: opened, in: db)
         }
       }
       guard let saved else { return }

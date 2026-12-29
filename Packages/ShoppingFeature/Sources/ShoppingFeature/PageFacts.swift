@@ -3,7 +3,7 @@ import Foundation
 extension Product {
   func adopting(name: String, brand: String, facts: [String], from text: String) -> Product {
     var product = self
-    if let name = name.found(in: text) { product.name = name }
+    if !isFromProductData, let name = name.found(in: text) { product.name = name }
     if self.brand.isEmpty, let brand = brand.found(in: text) { product.brand = brand }
     let numbers = Set(text.numbers)
     let checked = facts.map(\.trimmed).filter { !$0.isEmpty && numbers.isSuperset(of: $0.numbers) }
@@ -19,7 +19,7 @@ extension String {
   }
 
   fileprivate var numbers: [Substring] {
-    matches(of: /\d+(?:[.,]\d+)*/).map(\.output)
+    matches(of: /\d+(?:[.,]\d+)*/.asciiOnlyDigits()).map(\.output)
   }
 }
 

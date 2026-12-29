@@ -36,9 +36,21 @@ struct ShoppingList: Equatable {
 }
 
 extension Purchase {
-  static func checkOff(_ id: ID, amount: Double? = nil, at date: Date = Date(), in db: Database) throws {
+  var boughtQuantity: Double { isPurchased ? Swift.max(purchasedQuantity, quantity) : purchasedQuantity }
+
+  static func toggle(_ id: ID, at date: Date = Date(), in db: Database) throws {
+    guard let purchase = try find(id).fetchOne(db) else { return }
+    if purchase.remainingQuantity > 0 {
+      try find(id).update { $0.purchasedAt = #bind(date) }.execute(db)
+    } else {
+      let isInParts = purchase.purchasedQuantity < purchase.quantity
+      try setBought(id, to: isInParts ? purchase.purchasedQuantity : 0, in: db)
+    }
+  }
+
+  static func buy(_ amount: Double, of id: ID, at date: Date = Date(), in db: Database) throws {
     guard let purchase = try find(id).fetchOne(db), purchase.remainingQuantity > 0 else { return }
-    let bought = purchase.purchasedQuantity + (amount ?? purchase.remainingQuantity)
+    let bought = purchase.purchasedQuantity + amount
     let isComplete = bought >= purchase.quantity - 0.000_1
     try find(id).update {
       $0.purchasedQuantity = isComplete ? Swift.max(bought, purchase.quantity) : bought
@@ -47,9 +59,9 @@ extension Purchase {
     .execute(db)
   }
 
-  static func putBack(_ id: ID, boughtBefore: Double = 0, in db: Database) throws {
+  static func setBought(_ id: ID, to quantity: Double, in db: Database) throws {
     try find(id).update {
-      $0.purchasedQuantity = boughtBefore
+      $0.purchasedQuantity = quantity
       $0.purchasedAt = #bind(nil)
     }
     .execute(db)

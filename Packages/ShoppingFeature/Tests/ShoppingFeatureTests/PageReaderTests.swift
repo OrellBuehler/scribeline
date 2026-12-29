@@ -23,7 +23,7 @@ struct PageReaderTests {
           {"@graph":[{"@type":"WebPage"},{"@type":["Product","Thing"],"name":"Glue &amp; more","gtin":4006381333931,
           "brand":{"name":"Glueco"},"image":["/a.jpg"],"description":"<p>For parquet</p><p>9 kg</p>",
           "offers":{"@type":"AggregateOffer","lowPrice":5.5,"priceCurrency":"CHF"}}]}
-          """) + "<main>Hello</main>")
+          """) + "<main><h1>Glue &amp; more</h1>Hello</main>")
     let product = try #require(Product(content))
     #expect(product.name == "Glue & more")
     #expect(product.brand == "Glueco")
@@ -48,11 +48,84 @@ struct PageReaderTests {
     #expect(content.codes == codes)
   }
 
+  @Test(arguments: [("https://shop.example/paint?color=2", ["2"], "20"), ("https://shop.example/paint", [], nil)])
+  func picksTheOfferOfTheShownVariant(address: String, codes: [String], price: String?) async throws {
+    let content = try await read(
+      data(
+        """
+        {"@type":"Product","name":"Paint","offers":[
+        {"url":"https://shop.example/paint?color=1","gtin13":"1","price":10},
+        {"url":"https://shop.example/paint?color=2","gtin13":"2","price":20}]}
+        """), at: address)
+    #expect(content.name == "Paint")
+    #expect(content.codes == codes)
+    #expect(content.price == price)
+  }
+
+  @Test func ignoresOtherProducts() async throws {
+    let related = data("{\"@type\":\"Product\",\"name\":\"Wood glue\",\"gtin\":\"1\"}")
+    let main = data("{\"@type\":\"Product\",\"name\":\"Parquet glue\",\"gtin\":\"2\"}")
+    let elsewhere = data("{\"@type\":\"Product\",\"name\":\"Tile glue\",\"gtin\":\"3\",\"url\":\"/tile-glue\"}")
+    #expect(try await read(related + main + "<h1>Parquet glue</h1>").codes == ["2"])
+    #expect(try await read(related + "<h1>Something</h1>").codes == [])
+    #expect(try await read(elsewhere + "<h1>Tile glue remover</h1>").codes == [])
+    #expect(try await !read(related + main + "<h1>All products</h1>").hasProduct)
+    #expect(try await !read(elsewhere + "<h1>Parquet glue</h1>").hasProduct)
+    #expect(try await read(elsewhere + "<h1>Tile glue</h1>").codes == ["3"])
+  }
+
+  @Test func usesOnlyClearCodes() async throws {
+    func glue(_ name: String, _ code: String) -> String {
+      data("{\"@type\":\"Product\",\"name\":\"\(name)\",\"offers\":{\"gtin13\":\"\(code)\",\"price\":5}}")
+    }
+    let page = try await read(glue("Wood glue", "1") + glue("Tile glue", "2") + "<h1>Wood glue and Tile glue</h1>")
+    #expect(!page.hasProduct)
+    #expect(page.codes == [])
+    #expect(page.price == nil)
+
+    let twice = try await read(glue("Wood glue", "1") + data("{\"@type\":\"Product\",\"name\":\"Wood glue\",\"brand\":\"B\"}"))
+    #expect(twice.hasProduct == false)
+    let named = try await read(
+      data("{\"@type\":\"Product\",\"name\":\"Wood glue\",\"brand\":\"B\"}") + glue("Wood glue", "1") + "<h1>Wood glue</h1>")
+    #expect(named.codes == ["1"])
+    #expect(named.price == "5")
+    #expect(named.brand == "B")
+  }
+
+  @Test(arguments: [
+    #"{"@type":"Product","name":"Paint","url":"/paint","gtin13":"1","offers":[{"url":"/paint?color=1","gtin13":"1"},{"url":"/paint?color=2"}]}"#,
+    #"{"@type":"Product","name":"Paint","url":"/paint","offers":[{"url":"/paint?color=1","gtin13":"1","price":10}]}"#,
+    #"{"@type":"Product","name":"Paint","offers":[{"gtin13":"1"},{"sku":"b"}]}"#,
+    #"{"@type":"ProductGroup","name":"Paint","hasVariant":[{"@type":"Product","gtin13":"1"},{"@type":"Product","sku":"b"}]}"#,
+  ])
+  func leavesOutTheCodeOfAnotherVariant(json: String) async throws {
+    let content = try await read(data(json) + "<h1>Paint</h1>", at: "https://shop.example/paint?color=2")
+    #expect(content.name == "Paint")
+    #expect(content.codes == [])
+    #expect(content.price == nil)
+  }
+
+  @Test func ignoresTrackingInAddresses() async throws {
+    let json = #"{"@type":"Product","name":"Paint","brand":"Col","offers":{"url":"/paint?utm_source=feed","gtin13":"1","price":10}}"#
+    let content = try await read(data(json) + "<h1>Col Paint</h1>", at: "https://shop.example/paint?utm_source=mail")
+    #expect(content.codes == ["1"])
+    #expect(content.price == "10")
+  }
+
+  @Test func leavesOutTheCodeOfAnAccessory() async throws {
+    let battery = data(#"{"@type":"Product","name":"Battery","gtin":"1"}"#)
+    let nameless = data(#"{"@type":"Product","gtin":"2"}"#)
+    let drill = data(#"{"@type":"Product","name":"Drill X200","gtin":"3"}"#)
+    #expect(try await read(battery + "<h1>Drill X200 with Battery</h1>").codes == [])
+    #expect(try await read(nameless + drill + "<h1></h1><h1>Drill X200</h1>").codes == ["3"])
+    #expect(try await read(drill + "<title>Drill X200 | Shop</title><h1>Drills</h1>").codes == ["3"])
+  }
+
   @Test func readsMicrodata() async throws {
     let content = try await read(
       """
       <div itemscope itemtype="https://schema.org/Product"><h1 itemprop="name"> Screw </h1>
-      <span itemprop="brand" itemscope itemtype="https://schema.org/Brand"><b itemprop="name">Screwco</b></span>
+      <span itemprop="brand" itemscope itemtype="https://schema.org/Brand"><a itemprop="name" href="/screwco">Screwco</a></span>
       <meta itemprop="gtin13" content="4006381333931">
       <div itemprop="offers" itemscope itemtype="https://schema.org/Offer"><span itemprop="price">CHF 12.95</span></div>
       <div itemprop="isRelatedTo" itemscope itemtype="https://schema.org/Product"><b itemprop="name">Nail</b></div></div>

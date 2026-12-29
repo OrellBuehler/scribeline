@@ -22,7 +22,8 @@ struct ProductTests {
         == Product(
           name: "Parquet glue 9 kg", brand: "Glueco", articleNumber: "2280261", details: "For parquet.\nCovers 8 m²",
           barcode: Barcode("4009071035504"), priceInCents: 6699, currency: "EUR", shop: "Shop",
-          link: URL(string: "https://www.shop.example/glue/1"), imageURL: URL(string: "https://www.shop.example/a.jpg?w=1")
+          link: URL(string: "https://www.shop.example/glue/1"), imageURL: URL(string: "https://www.shop.example/a.jpg?w=1"),
+          isFromProductData: true
         ))
   }
 
@@ -41,6 +42,15 @@ struct ProductTests {
     #expect(product.priceInCents == nil)
   }
 
+  @Test(arguments: [("12.495", 1250), ("4.125", 413), ("1299.00", 129_900), ("12", 1200), ("CHF 1'299.00", 129_900)])
+  func pagePrices(text: String, cents: Int) {
+    let page = page {
+      $0.title = "Glue"
+      $0.price = text
+    }
+    #expect(Product(page)?.priceInCents == cents)
+  }
+
   @Test func refusesPagesWithoutName() {
     #expect(Product(page()) == nil)
     #expect(Product(PageContent(address: "about:blank", title: "Blank")) == nil)
@@ -52,6 +62,20 @@ struct ProductTests {
       $0.text = "EAN 4009071035504 and EAN 4006381333931"
     }
     #expect(Product(page)?.barcode == nil)
+  }
+
+  @Test(arguments: [
+    (["4009071035504"], "4009071035504"), (["04009071035504", "4009071035504", "1"], "4009071035504"),
+    (["4009071035504", "4006381333931"], nil), ([], nil),
+  ])
+  func usesOnlyAClearBarcode(codes: [String], digits: String?) {
+    let page = page {
+      $0.name = "Glue"
+      $0.hasProduct = true
+      $0.codes = codes
+      $0.text = "EAN 96385074"
+    }
+    #expect(Product(page)?.barcode?.digits == digits)
   }
 
   @Test func shortensLongDescriptions() throws {
@@ -66,7 +90,8 @@ struct ProductTests {
 
   @Test(arguments: [
     ("66.99", 6699), ("12,95", 1295), ("CHF 12.95", 1295), ("1'299.00", 129_900), ("1.299,50 €", 129_950),
-    ("1,299", 129_900), ("5.5", 550), ("12.–", 1200), ("0.125", 13), ("40", 4000), ("1 299,00", 129_900),
+    ("1,299", 129_900), ("5.5", 550), ("12.–", 1200), ("0.125", 13), ("40", 4000), ("1 299,00", 129_900), ("CHF 12.95 15.95", 1295), ("١٢٫٥", 1250), ("12,95¹", 1295),
+    ("CHF 29.90¹", 2990),
   ])
   func prices(text: String, cents: Int) {
     #expect(Product.cents(text) == cents)
@@ -101,6 +126,10 @@ struct ProductTests {
     #expect(refined.name == "Glueco Parquet Glue")
     #expect(refined.brand == "Glueco")
     #expect(refined.details == "9 kg bucket\nFor parquet")
+
+    var known = product
+    known.isFromProductData = true
+    #expect(known.adopting(name: "Glueco", brand: "", facts: [], from: text) == known)
 
     let unchanged = product.adopting(name: "Wood glue", brand: "Other", facts: ["Covers 10 m²"], from: text)
     #expect(unchanged == product)

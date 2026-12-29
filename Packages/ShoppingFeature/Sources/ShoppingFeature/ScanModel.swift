@@ -21,9 +21,7 @@ final class ScanModel {
 
   var purchase: Purchase? { purchases.first { $0.id == purchaseID } }
 
-  var withoutBarcode: [Purchase] {
-    ShoppingList(purchases).shops.flatMap(\.purchases).filter { $0.barcode == nil }
-  }
+  var open: [Purchase] { ShoppingList(purchases).shops.flatMap(\.purchases) }
 
   func scan(_ text: String) {
     guard let scanned = Barcode(text) else { return }
@@ -50,21 +48,19 @@ final class ScanModel {
     }
   }
 
-  func checkOff() {
+  func buy() {
     guard let purchase else { return }
     withErrorReporting {
-      try database.write { [amount] db in try Purchase.checkOff(purchase.id, amount: amount, in: db) }
+      try database.write { [amount] db in try Purchase.buy(amount, of: purchase.id, in: db) }
       boughtBefore = purchase.purchasedQuantity
-      if purchase.remainingQuantity > amount { amount = purchase.remainingQuantity - amount }
     }
   }
 
   func undo() {
     guard let purchase, let boughtBefore else { return }
     withErrorReporting {
-      try database.write { db in try Purchase.putBack(purchase.id, boughtBefore: boughtBefore, in: db) }
+      try database.write { db in try Purchase.setBought(purchase.id, to: boughtBefore, in: db) }
       self.boughtBefore = nil
-      amount = purchase.quantity - boughtBefore
     }
   }
 }

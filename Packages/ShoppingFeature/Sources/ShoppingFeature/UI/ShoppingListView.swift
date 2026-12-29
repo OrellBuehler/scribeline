@@ -27,7 +27,7 @@ public struct ShoppingListView: View {
         progress(of: list)
         ForEach(list.shops) { shop in
           Section {
-            ForEach(shop.purchases, content: row)
+            ForEach(shop.purchases) { row($0) }
           } header: {
             if shop.name.isEmpty {
               Text("No shop yet", bundle: .module)
@@ -39,7 +39,7 @@ public struct ShoppingListView: View {
         }
         if !list.bought.isEmpty {
           Section {
-            ForEach(list.bought, content: row)
+            ForEach(list.bought) { row($0) }
           } header: {
             Text("Bought", bundle: .module)
           }
@@ -153,13 +153,7 @@ public struct ShoppingListView: View {
 
   private func toggle(_ purchase: Purchase) {
     withErrorReporting {
-      try database.write { db in
-        if purchase.remainingQuantity == 0 {
-          try Purchase.putBack(purchase.id, in: db)
-        } else {
-          try Purchase.checkOff(purchase.id, in: db)
-        }
-      }
+      try database.write { db in try Purchase.toggle(purchase.id, in: db) }
     }
   }
 

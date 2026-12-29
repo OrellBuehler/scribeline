@@ -10,6 +10,7 @@ struct Barcode: Hashable, Sendable {
     case 14: if digits.hasPrefix("0") { digits.removeFirst() }
     default: return nil
     }
+    if digits.count == 13, digits.hasPrefix("00000") { digits.removeFirst(5) }
     let sum = digits.reversed().enumerated().reduce(0) { sum, digit in
       sum + digit.element.wholeNumberValue! * (digit.offset.isMultiple(of: 2) ? 1 : 3)
     }

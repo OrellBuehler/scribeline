@@ -111,8 +111,19 @@ struct ScanView: View {
 
   @ViewBuilder private var actions: some View {
     if let purchase = model.purchase {
-      if purchase.remainingQuantity > 0 {
-        Button(action: model.checkOff) {
+      if model.boughtBefore != nil {
+        Button(action: model.undo) { Text("Undo", bundle: .module) }
+          .buttonStyle(.sideAction)
+        if purchase.remainingQuantity > 0 {
+          Button {
+            model.show(purchase)
+          } label: {
+            Text("Check off more", bundle: .module)
+          }
+          .buttonStyle(.sideAction)
+        }
+      } else if purchase.remainingQuantity > 0 {
+        Button(action: model.buy) {
           if model.amount == purchase.remainingQuantity {
             Text("Check off", bundle: .module)
           } else {
@@ -120,26 +131,34 @@ struct ScanView: View {
           }
         }
       }
-      if model.boughtBefore != nil {
-        Button(action: model.undo) { Text("Undo", bundle: .module) }
-          .buttonStyle(.sideAction)
-      }
     } else if model.barcode != nil {
-      let candidates = model.withoutBarcode
-      if !candidates.isEmpty {
+      let open = model.open
+      if !open.isEmpty {
         Menu {
-          ForEach(candidates) { purchase in
-            Button(purchase.name) { model.link(to: purchase) }
+          choices(open.filter { $0.barcode == nil })
+          let others = open.filter { $0.barcode != nil }
+          if !others.isEmpty {
+            Section {
+              choices(others)
+            } header: {
+              Text("Replace the barcode of", bundle: .module)
+            }
           }
         } label: {
           Text("It is one of my products", bundle: .module)
         }
       }
-      if candidates.isEmpty {
+      if open.isEmpty {
         addButton
       } else {
         addButton.buttonStyle(.sideAction)
       }
+    }
+  }
+
+  private func choices(_ purchases: [Purchase]) -> some View {
+    ForEach(purchases) { purchase in
+      Button(purchase.name) { model.link(to: purchase) }
     }
   }
 
@@ -169,7 +188,7 @@ struct ScanCard: View {
       if let purchase = model.purchase {
         PurchaseSummary(purchase: purchase)
         PurchaseAmount(purchase: purchase)
-        if purchase.remainingQuantity > 1 {
+        if purchase.remainingQuantity > 1, model.boughtBefore == nil {
           Stepper(value: $model.amount, in: 1...100_000) {
             LabeledContent {
               Text(verbatim: Amount.text(model.amount, purchase.unit))
