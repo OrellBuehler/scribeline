@@ -114,6 +114,9 @@ import Testing
     #expect(all.current == [laser, other])
     #expect(all.replaced(by: laser) == [tape, scan])
     #expect(all.replaced(by: other).isEmpty)
+    #expect(all.newest(from: scan.id) == laser)
+    #expect(all.newest(from: other.id) == other)
+    #expect(all.newest(from: UUID()) == nil)
   }
 
   @Test func aLoopInTheHistoryEnds() {
@@ -123,5 +126,6 @@ import Testing
     let a = MeasuredLength(id: first, projectID: project, replacesID: second, length: .meters(1), source: .tape)
     let b = MeasuredLength(id: second, projectID: project, replacesID: first, length: .meters(2), source: .tape)
     #expect([a, b].replaced(by: a) == [b])
+    #expect([a, b].newest(from: first) != nil)
   }
 }

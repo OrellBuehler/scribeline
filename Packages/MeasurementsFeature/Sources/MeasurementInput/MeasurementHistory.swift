@@ -17,4 +17,16 @@ extension Sequence<MeasuredLength> {
     }
     return result
   }
+
+  public func newest(from id: MeasuredLength.ID) -> MeasuredLength? {
+    let replacements = Dictionary(grouping: filter { $0.replacesID != nil }, by: \.replacesID)
+    var seen: Set<MeasuredLength.ID> = []
+    var newest = first { $0.id == id }
+    while let measurement = newest, seen.insert(measurement.id).inserted,
+      let next = replacements[measurement.id]?.max(by: { $0.measuredAt < $1.measuredAt })
+    {
+      newest = next
+    }
+    return newest
+  }
 }
