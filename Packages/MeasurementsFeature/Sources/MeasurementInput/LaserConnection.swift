@@ -56,6 +56,11 @@ public final class LaserConnection: NSObject {
         }
     }
 
+    public func resume() {
+        guard state == .off, UserDefaults.standard.string(forKey: Self.rememberedKey) != nil else { return }
+        search()
+    }
+
     public func connect(_ laser: Laser) {
         guard let central else { return }
         central.stopScan()
