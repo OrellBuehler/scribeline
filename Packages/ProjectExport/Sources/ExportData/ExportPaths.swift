@@ -35,6 +35,10 @@ struct ExportPaths {
         add(id, named: storedNames[id], to: folder)
       }
     }
+    for purchase in manifest.purchases {
+      guard let id = purchase.imageFileID else { continue }
+      add(id, named: storedNames[id], as: purchase.name, to: "purchases")
+    }
     for file in stored { add(file.id, named: file.name, to: "files") }
   }
 

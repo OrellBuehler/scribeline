@@ -106,6 +106,7 @@ struct ExportContents: View {
       row(Text("3D models", bundle: .module), count: manifest.models.count)
       row(Text("Measurements", bundle: .module), count: manifest.measurements.count)
       row(Text("Steps", bundle: .module), count: manifest.steps.count)
+      row(Text("Shopping list", bundle: .module), count: manifest.purchases.count)
     }
     .card()
     if manifest.missingFileCount > 0 {

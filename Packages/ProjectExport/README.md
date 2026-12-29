@@ -22,6 +22,7 @@ Exports one project as a ZIP with all of its data and files.
 | `plans/` | PDFs and images, as they were imported |
 | `plans/drawings/` | What was drawn on a plan, as PaperKit data |
 | `models/<model>/` | Original 3D files and the USDZ, with their relative names |
+| `purchases/` | Product pictures from the shopping list |
 | `files/` | Files no record above uses |
 
 `project.json`:

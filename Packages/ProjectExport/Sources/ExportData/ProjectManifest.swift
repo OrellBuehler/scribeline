@@ -64,6 +64,7 @@ package struct ProjectManifest: Codable, Equatable, Sendable {
     linked.formUnion(rooms.flatMap { [$0.scanFileID, $0.scanModelFileID] }.compactMap(\.self))
     linked.formUnion(plans.map(\.fileID))
     linked.formUnion(models.flatMap { $0.originalFileIDs + [$0.usdzFileID].compactMap(\.self) })
+    linked.formUnion(purchases.compactMap(\.imageFileID))
     return linked.subtracting(files.filter { $0.path != nil }.map(\.id)).count
   }
 

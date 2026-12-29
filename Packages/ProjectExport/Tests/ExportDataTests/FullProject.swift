@@ -61,7 +61,9 @@ struct FullProject {
     _ = try add("Offer.txt", at: "files/Offer.txt", in: db)
     try StoredFile.insert { missingFile }.execute(db)
 
-    let purchase = Purchase(projectID: project.id, name: "Oak planks", quantity: 9, unit: "packs", priceInCents: 4990)
+    let picture = try add("product.jpg", at: "purchases/Oak planks.jpg", in: db)
+    let purchase = Purchase(
+      projectID: project.id, name: "Oak planks", quantity: 9, unit: "packs", priceInCents: 4990, imageFileID: picture)
     try Purchase.insert { purchase }.execute(db)
     try Part.insert {
       Part(projectID: project.id, name: "Threshold", length: .millimeters(885), width: .millimeters(40), thickness: .millimeters(8))
