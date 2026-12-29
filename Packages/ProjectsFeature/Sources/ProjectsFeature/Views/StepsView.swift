@@ -49,6 +49,7 @@ struct StepsView: View {
       .onMove(perform: move)
     }
     .environment(\.editMode, $editMode)
+    .environment(\.defaultMinListRowHeight, 0)
     .scrollContentBackground(.hidden)
     .background(.canvas)
     .overlay {
