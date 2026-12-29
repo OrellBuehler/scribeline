@@ -2,7 +2,7 @@ import ScribelineStore
 import ScribelineUI
 import SwiftUI
 
-public struct ProjectsView<Links: View, RoomPlan: View>: View {
+public struct ProjectsView<Links: View, RoomPlan: View, MenuItems: View>: View {
   @Fetch(ProjectOverviews(), animation: .default) private var overviews: [ProjectOverview] = []
   @State private var isCreating = false
   @State private var created: Project?
@@ -10,40 +10,65 @@ public struct ProjectsView<Links: View, RoomPlan: View>: View {
 
   private let links: (Project) -> Links
   private let roomPlan: (RoomShape) -> RoomPlan
+  private let menuItems: (Project) -> MenuItems
+  @Dependency(\.defaultDatabase) private var database
 
   public init(
     @ViewBuilder links: @escaping (Project) -> Links,
-    @ViewBuilder roomPlan: @escaping (RoomShape) -> RoomPlan
+    @ViewBuilder roomPlan: @escaping (RoomShape) -> RoomPlan,
+    @ViewBuilder menu: @escaping (Project) -> MenuItems
   ) {
     self.links = links
     self.roomPlan = roomPlan
+    menuItems = menu
   }
+
+  private var openProjects: [ProjectOverview] { overviews.open }
+  private var archivedCount: Int { overviews.count - openProjects.count }
 
   public var body: some View {
     List {
-      if let first = overviews.first {
+      if let first = openProjects.first {
         Section { row(first) { CurrentProjectCard(overview: first, roomPlan: roomPlan) } }
-      }
-      if overviews.count > 1 {
-        Section("More projects") {
-          ForEach(overviews.dropFirst()) { overview in
-            row(overview) { ProjectRow(overview: overview) }
+        if openProjects.count > 1 {
+          Section("More projects") {
+            ForEach(openProjects.dropFirst()) { overview in
+              row(overview) { ProjectRow(overview: overview) }
+            }
+          }
+          .headerProminence(.increased)
+        }
+        if archivedCount > 0 {
+          Section {
+            NavigationLink(value: ProjectArchive()) {
+              LabeledContent {
+                Text("\(archivedCount)")
+                  .monospacedDigit()
+              } label: {
+                Label("Archive", systemImage: "archivebox")
+              }
+            }
+            .foregroundStyle(.ink)
+            .listRowBackground(Color.surface)
           }
         }
-        .headerProminence(.increased)
       }
     }
     .scrollContentBackground(.hidden)
     .background(.canvas)
     .overlay {
-      if overviews.isEmpty, !$overviews.isLoading {
+      if openProjects.isEmpty, !$overviews.isLoading {
         ContentUnavailableView {
-          Label("No projects yet", systemImage: "ruler")
+          Label(archivedCount == 0 ? "No projects yet" : "No open projects", systemImage: "ruler")
         } description: {
           Text("Pick a floor, a door or a built-in wardrobe and get every step in order.")
         } actions: {
           Button("New project") { isCreating = true }
             .buttonStyle(.mainAction)
+          if archivedCount > 0 {
+            NavigationLink("Open the archive", value: ProjectArchive())
+              .buttonStyle(.sideAction)
+          }
         }
       }
     }
@@ -57,11 +82,18 @@ public struct ProjectsView<Links: View, RoomPlan: View>: View {
       NewProjectView { created = $0 }
     }
     .deletesProject($deleting)
-    .navigationDestination(item: $created) { ProjectView(projectID: $0.id, links: links) }
-    .navigationDestination(for: Project.self) { ProjectView(projectID: $0.id, links: links) }
+    .navigationDestination(item: $created) { ProjectView(projectID: $0.id, links: links, menuItems: menuItems) }
+    .navigationDestination(for: Project.self) { ProjectView(projectID: $0.id, links: links, menuItems: menuItems) }
+    .navigationDestination(for: ProjectArchive.self) { _ in ArchiveView() }
     .navigationDestination(for: StepList.self) { StepsView(projectID: $0.projectID) }
     .navigationDestination(for: PhotoList.self) { PhotosView(projectID: $0.projectID) }
     .navigationDestination(for: Step.self) { StepView(step: $0) }
+  }
+
+  private func archive(_ project: Project) {
+    withErrorReporting {
+      try database.write { try Project.setArchived(Date(), id: project.id, in: $0) }
+    }
   }
 
   private func row(_ overview: ProjectOverview, @ViewBuilder label: () -> some View) -> some View {
@@ -70,9 +102,14 @@ public struct ProjectsView<Links: View, RoomPlan: View>: View {
       .swipeActions {
         Button("Delete", systemImage: "trash") { deleting = overview.project }
           .tint(.red)
+        if overview.status == .done {
+          Button("Archive", systemImage: "archivebox") { archive(overview.project) }
+        }
       }
   }
 }
+
+struct ProjectArchive: Hashable {}
 
 struct StepList: Hashable {
   let projectID: Project.ID
@@ -88,7 +125,12 @@ private struct CurrentProjectCard<RoomPlan: View>: View {
 
   var body: some View {
     VStack(alignment: .leading, spacing: Space.m) {
-      if let shape = overview.roomShape {
+      if let coverID = overview.coverID {
+        StoredImage(id: coverID, maximumPixelSize: 1200)
+          .frame(height: 180)
+          .clipShape(.rect(cornerRadius: Radius.control, style: .continuous))
+          .accessibilityHidden(true)
+      } else if let shape = overview.roomShape {
         roomPlan(shape)
           .frame(maxWidth: .infinity)
           .frame(height: 132)
@@ -124,18 +166,25 @@ private struct CurrentProjectCard<RoomPlan: View>: View {
   }
 }
 
-private struct ProjectRow: View {
+struct ProjectRow: View {
   let overview: ProjectOverview
   @ScaledMetric private var iconSize: CGFloat = 48
 
   var body: some View {
     HStack(spacing: Space.m) {
-      Image(systemName: overview.project.kind.symbol)
-        .font(.title3)
-        .foregroundStyle(.ink)
-        .frame(width: iconSize, height: iconSize)
-        .background(.sunken, in: .rect(cornerRadius: Radius.control, style: .continuous))
-        .accessibilityHidden(true)
+      Group {
+        if let coverID = overview.coverID {
+          StoredImage(id: coverID)
+        } else {
+          Image(systemName: overview.project.kind.symbol)
+            .font(.title3)
+            .foregroundStyle(.ink)
+        }
+      }
+      .frame(width: iconSize, height: iconSize)
+      .background(.sunken)
+      .clipShape(.rect(cornerRadius: Radius.control, style: .continuous))
+      .accessibilityHidden(true)
       VStack(alignment: .leading, spacing: Space.xs) {
         Text(overview.project.name)
           .font(.body.weight(.semibold))

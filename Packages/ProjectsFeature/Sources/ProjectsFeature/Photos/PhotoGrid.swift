@@ -24,9 +24,11 @@ struct PhotoGrid: View {
         }
         .buttonStyle(.plain)
         .contextMenu {
+          Button(resultTitle(of: photo), systemImage: photo.showsResult ? "star.slash" : "star") { toggleResult(photo) }
           Button("Delete photo", systemImage: "trash", role: .destructive) { deleting = photo }
         }
         .accessibilityLabel("Photo from \(photo.takenAt.formatted(date: .long, time: .shortened))")
+        .accessibilityAction(named: resultTitle(of: photo)) { toggleResult(photo) }
         .accessibilityAction(named: "Delete photo") { deleting = photo }
       }
     }
@@ -45,6 +47,16 @@ struct PhotoGrid: View {
     }
   }
 
+  private func resultTitle(of photo: Photo) -> String {
+    photo.showsResult ? "Remove from finished work" : "Show as finished work"
+  }
+
+  private func toggleResult(_ photo: Photo) {
+    withErrorReporting {
+      try database.write { try Photo.setShowsResult(!photo.showsResult, id: photo.id, in: $0) }
+    }
+  }
+
   private func show(_ photo: Photo) async {
     var urls: [Photo.ID: URL] = [:]
     for photo in photos {
@@ -55,8 +67,9 @@ struct PhotoGrid: View {
   }
 }
 
-private struct StoredImage: View {
+struct StoredImage: View {
   let id: StoredFile.ID
+  var maximumPixelSize = 480
 
   @Dependency(\.defaultDatabase) private var database
   @State private var image: UIImage?
@@ -77,7 +90,7 @@ private struct StoredImage: View {
       .clipped()
       .task(id: id) {
         while !Task.isCancelled {
-          image = await storedImage(id, maximumPixelSize: 480, in: database)
+          image = await storedImage(id, maximumPixelSize: maximumPixelSize, in: database)
           isMissing = image == nil
           if !isMissing { return }
           try? await Task.sleep(for: .seconds(5))

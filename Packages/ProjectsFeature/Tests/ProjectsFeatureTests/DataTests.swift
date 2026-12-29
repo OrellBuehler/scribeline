@@ -106,12 +106,67 @@ struct DataTests {
     let project = try create(.floor)
     let step = try contents(project).checklist.steps[0]
     let images = [Data([1]), Data([2])].map { PreparedPhoto(data: $0, takenAt: Date()) }
-    try database.write { try Photo.add(images, to: step, in: $0) }
+    try database.write { try Photo.add(images, to: PhotoPlace(step), in: $0) }
     #expect(try contents(project).photos[step.id]?.map(\.position) == [0, 1])
     #expect(try database.read { try StoredFile.fetchCount($0) } == 2)
     try database.write { try Step.delete(id: step.id, in: $0) }
     #expect(try contents(project).photos.isEmpty)
     #expect(try database.read { try StoredFile.fetchCount($0) } == 0)
+  }
+
+  @Test func galleryPhotosBelongToTheProject() throws {
+    let project = try create(.floor)
+    let step = try contents(project).checklist.steps[0]
+    func image(_ day: Double) -> PreparedPhoto {
+      PreparedPhoto(data: Data([1]), takenAt: Date(timeIntervalSince1970: day * 86_400))
+    }
+    try database.write { db in
+      try Photo.add([image(1), image(2)], to: PhotoPlace(projectID: project.id), in: db)
+      try Photo.add([image(3)], to: PhotoPlace(projectID: project.id, showsResult: true), in: db)
+      try Photo.add([image(4)], to: PhotoPlace(step), in: db)
+    }
+    var saved = try contents(project)
+    #expect(saved.otherPhotos.map(\.position) == [0, 1, 2])
+    #expect(saved.photos[step.id]?.map(\.position) == [0])
+    #expect(saved.allPhotos.count == 4)
+    #expect(saved.resultPhotos.map(\.id) == [saved.otherPhotos[2].id])
+
+    let stepPhoto = try #require(saved.photos[step.id]?.first)
+    try database.write { try Photo.setShowsResult(true, id: stepPhoto.id, in: $0) }
+    saved = try contents(project)
+    #expect(saved.resultPhotos.map(\.id) == [stepPhoto.id, saved.otherPhotos[2].id])
+    #expect(try database.read { try ProjectOverviews().fetch($0) }.first?.coverID == stepPhoto.fileID)
+  }
+
+  @Test func archivingHidesAProjectAndKeepsItsStatus() throws {
+    let project = try create(.floor)
+    let other = try create(.door)
+    let steps = try contents(project).checklist.steps
+    func overviews() throws -> [ProjectOverview] { try database.read { try ProjectOverviews().fetch($0) } }
+    try database.write { db in
+      for step in steps { try Step.setCompleted(Date(), id: step.id, in: db) }
+      try Project.setArchived(Date(), id: project.id, in: db)
+    }
+    #expect(try overviews().open.map(\.id) == [other.id])
+    #expect(try overviews().archived.map(\.id) == [project.id])
+    #expect(try contents(project).project?.status == .done)
+
+    try database.write { try Project.setArchived(nil, id: project.id, in: $0) }
+    #expect(try overviews().archived.isEmpty)
+    #expect(try contents(project).project?.status == .done)
+  }
+
+  @Test func reopeningAStepBringsAProjectBackFromTheArchive() throws {
+    let project = try create(.floor)
+    let steps = try contents(project).checklist.steps
+    try database.write { db in
+      try Step.where { $0.projectID.eq(project.id) }.update { $0.completedAt = #bind(Date()) }.execute(db)
+      try Project.setArchived(Date(), id: project.id, in: db)
+      try Step.setNotes("Pack left in the cellar", id: steps[0].id, in: db)
+    }
+    #expect(try contents(project).project?.archivedAt != nil)
+    try database.write { try Step.setCompleted(nil, id: steps[0].id, in: $0) }
+    #expect(try contents(project).project?.archivedAt == nil)
   }
 
   @Test func deletingARoomKeepsItsSteps() throws {

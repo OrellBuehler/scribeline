@@ -61,7 +61,8 @@ struct StepView: View {
     }
     .mainActionBar {
       if let step {
-        AddPhotoButton(step: step)
+        AddPhotoButton(title: "Add a photo", place: PhotoPlace(step))
+          .buttonStyle(.sideAction)
         mainAction(for: step)
       }
     }

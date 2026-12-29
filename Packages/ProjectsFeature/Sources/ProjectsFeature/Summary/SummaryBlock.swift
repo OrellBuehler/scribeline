@@ -17,6 +17,7 @@ enum SummaryBlock: View {
     guard let project = contents.project else { return [] }
     var blocks: [SummaryBlock] = [.header(project, rooms: contents.rooms, checklist: contents.checklist)]
     blocks += paragraphs(project.notes, isIndented: false)
+    blocks += photoRows(contents.resultPhotos, heading: "Finished work", images: images)
     if !contents.checklist.steps.isEmpty {
       blocks.append(.heading("Steps"))
     }
@@ -32,14 +33,25 @@ enum SummaryBlock: View {
         )
       )
       blocks += paragraphs(step.notes, isIndented: true)
-      let photos = contents.photos[step.id] ?? []
-      let stepImages = photos.compactMap { images[$0.id] }
-      for start in stride(from: 0, to: stepImages.count, by: photosPerRow) {
-        blocks.append(.photos(Array(stepImages[start..<min(start + photosPerRow, stepImages.count)])))
-      }
-      if stepImages.count < photos.count {
-        blocks.append(.paragraph("Photos missing on this device: \(photos.count - stepImages.count)", isIndented: true))
-      }
+      blocks += photoRows((contents.photos[step.id] ?? []).filter { !$0.showsResult }, images: images)
+    }
+    blocks += photoRows(contents.otherPhotos.filter { !$0.showsResult }, heading: "Project photos", images: images)
+    return blocks
+  }
+
+  private static func photoRows(
+    _ photos: [Photo],
+    heading: String? = nil,
+    images: [Photo.ID: UIImage]
+  ) -> [SummaryBlock] {
+    guard !photos.isEmpty else { return [] }
+    let available = photos.compactMap { images[$0.id] }
+    var blocks = heading.map { [SummaryBlock.heading($0)] } ?? []
+    for start in stride(from: 0, to: available.count, by: photosPerRow) {
+      blocks.append(.photos(Array(available[start..<min(start + photosPerRow, available.count)])))
+    }
+    if available.count < photos.count {
+      blocks.append(.paragraph("Photos missing on this device: \(photos.count - available.count)", isIndented: true))
     }
     return blocks
   }

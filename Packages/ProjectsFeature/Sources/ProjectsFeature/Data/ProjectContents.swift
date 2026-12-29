@@ -13,7 +13,11 @@ struct ProjectContents: FetchKeyRequest {
     var photos: [Step.ID: [Photo]] = [:]
     var otherPhotos: [Photo] = []
 
-    var photoCount: Int { photos.values.reduce(otherPhotos.count) { $0 + $1.count } }
+    var allPhotos: [Photo] { photos.values.joined() + otherPhotos }
+    var resultPhotos: [Photo] {
+      allPhotos.filter(\.showsResult)
+        .sorted { ($0.takenAt, $0.id.uuidString) > ($1.takenAt, $1.id.uuidString) }
+    }
 
     func room(of step: Step) -> Room? {
       rooms.first { $0.id == step.roomID }

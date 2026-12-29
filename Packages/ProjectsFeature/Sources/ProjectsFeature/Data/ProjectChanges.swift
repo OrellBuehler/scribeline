@@ -69,8 +69,17 @@ extension Project {
     let checklist = Checklist(steps: try Step.where { $0.projectID.eq(id) }.fetchAll(db))
     let status = checklist.status(of: project)
     if status != project.status {
-      try Project.find(id).update { $0.status = #bind(status) }.execute(db)
+      try Project.find(id).update {
+        $0.status = #bind(status)
+        if status != .done { $0.archivedAt = #bind(nil) }
+      }
+      .execute(db)
     }
+  }
+
+  static func setArchived(_ date: Date?, id: Project.ID, in db: Database) throws {
+    try updateStatus(of: id, in: db)
+    try Project.find(id).update { $0.archivedAt = #bind(date) }.execute(db)
   }
 }
 
@@ -167,23 +176,43 @@ extension Room {
   }
 }
 
+struct PhotoPlace: Equatable, Sendable {
+  let projectID: Project.ID
+  var roomID: Room.ID?
+  var stepID: Step.ID?
+  var showsResult = false
+}
+
+extension PhotoPlace {
+  init(_ step: Step) {
+    self.init(projectID: step.projectID, roomID: step.roomID, stepID: step.id)
+  }
+}
+
 extension Photo {
-  static func add(_ images: [PreparedPhoto], to step: Step, in db: Database) throws {
-    let last = try Photo.where { $0.stepID.eq(step.id) }.fetchAll(db).map(\.position).max()
+  static func add(_ images: [PreparedPhoto], to place: PhotoPlace, in db: Database) throws {
+    let last = try Photo.where { $0.projectID.eq(place.projectID) }.fetchAll(db)
+      .filter { $0.stepID == place.stepID }
+      .map(\.position).max()
     for (offset, image) in images.enumerated() {
-      let file = try StoredFile.add(image.data, name: image.name, to: step.projectID, in: db)
+      let file = try StoredFile.add(image.data, name: image.name, to: place.projectID, in: db)
       try Photo.insert {
         Photo(
-          projectID: step.projectID,
-          roomID: step.roomID,
-          stepID: step.id,
+          projectID: place.projectID,
+          roomID: place.roomID,
+          stepID: place.stepID,
           fileID: file.id,
           position: (last ?? -1) + 1 + offset,
-          takenAt: image.takenAt
+          takenAt: image.takenAt,
+          showsResult: place.showsResult
         )
       }
       .execute(db)
     }
+  }
+
+  static func setShowsResult(_ showsResult: Bool, id: Photo.ID, in db: Database) throws {
+    try Photo.find(id).update { $0.showsResult = showsResult }.execute(db)
   }
 }
 

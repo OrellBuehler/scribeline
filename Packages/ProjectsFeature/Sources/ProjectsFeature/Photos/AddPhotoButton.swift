@@ -4,7 +4,8 @@ import ScribelineUI
 import SwiftUI
 
 struct AddPhotoButton: View {
-  let step: Step
+  let title: String
+  let place: PhotoPlace
 
   @Dependency(\.defaultDatabase) private var database
   @State private var picked: [PhotosPickerItem] = []
@@ -27,7 +28,6 @@ struct AddPhotoButton: View {
         Button { isPicking = true } label: { label }
       }
     }
-    .buttonStyle(.sideAction)
     .disabled(isAdding)
     .photosPicker(isPresented: $isPicking, selection: $picked, maxSelectionCount: 10, matching: .images)
     .onChange(of: picked) { _, items in
@@ -49,7 +49,7 @@ struct AddPhotoButton: View {
   }
 
   private var label: some View {
-    Label("Add a photo", systemImage: "camera")
+    Label(title, systemImage: "camera")
   }
 
   private func add(_ items: [PhotosPickerItem]) async {
@@ -77,7 +77,7 @@ struct AddPhotoButton: View {
 
   private func save(_ photos: [PreparedPhoto]) async {
     do {
-      try await database.write { [step] in try Photo.add(photos, to: step, in: $0) }
+      try await database.write { [place] in try Photo.add(photos, to: place, in: $0) }
     } catch {
       reportIssue(error)
       hasFailed = true

@@ -13,12 +13,46 @@ struct ScreenTests {
         EmptyView()
       } roomPlan: { shape in
         Text("\(shape.walls.count) walls")
+      } menu: { _ in
+        EmptyView()
       }
     }
   }
 
+  @Test func archive() async throws {
+    try await render("archive") { database in
+      try database.write { db in
+        try Project.setArchived(Date(), id: SampleData.floor.id, in: db)
+        try Photo.add([photo(.brown)], to: PhotoPlace(projectID: SampleData.floor.id, showsResult: true), in: db)
+      }
+      return ArchiveView()
+    }
+  }
+
+  @Test func photos() async throws {
+    try await render("photos") { database in
+      try database.write { db in
+        let project = SampleData.floor.id
+        try Photo.add([photo(.brown), photo(.orange)], to: PhotoPlace(projectID: project, showsResult: true), in: db)
+        try Photo.add([photo(.gray)], to: PhotoPlace(projectID: project), in: db)
+        try Photo.add([photo(.darkGray)], to: PhotoPlace(SampleData.steps[0]), in: db)
+      }
+      return PhotosView(projectID: SampleData.floor.id)
+    }
+  }
+
+  @Test func finishedProject() async throws {
+    try await render("finished-project") { database in
+      try database.write { db in
+        for step in SampleData.steps { try Step.setCompleted(Date(), id: step.id, in: db) }
+        try Photo.add([photo(.brown)], to: PhotoPlace(projectID: SampleData.floor.id, showsResult: true), in: db)
+      }
+      return ProjectView(projectID: SampleData.floor.id) { _ in EmptyView() } menuItems: { _ in EmptyView() }
+    }
+  }
+
   @Test func project() async throws {
-    try await render("project") { _ in ProjectView(projectID: SampleData.floor.id) { _ in EmptyView() } }
+    try await render("project") { _ in ProjectView(projectID: SampleData.floor.id) { _ in EmptyView() } menuItems: { _ in EmptyView() } }
   }
 
   @Test func steps() async throws {
@@ -48,6 +82,15 @@ struct ScreenTests {
       let contents = try database.read { try ProjectContents(projectID: SampleData.floor.id).fetch($0) }
       return StepEditor(projectID: SampleData.floor.id, step: contents.checklist.steps[2], contents: contents)
     }
+  }
+
+  private func photo(_ color: UIColor) -> PreparedPhoto {
+    let size = CGSize(width: 400, height: 300)
+    let data = UIGraphicsImageRenderer(size: size).jpegData(withCompressionQuality: 0.8) { context in
+      color.setFill()
+      context.fill(CGRect(origin: .zero, size: size))
+    }
+    return PreparedPhoto(data: data, takenAt: Date())
   }
 
   private func render(_ name: String, content: (any DatabaseWriter) throws -> some View) async throws {

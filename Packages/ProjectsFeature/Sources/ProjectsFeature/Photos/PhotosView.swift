@@ -16,37 +16,44 @@ struct PhotosView: View {
   var body: some View {
     ScrollView {
       LazyVStack(alignment: .leading, spacing: Space.xl) {
+        section("Finished work", photos: contents.resultPhotos)
+        section("Project photos", photos: contents.otherPhotos.filter { !$0.showsResult })
         ForEach(contents.checklist.steps) { step in
-          if let photos = contents.photos[step.id] {
-            section(step.title, photos: photos)
-          }
-        }
-        if !contents.otherPhotos.isEmpty {
-          section("Other photos", photos: contents.otherPhotos)
+          section(step.title, photos: (contents.photos[step.id] ?? []).filter { !$0.showsResult })
         }
       }
       .padding(Space.l)
     }
     .background(.canvas)
     .overlay {
-      if contents.project != nil, contents.photoCount == 0 {
+      if contents.project != nil, contents.allPhotos.isEmpty {
         ContentUnavailableView(
           "No photos yet",
           systemImage: "camera",
-          description: Text("Open a step and add photos of your work there.")
+          description: Text("Photos you add here or in a step are kept with the project.")
         )
       }
     }
     .navigationTitle("Photos")
+    .mainActionBar {
+      if let project = contents.project {
+        AddPhotoButton(
+          title: contents.checklist.isComplete ? "Add photos of the finished work" : "Add photos",
+          place: PhotoPlace(projectID: project.id, showsResult: contents.checklist.isComplete)
+        )
+      }
+    }
   }
 
-  private func section(_ title: String, photos: [Photo]) -> some View {
-    VStack(alignment: .leading, spacing: Space.m) {
-      Text(title)
-        .font(.headline)
-        .foregroundStyle(.ink)
-        .accessibilityAddTraits(.isHeader)
-      PhotoGrid(photos: photos)
+  @ViewBuilder private func section(_ title: String, photos: [Photo]) -> some View {
+    if !photos.isEmpty {
+      VStack(alignment: .leading, spacing: Space.m) {
+        Text(title)
+          .font(.headline)
+          .foregroundStyle(.ink)
+          .accessibilityAddTraits(.isHeader)
+        PhotoGrid(photos: photos)
+      }
     }
   }
 }
