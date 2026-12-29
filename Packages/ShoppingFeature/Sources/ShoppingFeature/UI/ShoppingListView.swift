@@ -27,7 +27,7 @@ public struct ShoppingListView: View {
         progress(of: list)
         ForEach(list.shops) { shop in
           Section {
-            ForEach(shop.purchases, content: row)
+            ForEach(shop.purchases) { row($0) }
           } header: {
             if shop.name.isEmpty {
               Text("No shop yet", bundle: .module)
@@ -39,7 +39,7 @@ public struct ShoppingListView: View {
         }
         if !list.bought.isEmpty {
           Section {
-            ForEach(list.bought, content: row)
+            ForEach(list.bought) { row($0) }
           } header: {
             Text("Bought", bundle: .module)
           }

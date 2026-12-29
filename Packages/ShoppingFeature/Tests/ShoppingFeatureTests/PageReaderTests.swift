@@ -92,6 +92,27 @@ struct PageReaderTests {
     #expect(named.brand == "B")
   }
 
+  @Test(arguments: [
+    #"{"@type":"Product","name":"Paint","url":"/paint","gtin13":"1","offers":[{"url":"/paint?color=1","gtin13":"1"},{"url":"/paint?color=2"}]}"#,
+    #"{"@type":"Product","name":"Paint","url":"/paint","offers":[{"url":"/paint?color=1","gtin13":"1","price":10}]}"#,
+    #"{"@type":"Product","name":"Paint","offers":[{"gtin13":"1"},{"sku":"b"}]}"#,
+    #"{"@type":"ProductGroup","name":"Paint","hasVariant":[{"@type":"Product","gtin13":"1"},{"@type":"Product","sku":"b"}]}"#,
+  ])
+  func leavesOutTheCodeOfAnotherVariant(json: String) async throws {
+    let content = try await read(data(json) + "<h1>Paint</h1>", at: "https://shop.example/paint?color=2")
+    #expect(content.name == "Paint")
+    #expect(content.codes == [])
+    #expect(content.price == nil)
+  }
+
+  @Test func leavesOutTheCodeOfAnAccessory() async throws {
+    let battery = data(#"{"@type":"Product","name":"Battery","gtin":"1"}"#)
+    let nameless = data(#"{"@type":"Product","gtin":"2"}"#)
+    let drill = data(#"{"@type":"Product","name":"Drill X200","gtin":"3"}"#)
+    #expect(try await read(battery + "<h1>Drill X200 with Battery</h1>").codes == [])
+    #expect(try await read(nameless + drill + "<h1></h1><h1>Drill X200</h1>").codes == ["3"])
+  }
+
   @Test func readsMicrodata() async throws {
     let content = try await read(
       """

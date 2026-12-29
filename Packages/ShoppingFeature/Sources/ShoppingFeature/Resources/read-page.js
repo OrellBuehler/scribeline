@@ -12,6 +12,13 @@ const words = (value) => (value ?? "").toLowerCase().split(/\s+/).filter(Boolean
 const codeKeys = ["gtin13", "gtin", "gtin14", "gtin8", "gtin12", "ean"];
 const codes = (node) => codeKeys.flatMap((key) => list(node?.[key])).map(String);
 
+const meta = (...names) => {
+  for (const name of names) {
+    const content = document.querySelector(`meta[property="${name}"], meta[name="${name}"], meta[itemprop="${name}"]`)?.content;
+    if (content) return content;
+  }
+};
+
 const readMicrodata = (scope) => {
   const node = { "@type": scope.getAttribute("itemtype")?.split("/").pop() };
   for (const element of scope.querySelectorAll("[itemprop]")) {
@@ -30,6 +37,7 @@ const readMicrodata = (scope) => {
 
 const isType = (node, type) => list(node["@type"]).some((name) => String(name).split("/").pop() === type);
 const products = [];
+const groupVariants = new Set();
 const collect = (value) => {
   for (const node of list(value)) {
     if (typeof node !== "object") continue;
@@ -39,6 +47,7 @@ const collect = (value) => {
       const { url, "@id": id, sku, mpn, offers, ...shared } = group;
       const variants = list(hasVariant).map((variant) => ({ ...shared, ...variant }));
       products.push(...(variants.length === 1 ? variants : [group, ...variants]));
+      variants.forEach((variant) => groupVariants.add(variant));
     } else if (isType(node, "Product")) {
       products.push(node);
     }
@@ -67,6 +76,14 @@ const fit = (address) => {
     return -1;
   }
 };
+const isOtherVariant = (address) => {
+  try {
+    const url = new URL(address, location.href);
+    return [...url.searchParams].some(([name, value]) => shown.has(name) && !shown.getAll(name).includes(value));
+  } catch {
+    return false;
+  }
+};
 const flatOffers = (node) => list(node?.offers).flatMap((offer) => [offer, ...list(offer.offers)]);
 const isAddress = (value) => typeof value === "string" && /^(https?:|\/)/i.test(value);
 const highest = (nodes, rank) => {
@@ -78,10 +95,9 @@ const rank = (node) => {
   const addresses = own.length > 0 ? own : flatOffers(node).map((offer) => offer.url).filter(isAddress);
   if (addresses.length === 0) return 0;
   const top = Math.max(...addresses.map(fit));
-  const isOtherVariant = top === 0 && (own.length > 0 || addresses.length === 1);
-  return isOtherVariant ? -1 : top;
+  return top === 0 && (own.length > 0 || addresses.length === 1) ? -1 : top;
 };
-const headings = [...document.querySelectorAll("h1")].map((heading) => words(heading.textContent));
+const headings = [...[...document.querySelectorAll("h1")].map((heading) => heading.textContent), meta("og:title")].map(words).filter(Boolean);
 const nameOf = (node) => words(plain(text(node.name)));
 const nameRank = (node) => {
   const name = nameOf(node);
@@ -93,26 +109,30 @@ const possible = here.length > 0 ? here : products.filter((node) => rank(node) =
 const named = highest(possible, nameRank);
 const likely = named.length > 0 ? named : here.length > 0 || possible.length === 1 ? possible : [];
 const candidates = new Set(likely.map(nameOf)).size === 1 ? likely : [];
-const isCertain = named.length > 0 || here.length > 0;
+const isCertain = here.length > 0 || candidates.some((node) => nameRank(node) === 2);
 const pick = (read) => candidates.map(read).find((value) => value != null);
 
-const meta = (...names) => {
-  for (const name of names) {
-    const content = document.querySelector(`meta[property="${name}"], meta[name="${name}"], meta[itemprop="${name}"]`)?.content;
-    if (content) return content;
-  }
-};
 const placedOffers = (node) => highest(flatOffers(node), (offer) => (isAddress(offer.url) ? fit(offer.url) : 0));
 const shownOffers = candidates.flatMap((node) => {
   const placed = placedOffers(node);
   if (placed.length > 0) return placed;
-  const all = flatOffers(node);
+  const all = flatOffers(node).filter((offer) => !isOtherVariant(offer.url));
   return new Set(all.flatMap(codes).map((code) => code.replace(/^0+/, ""))).size > 1 ? [] : all;
 });
-const shownCodes = candidates.flatMap((node) => {
-  const placed = placedOffers(node).flatMap(codes);
-  return placed.length > 0 ? placed : [...codes(node), ...flatOffers(node).flatMap(codes)];
-});
+const agreed = (lists) => (lists.every((one) => one.length > 0) ? lists.flat() : []);
+const codesOf = (node) => {
+  const offers = flatOffers(node).filter((offer) => !offer.offers);
+  if (!offers.some((offer) => codes(offer).length > 0)) return codes(node);
+  const placed = placedOffers(node).filter((offer) => !offer.offers);
+  if (placed.length > 0) return agreed(placed.map(codes));
+  const found = agreed(offers.filter((offer) => !isOtherVariant(offer.url)).map(codes));
+  return found.length > 0 ? [...found, ...codes(node)] : [];
+};
+const isVariant = (node) => groupVariants.has(node);
+const shownCodes = [
+  ...candidates.filter((node) => !isVariant(node)).flatMap(codesOf),
+  ...agreed(candidates.filter(isVariant).map(codesOf)),
+];
 const inOffers = (read) => shownOffers.map(read).find((value) => value != null);
 const image = pick((node) => list(node.image)[0]);
 const brand = pick((node) => list(node.brand)[0]);

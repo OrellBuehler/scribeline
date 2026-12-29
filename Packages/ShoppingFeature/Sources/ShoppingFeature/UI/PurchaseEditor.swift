@@ -15,7 +15,7 @@ struct PurchaseEditor: View {
   let onSave: (Purchase) -> Void
 
   @Dependency(\.defaultDatabase) private var database
-  private let opened: PurchaseDraft
+  @State private var opened: PurchaseDraft
   @State private var draft: PurchaseDraft
   @State private var isReading = false
   @FocusState private var focus: PurchaseDraft.Field?
@@ -28,7 +28,7 @@ struct PurchaseEditor: View {
     self.product = product
     self.pageText = pageText
     self.onSave = onSave
-    opened = draft
+    _opened = State(initialValue: draft)
     _draft = State(initialValue: draft)
   }
 
