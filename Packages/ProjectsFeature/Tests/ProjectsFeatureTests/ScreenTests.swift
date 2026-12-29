@@ -8,7 +8,13 @@ import UIKit
 @Suite(.serialized)
 struct ScreenTests {
   @Test func projects() async throws {
-    try await render("projects") { _ in ProjectsView() }
+    try await render("projects") { _ in
+      ProjectsView { _ in
+        EmptyView()
+      } roomPlan: { shape in
+        Text("\(shape.walls.count) walls")
+      }
+    }
   }
 
   @Test func project() async throws {

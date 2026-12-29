@@ -5,6 +5,7 @@ struct ProjectOverview: Equatable, Identifiable, Sendable {
   let project: Project
   let checklist: Checklist
   let currentMeasurement: MeasuredLength?
+  let roomShape: RoomShape?
 
   var id: Project.ID { project.id }
   var status: ProjectStatus { checklist.status(of: project) }
@@ -17,14 +18,20 @@ struct ProjectOverviews: FetchKeyRequest {
       by: \.projectID
     )
     let dependencies = Dictionary(grouping: try StepDependency.fetchAll(db), by: \.stepID)
+    let rooms = Dictionary(
+      grouping: try Room.where { $0.shape.isNot(nil) }.order { ($0.position, $0.name) }.fetchAll(db),
+      by: \.projectID
+    )
     let projects = try Project.order { $0.createdAt.desc() }.fetchAll(db)
     let overviews = try projects.map { project in
       let steps = steps[project.id] ?? []
       let checklist = Checklist(steps: steps, dependencies: steps.flatMap { dependencies[$0.id] ?? [] })
+      let rooms = rooms[project.id] ?? []
       return ProjectOverview(
         project: project,
         checklist: checklist,
-        currentMeasurement: try checklist.current.flatMap { try measurement(of: $0, in: db) }
+        currentMeasurement: try checklist.current.flatMap { try measurement(of: $0, in: db) },
+        roomShape: (rooms.first { $0.id == checklist.current?.roomID } ?? rooms.first)?.shape
       )
     }
     return [ProjectStatus.active, .planned, .done].flatMap { status in overviews.filter { $0.status == status } }

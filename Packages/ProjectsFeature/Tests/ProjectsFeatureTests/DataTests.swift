@@ -210,6 +210,25 @@ struct DataTests {
     #expect(try contents(project).photos.isEmpty)
   }
 
+  @Test func overviewShowsTheRoomOfTheCurrentStep() throws {
+    let project = try create(.other)
+    let shapes: [RoomShape?] = [
+      nil,
+      .rectangle(width: .meters(4), depth: .meters(3), height: .meters(2.4)),
+      .rectangle(width: .meters(2), depth: .meters(3), height: .meters(2.4)),
+    ]
+    let rooms = shapes.enumerated().map { Room(projectID: project.id, name: "Room", position: $0, shape: $1) }
+    try database.write { try Room.insert { rooms }.execute($0) }
+    func shown() throws -> RoomShape? { try database.read { try ProjectOverviews().fetch($0) }.first?.roomShape }
+    #expect(try shown() == shapes[1])
+
+    let step = Step(projectID: project.id, roomID: rooms[2].id, title: "Paint")
+    try database.write { try Step.insert { step }.execute($0) }
+    #expect(try shown() == shapes[2])
+    try database.write { try Step.find(step.id).update { $0.roomID = #bind(rooms[0].id) }.execute($0) }
+    #expect(try shown() == shapes[1])
+  }
+
   @Test func overviewShowsTheOnlyMeasurementOfTheCurrentStep() throws {
     let project = try create(.other)
     let step = Step(projectID: project.id, title: "Cut the last row")
