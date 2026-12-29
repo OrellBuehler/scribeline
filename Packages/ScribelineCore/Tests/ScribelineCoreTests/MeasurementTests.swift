@@ -22,13 +22,25 @@ import Testing
     #expect(source.status == .estimated)
   }
 
-  @Test func planScale() {
-    var plan = Plan(projectID: UUID(), title: "EG", fileID: UUID(), kind: .pdf, pageWidth: 595, pageHeight: 842)
+  @Test func placementsSurviveEncoding() throws {
+    let id = UUID()
+    let placements: [MeasurementPlacement] = [
+      .ceilingHeight, .wallLength(id), .wallStartHeight(id), .wallEndHeight(id), .openingOffset(id), .openingWidth(id),
+      .openingHeight(id), .openingSillHeight(id), .roomLine(from: .zero, to: RoomPoint(x: .meters(1), y: .meters(2))),
+      .pageLine(from: PagePoint(x: 1.5, y: 2), to: PagePoint(x: 3, y: 4)), .unknown,
+    ]
+    let decoded = try JSONDecoder().decode([MeasurementPlacement].self, from: JSONEncoder().encode(placements))
+    #expect(decoded == placements)
+  }
+
+  @Test func placementFromNewerVersionIsUnknown() throws {
+    let json = Data(#"{"kind":"stairRise","id":"x","step":3}"#.utf8)
+    #expect(try JSONDecoder().decode(MeasurementPlacement.self, from: json) == .unknown)
+  }
+
+  @Test func scaleNeedsTwoDifferentPoints() {
     let from = PagePoint(x: 100, y: 100)
-    #expect(plan.length(from: from, to: PagePoint(x: 100, y: 200)) == nil)
-    plan.scale = ScaleReference(from: from, to: PagePoint(x: 300, y: 100), length: .meters(4))
-    #expect(plan.length(from: from, to: PagePoint(x: 100, y: 200)) == .meters(2))
-    plan.scale?.to = from
-    #expect(plan.length(from: from, to: PagePoint(x: 100, y: 200)) == nil)
+    #expect(ScaleReference(from: from, to: PagePoint(x: 300, y: 100), length: .meters(4)).metersPerPageUnit == 0.02)
+    #expect(ScaleReference(from: from, to: from, length: .meters(4)).metersPerPageUnit == nil)
   }
 }
