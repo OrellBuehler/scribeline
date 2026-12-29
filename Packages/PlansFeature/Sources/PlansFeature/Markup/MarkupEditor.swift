@@ -99,6 +99,16 @@ final class MarkupViewController: UIViewController, PaperMarkupViewController.De
     onChange(markup)
   }
 
+  func paperMarkupViewControllerDidChangeContentVisibleFrame(_ paperMarkupViewController: PaperMarkupViewController) {
+    let frame = paperMarkupViewController.contentVisibleFrame
+    guard hasShownStartFrame, frame.width > 0 else { return }
+    let zoom = view.bounds.width / frame.width
+    camera.move(
+      to: PagePoint(x: frame.midX, y: frame.midY),
+      viewport: PlanViewport(origin: CGPoint(x: -frame.minX * zoom, y: -frame.minY * zoom), zoom: zoom)
+    )
+  }
+
   private func showInsertion(from sender: Any?) {
     insertion.modalPresentationStyle = .popover
     insertion.popoverPresentationController?.sourceItem = sender as? UIBarButtonItem

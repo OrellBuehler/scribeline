@@ -72,11 +72,18 @@ struct MeasurePanel: View {
           message: Text("Move the plan until the cross sits on the first point.", bundle: .module)
         )
       } else {
-        DimensionHero(
-          String(localized: "Distance on the plan", bundle: .module),
-          value: model.liveValue,
-          isActive: model.draft.end == nil
-        )
+        VStack(alignment: .leading, spacing: Space.s) {
+          HStack(alignment: .firstTextBaseline) {
+            DimensionText(model.liveValue, size: .large)
+            Spacer(minLength: Space.s)
+            if let value = model.liveValue {
+              SourceLabel(value)
+                .accessibilityHidden(true)
+            }
+          }
+          DimensionLine(isConfirmed: false, isActive: model.draft.end == nil)
+        }
+        .accessibilityElement(children: .combine)
       }
       if model.draft.end == nil {
         PointButtons(

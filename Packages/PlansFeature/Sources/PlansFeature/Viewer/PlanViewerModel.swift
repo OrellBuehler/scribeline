@@ -22,6 +22,7 @@ import SwiftUI
   private(set) var setup = ScaleSetup()
   private(set) var draft = LineDraft()
   private(set) var editedMarkup: PaperMarkup?
+  private(set) var renderedMarkup: RenderedMarkup?
   private(set) var placedPoints = 0
   var problem: String?
   var distanceToRename: PlanDistance?
@@ -188,6 +189,7 @@ import SwiftUI
       do {
         try await edits.saveMarkup(markup.dataRepresentation())
       } catch {
+        unsavedMarkup = unsavedMarkup ?? markup
         report(error)
       }
     }
@@ -197,8 +199,19 @@ import SwiftUI
     saveDelay?.cancel()
     saveMarkup()
     await saveTask?.value
-    editedMarkup = nil
+    guard unsavedMarkup == nil else { return }
     finish()
+    editedMarkup = nil
+  }
+
+  func renderMarkup() async {
+    guard mode != .markup else { return }
+    guard let data = contents.markup?.data else {
+      renderedMarkup = nil
+      return
+    }
+    let rendered = await RenderedMarkup.render(data)
+    if !Task.isCancelled { renderedMarkup = rendered }
   }
 
   private func attempt(_ action: () throws -> Void) {

@@ -97,6 +97,10 @@ private struct DistanceLabel<MenuContent: View>: View {
   let distance: PlanDistance
   @ViewBuilder let menu: () -> MenuContent
 
+  private var spokenValue: String {
+    "\(distance.value.isConfirmed ? "" : "≈ ")\(distance.value.number) \(distance.value.unit)"
+  }
+
   var body: some View {
     Menu {
       Section(distance.name) { menu() }
@@ -110,7 +114,7 @@ private struct DistanceLabel<MenuContent: View>: View {
         .contentShape(.rect)
     }
     .dynamicTypeSize(...DynamicTypeSize.xxLarge)
-    .accessibilityHint(Text(verbatim: distance.name))
+    .accessibilityLabel(Text(verbatim: "\(distance.name), \(spokenValue)"))
   }
 }
 

@@ -8,12 +8,9 @@ public struct PlanViewer: View {
   @State private var model: PlanViewerModel
   @State private var loaded: LoadedPage?
   @State private var loadError: PlanFileError?
-  @State private var markup: RenderedMarkup?
   @State private var isRenaming = false
   @State private var isConfirmingDelete = false
-  @State private var title = ""
   @Dependency(\.defaultDatabase) private var database
-  @Environment(\.dismiss) private var dismiss
   @Environment(\.scenePhase) private var scenePhase
   private let focusedStepID: Step.ID?
   private let onOpenStep: ((Step.ID) -> Void)?
@@ -37,70 +34,13 @@ public struct PlanViewer: View {
       .navigationBarBackButtonHidden(model.mode != .browse)
       .toolbar { toolbar }
       .task(id: model.contents.file) { await load() }
-      .task(id: model.contents.markup) { await renderMarkup() }
+      .task(id: model.contents.markup) { await model.renderMarkup() }
       .onChange(of: scenePhase) {
         if scenePhase != .active { model.saveMarkup() }
       }
       .onDisappear { model.saveMarkup() }
       .sensoryFeedback(.impact, trigger: model.placedPoints)
-      .alert(
-        Text("Something went wrong", bundle: .module),
-        isPresented: Binding {
-          model.problem != nil
-        } set: {
-          if !$0 { model.problem = nil }
-        },
-        presenting: model.problem
-      ) { _ in
-      } message: { problem in
-        Text(verbatim: problem)
-      }
-      .alert(Text("Rename plan", bundle: .module), isPresented: $isRenaming) {
-        TextField(text: $title) { Text("Title", bundle: .module) }
-        Button {
-          model.rename(to: title)
-        } label: {
-          Text("Save", bundle: .module)
-        }
-        Button(role: .cancel) {
-        } label: {
-          Text("Cancel", bundle: .module)
-        }
-      }
-      .alert(
-        Text("Rename measurement", bundle: .module),
-        isPresented: Binding {
-          model.distanceToRename != nil
-        } set: {
-          if !$0 { model.distanceToRename = nil }
-        },
-        presenting: model.distanceToRename
-      ) { distance in
-        TextField(text: $title) { Text("Name", bundle: .module) }
-        Button {
-          model.renameMeasurement(distance.id, to: title)
-        } label: {
-          Text("Save", bundle: .module)
-        }
-        Button(role: .cancel) {
-        } label: {
-          Text("Cancel", bundle: .module)
-        }
-      }
-      .onChange(of: model.distanceToRename) { title = model.distanceToRename?.name ?? title }
-      .confirmationDialog(
-        Text("Delete this plan?", bundle: .module),
-        isPresented: $isConfirmingDelete,
-        titleVisibility: .visible
-      ) {
-        Button(role: .destructive) {
-          if model.deletePlan() { dismiss() }
-        } label: {
-          Text("Delete plan", bundle: .module)
-        }
-      } message: {
-        Text("Its markup and pins are deleted too. Measurements stay in the project.", bundle: .module)
-      }
+      .modifier(PlanDialogs(model: model, isRenaming: $isRenaming, isConfirmingDelete: $isConfirmingDelete))
   }
 
   @ViewBuilder private var content: some View {
@@ -136,7 +76,7 @@ public struct PlanViewer: View {
         PlanCanvas(
           page: loaded.page,
           preview: loaded.preview,
-          markup: markup,
+          markup: model.renderedMarkup,
           camera: model.camera,
           focus: focus
         )
@@ -220,7 +160,6 @@ public struct PlanViewer: View {
       ToolbarItem(placement: .topBarTrailing) {
         Menu {
           Button {
-            title = model.contents.plan?.title ?? ""
             isRenaming = true
           } label: {
             Label {
@@ -264,7 +203,10 @@ public struct PlanViewer: View {
     case .markup:
       ToolbarItem(placement: .confirmationAction) {
         Button(role: .confirm) {
-          Task { await model.finishMarkup() }
+          Task {
+            await model.finishMarkup()
+            await model.renderMarkup()
+          }
         }
       }
     }
@@ -284,15 +226,6 @@ public struct PlanViewer: View {
     } catch {
       loadError = error as? PlanFileError ?? .unreadable
     }
-  }
-
-  private func renderMarkup() async {
-    guard let data = model.contents.markup?.data else {
-      markup = nil
-      return
-    }
-    let rendered = await RenderedMarkup.render(data)
-    if !Task.isCancelled { markup = rendered }
   }
 }
 

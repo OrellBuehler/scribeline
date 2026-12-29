@@ -59,10 +59,9 @@ final class PlanScrollView: UIScrollView, UIScrollViewDelegate {
   override func layoutSubviews() {
     super.layoutSubviews()
     guard bounds.size != laidOutSize, bounds.width > 0, bounds.height > 0 else { return }
-    let isFirstLayout = laidOutSize == .zero
-    let center = isFirstLayout ? focus ?? page.size.center : camera.center
-    let wasFitted = isFirstLayout ? focus == nil : zoomScale <= fitZoom
-    laidOutSize = bounds.size
+    let previousFit = laidOutSize == .zero ? nil : fitZoom
+    let previous = camera.hasMoved ? (center: camera.center, zoom: camera.viewport.zoom) : nil
+    laidOutSize = .zero
     fitZoom = min(bounds.width / page.size.width, bounds.height / page.size.height) * 0.94
     minimumZoomScale = fitZoom * 0.7
     maximumZoomScale = max(12, fitZoom * 8)
@@ -72,8 +71,15 @@ final class PlanScrollView: UIScrollView, UIScrollViewDelegate {
       bottom: bounds.height / 2,
       right: bounds.width / 2
     )
-    let zoom = if wasFitted { fitZoom } else if isFirstLayout { fitZoom * 3 } else { zoomScale }
-    show(center, zoom: zoom)
+    laidOutSize = bounds.size
+    if let previous {
+      let wasFitted = previousFit.map { previous.zoom <= $0 } ?? false
+      show(previous.center, zoom: wasFitted ? fitZoom : previous.zoom)
+    } else if let focus {
+      show(focus, zoom: fitZoom * 3)
+    } else {
+      show(page.size.center, zoom: fitZoom)
+    }
   }
 
   override func willMove(toWindow newWindow: UIWindow?) {
@@ -102,12 +108,10 @@ final class PlanScrollView: UIScrollView, UIScrollViewDelegate {
   }
 
   private func report() {
-    guard laidOutSize != .zero else { return }
+    guard laidOutSize == bounds.size else { return }
     let viewport = PlanViewport(origin: CGPoint(x: -contentOffset.x, y: -contentOffset.y), zoom: zoomScale)
-    camera.viewport = viewport
-    camera.center = page.size.clamp(
-      viewport.pagePoint(for: CGPoint(x: laidOutSize.width / 2, y: laidOutSize.height / 2))
-    )
+    let center = viewport.pagePoint(for: CGPoint(x: laidOutSize.width / 2, y: laidOutSize.height / 2))
+    camera.move(to: page.size.clamp(center), viewport: viewport)
   }
 
   private func show(_ point: PagePoint, zoom: Double) {
