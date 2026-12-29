@@ -50,8 +50,21 @@ import Testing
     outline.add(Vec2(3000, 0))
     outline.setLastLength(3456)
     #expect(outline.lastLength == 3456)
+    #expect(outline.corners[1] == Vec2(3456, 0))
     outline.setLastLength(nil)
     #expect(outline.lastLength == nil)
-    #expect(outline.corners[1] == Vec2(3456, 0))
+    #expect(outline.corners[1] == Vec2(3000, 0))
+  }
+
+  @Test func aTypedLengthCannotCrossAnotherWall() {
+    var outline = DrawnOutline()
+    for point in [Vec2(0, 0), Vec2(3000, 0), Vec2(3000, 3000), Vec2(1000, 3000), Vec2(1000, 1000)] { outline.add(point) }
+    let before = outline
+    let tooLong = outline.setLastLength(4000)
+    #expect(!tooLong)
+    #expect(outline == before)
+    let fits = outline.setLastLength(2500)
+    #expect(fits)
+    #expect(outline.canClose)
   }
 }

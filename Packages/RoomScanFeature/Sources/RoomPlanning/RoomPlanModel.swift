@@ -11,6 +11,7 @@ public final class RoomPlanModel {
   private var past: [RoomPlanState] = []
   private var future: [RoomPlanState] = []
   private var dragStart: RoomPlanState?
+  private var measuring: MeasurementPlacement?
   public private(set) var saveFailed = false
   @ObservationIgnored private let save: (_ old: RoomPlanState, _ new: RoomPlanState) throws -> Void
 
@@ -40,16 +41,13 @@ public final class RoomPlanModel {
     }
   }
 
-  public func dropConfirmation(_ placement: MeasurementPlacement) {
-    change { state in state.dropConfirmation(placement) }
-  }
-
   @discardableResult
   public func edit(_ body: (inout RoomDraft) throws(RoomEditError) -> Void) -> Bool {
     change { state throws(RoomEditError) in try state.edit(body) }
   }
 
   public func storedRow(for placement: MeasurementPlacement) -> MeasuredLength? {
+    measuring = placement
     if state.current(placement) == nil {
       let origin = state
       state.addMissingEstimates()
@@ -73,7 +71,7 @@ public final class RoomPlanModel {
     guard let index = draft.index(of: wall) else { return }
     var corner: UUID?
     edit { draft throws(RoomEditError) in
-      let new = try draft.split(wall: index, at: draft.length(of: index) / 2)
+      let new = try draft.split(wall: index, at: draft.middle(of: index))
       corner = draft.walls[new].id
     }
     if let corner { selection = .corner(corner) }
@@ -114,6 +112,17 @@ public final class RoomPlanModel {
     state = next
   }
 
+  public func nudge(_ target: PlanSelection, by distance: Double) {
+    let moved: RoomDraft? =
+      switch target {
+      case .wall(let id): draft.index(of: id).flatMap { draft.moving(wall: $0, by: -distance) }
+      case .opening(let id):
+        draft.opening(id).flatMap { draft.sliding(opening: id, by: draft.direction(of: $0.wall) * distance) }
+      case .corner: nil
+      }
+    if let moved { edit { $0 = moved } }
+  }
+
   public func endDrag() {
     guard let origin = dragStart else { return }
     dragStart = nil
@@ -147,10 +156,17 @@ public final class RoomPlanModel {
   public func reload(_ state: RoomPlanState) {
     guard dragStart == nil, !state.isSame(as: self.state) else { return }
     strongestTurn = state.draft.largestTurn(from: draft)
-    self.state = state
-    past = []
+    past = onlyMeasured(in: state) ? past + [self.state] : []
     future = []
+    self.state = state
     dropMissingSelection()
+  }
+
+  private func onlyMeasured(in new: RoomPlanState) -> Bool {
+    let known = Set(state.measurements.map(\.id))
+    let added = new.measurements.filter { !known.contains($0.id) }
+    return !added.isEmpty && added.count == new.measurements.count - known.count
+      && added.allSatisfy { $0.placement == measuring }
   }
 
   @discardableResult
@@ -208,6 +224,16 @@ extension RoomDraft {
       old.index(of: walls[i].id).map { abs(angleDifference(direction(of: i).angle, old.direction(of: $0).angle)) }
     }
     .max() ?? 0
+  }
+
+  func middle(of wall: Int) -> Double {
+    let middle = length(of: wall) / 2
+    let openings = walls[wall].openings
+    let free = ([middle] + openings.flatMap { [$0.offset, $0.end] }).filter { spot in
+      spot >= Self.minimumLength && length(of: wall) - spot >= Self.minimumLength
+        && !openings.contains { $0.offset < spot && spot < $0.end }
+    }
+    return free.min { abs($0 - middle) < abs($1 - middle) } ?? middle
   }
 
   func sliding(opening id: UUID, by distance: Vec2) -> RoomDraft? {

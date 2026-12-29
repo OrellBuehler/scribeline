@@ -48,5 +48,9 @@ import Testing
     #expect(sketch.draft?.corners.count == 6)
     sketch.form = .free
     #expect(sketch.draft == nil)
+    for point in [Vec2(0, 0), Vec2(4000, 0), Vec2(4000, 3000)] { sketch.outline.add(point) }
+    #expect(sketch.draft == nil)
+    sketch.isClosed = true
+    #expect(sketch.draft?.corners.count == 3)
   }
 }

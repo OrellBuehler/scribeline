@@ -46,10 +46,7 @@ public struct RoomPlanScreen: View {
 
   private func reload() {
     withErrorReporting {
-      let state = try database.write { db in
-        try RoomPlanStore.applyNewMeasurements(in: db)
-        return try RoomPlanStore.load(roomID, in: db)
-      }
+      let state = try database.write { try RoomPlanStore.refresh(roomID, in: $0) }
       if let state {
         if let model {
           model.reload(state)

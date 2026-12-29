@@ -15,6 +15,7 @@ public enum WallEnd: Sendable {
 
 extension RoomDraft {
   public static let minimumLength = 10.0
+  static let tolerance = 0.2
 
   @discardableResult
   public mutating func setLength(
@@ -88,7 +89,7 @@ extension RoomDraft {
     for i in walls[wall].openings.indices {
       let opening = walls[wall].openings[i]
       let ceiling = next.height(of: wall, at: opening.offset + opening.width / 2)
-      guard opening.sill + opening.height > ceiling else { continue }
+      guard opening.sill + opening.height > ceiling + Self.tolerance else { continue }
       guard opening.confirmed.isDisjoint(with: [.height, .sill]), ceiling - opening.sill > 50 else {
         throw .openingDoesNotFit(opening.id)
       }
@@ -235,16 +236,26 @@ extension RoomDraft {
   public mutating func put(_ opening: OpeningDraft, on wall: Int) throws(RoomEditError) {
     let length = length(of: wall)
     guard opening.width >= 50, opening.height >= 50 else { throw .tooSmall }
-    guard opening.offset >= -0.05, opening.end <= length + 0.05, opening.sill >= 0,
-       opening.sill + opening.height <= height(of: wall, at: opening.offset + opening.width / 2) + 0.05 else {
+    guard opening.offset >= -Self.tolerance, opening.end <= length + Self.tolerance, opening.sill >= 0,
+       opening.sill + opening.height <= height(of: wall, at: opening.offset + opening.width / 2) + Self.tolerance else {
       throw .openingDoesNotFit(opening.id)
     }
     let others = walls[wall].openings.filter { $0.id != opening.id }
-    guard !others.contains(where: { $0.offset < opening.end - 0.05 && opening.offset < $0.end - 0.05 }) else {
+    guard !others.contains(where: { $0.offset < opening.end - Self.tolerance && opening.offset < $0.end - Self.tolerance }) else {
       throw .openingsOverlap
     }
     for i in walls.indices { walls[i].openings.removeAll { $0.id == opening.id } }
     walls[wall].openings = (others + [opening]).sorted { $0.offset < $1.offset }
+  }
+
+  mutating func lowerOpenings() {
+    for i in walls.indices {
+      for j in walls[i].openings.indices {
+        let opening = walls[i].openings[j]
+        let room = height(of: i, at: opening.offset + opening.width / 2) - opening.sill
+        if room > 50, opening.height > room { walls[i].openings[j].height = room }
+      }
+    }
   }
 
   public mutating func remove(opening: UUID) {

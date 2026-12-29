@@ -8,7 +8,7 @@ struct OutlineCanvas: View {
 
   @State private var size = CGSize.zero
   @State private var target: Vec2?
-  @State private var lastLength: Length?
+  @State private var crosses = false
   @GestureState private var isDrawing = false
 
   private var outline: DrawnOutline { sketch.outline }
@@ -21,8 +21,7 @@ struct OutlineCanvas: View {
         .frame(maxWidth: .infinity, minHeight: 150, alignment: .topLeading)
         .background(.canvas)
     }
-    .onChange(of: outline) { lastLength = outline.lastLength.map { Length.millimeters($0) } }
-    .onChange(of: lastLength) { sketch.outline.setLastLength(lastLength?.millimeters) }
+    .onChange(of: outline.corners.count) { crosses = false }
   }
 
   private var canvas: some View {
@@ -76,8 +75,18 @@ struct OutlineCanvas: View {
         prompt: outline.corners.suffix(2).first.map {
           .millimeters($0.distance(to: outline.corners[outline.corners.count - 1]).rounded())
         },
-        length: $lastLength
+        length: Binding {
+          outline.lastLength.map { Length.millimeters($0) }
+        } set: {
+          crosses = !sketch.outline.setLastLength($0?.millimeters)
+        }
       )
+      .id(outline.corners.count)
+      if crosses {
+        Text("The walls would cross", bundle: .module)
+          .font(.footnote)
+          .foregroundStyle(.laserText)
+      }
     }
     if sketch.isClosed {
       LengthField(

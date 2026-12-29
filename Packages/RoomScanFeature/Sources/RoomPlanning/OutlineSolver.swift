@@ -14,7 +14,7 @@ public enum OutlineConflict: Error, Hashable, Sendable {
 public enum OutlineSolver {
   static let turnTolerance = 1.0 * .pi / 180
   static let maxAmplification = 4.0
-  static let storedTolerance = 0.2
+  static let storedTolerance = RoomDraft.tolerance
 
   public static func solve(
     corners: [Vec2], confirmed: [Double?], tolerance: Double = 1e-6

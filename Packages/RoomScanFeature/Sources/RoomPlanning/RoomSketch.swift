@@ -42,7 +42,7 @@ public struct RoomSketch: Hashable, Sendable {
       else { return nil }
       draft = .lShape(width: width, depth: depth, cutWidth: cutWidth, cutDepth: cutDepth, height: height)
     case .free:
-      draft = outline.room(height: height)
+      draft = isClosed ? outline.room(height: height) : nil
     }
     if isRough {
       for i in draft?.walls.indices ?? 0..<0 { draft?.walls[i].confirmedLength = nil }

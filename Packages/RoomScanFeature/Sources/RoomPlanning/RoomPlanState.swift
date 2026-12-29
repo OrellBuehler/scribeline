@@ -36,6 +36,10 @@ public struct RoomPlanState: Hashable, Sendable {
       measurements.append(row)
     }
     syncEstimates(from: draft, changedBy: nil)
+    for wall in draft.walls where wall.isGuessed {
+      guard let row = current(.wallLength(wall.id)), let i = measurements.firstIndex(of: row) else { continue }
+      measurements[i].source = .other
+    }
   }
 
   public init?(room: Room, measurements: [MeasuredLength], date: Date = Date()) {
@@ -65,8 +69,18 @@ public struct RoomPlanState: Hashable, Sendable {
   }
 
   public func displayed(_ placement: MeasurementPlacement) -> MeasuredLength? {
-    if let row = current(placement), conflicts[placement] == nil { return row }
-    return draft.value(of: placement).map { estimate(placement, $0) }
+    if let row = current(placement), conflicts[placement] == nil, row.status == .confirmed || follows(row) { return row }
+    return value(of: placement).map { estimate(placement, $0) }
+  }
+
+  public func value(of placement: MeasurementPlacement) -> Double? {
+    guard placement == .ceilingHeight else { return draft.value(of: placement) }
+    let heights = draft.walls.filter(usesCeilingHeight).map(\.startHeight).sorted()
+    return heights.isEmpty ? nil : heights[heights.count / 2]
+  }
+
+  private func follows(_ row: MeasuredLength) -> Bool {
+    row.status == .estimated && row.replacesID == nil && [.scan, .other].contains(row.source)
   }
 
   public func isConfirmed(_ placement: MeasurementPlacement) -> Bool {
@@ -130,22 +144,6 @@ public struct RoomPlanState: Hashable, Sendable {
     return turn
   }
 
-  public mutating func dropConfirmation(_ placement: MeasurementPlacement, at date: Date = Date()) {
-    self.date = date
-    measurements.removeAll { $0.placement == placement && $0.status == .confirmed }
-    conflicts[placement] = nil
-    switch placement {
-    case .wallLength(let id):
-      if let i = draft.index(of: id) { draft.walls[i].confirmedLength = nil }
-    case .openingOffset(let id): unmark(id, .offset)
-    case .openingWidth(let id): unmark(id, .width)
-    case .openingHeight(let id): unmark(id, .height)
-    case .openingSillHeight(let id): unmark(id, .sill)
-    default: break
-    }
-    syncEstimates(from: draft, changedBy: nil)
-  }
-
   public mutating func addMissingEstimates() {
     syncEstimates(from: draft, changedBy: nil)
   }
@@ -156,8 +154,39 @@ public struct RoomPlanState: Hashable, Sendable {
     var next = self
     next.date = date
     try change(&next.draft)
+    next.draft.lowerOpenings()
+    next.detachChangedConfirmations()
+    next.addOwnHeights(ofWallsMissingIn: self)
     next.syncEstimates(from: draft, changedBy: .other)
     self = next
+  }
+
+  private mutating func detachChangedConfirmations() {
+    for placement in Set(measurements.compactMap(\.placement)) where placement != .ceilingHeight {
+      guard isConfirmed(placement), let row = current(placement), let value = draft.value(of: placement),
+        abs(value - row.length.millimeters) > RoomDraft.tolerance
+      else { continue }
+      for i in measurements.indices
+      where measurements[i].placement == placement && measurements[i].status == .confirmed {
+        measurements[i].placement = nil
+      }
+      switch placement {
+      case .openingOffset(let id): unmark(id, .offset)
+      case .openingWidth(let id): unmark(id, .width)
+      case .openingHeight(let id): unmark(id, .height)
+      case .openingSillHeight(let id): unmark(id, .sill)
+      default: break
+      }
+    }
+  }
+
+  private mutating func addOwnHeights(ofWallsMissingIn old: RoomPlanState) {
+    let ceiling = old.value(of: .ceilingHeight)
+    for wall in draft.walls where wall.isLevel && old.draft.index(of: wall.id) == nil {
+      if let ceiling, abs(wall.startHeight - ceiling) < 0.05 { continue }
+      measurements.append(estimate(.wallStartHeight(wall.id), wall.startHeight))
+      measurements.append(estimate(.wallEndHeight(wall.id), wall.endHeight))
+    }
   }
 
   private mutating func apply(
@@ -168,9 +197,11 @@ public struct RoomPlanState: Hashable, Sendable {
       guard let i = draft.index(of: id) else { return 0 }
       return try draft.setLength(value, of: i, tolerance: tolerance).largestTurn
     case .ceilingHeight:
+      var next = draft
       for i in draft.walls.indices where usesCeilingHeight(draft.walls[i]) {
-        try draft.setHeight(value, of: i)
+        try next.setHeight(value, of: i)
       }
+      draft = next
     case .wallStartHeight(let id):
       if let i = draft.index(of: id) { try draft.setHeight(value, at: .start, of: i) }
     case .wallEndHeight(let id):
@@ -188,7 +219,7 @@ public struct RoomPlanState: Hashable, Sendable {
     _ id: Opening.ID, _ dimension: OpeningDraft.Dimension, _ value: Double
   ) throws(RoomEditError) {
     guard case (let wall, var opening)? = draft.opening(id) else { return }
-    if dimension == .width, !opening.confirmed.contains(.offset) {
+    if dimension == .width, value != opening.width, !opening.confirmed.contains(.offset) {
       let center = opening.offset + opening.width / 2
       opening.offset = max(0, min(center - value / 2, draft.length(of: wall) - value))
     }
@@ -223,13 +254,20 @@ public struct RoomPlanState: Hashable, Sendable {
     let solvedTogether = (try? together.settle(tolerance: OutlineSolver.storedTolerance)) != nil
     if solvedTogether { draft = together }
 
-    for row in confirmed {
-      guard let placement = row.placement else { continue }
-      if solvedTogether, lengths.contains(row) { continue }
-      do {
-        _ = try apply(placement, row.length.millimeters, tolerance: OutlineSolver.storedTolerance)
-      } catch {
-        conflicts[placement] = error
+    var waiting = confirmed.filter { !solvedTogether || !lengths.contains($0) }
+    var failed = Int.max
+    while !waiting.isEmpty, waiting.count < failed {
+      failed = waiting.count
+      waiting = waiting.filter { row in
+        guard let placement = row.placement else { return false }
+        do throws(RoomEditError) {
+          _ = try apply(placement, row.length.millimeters, tolerance: OutlineSolver.storedTolerance)
+          conflicts[placement] = nil
+          return false
+        } catch {
+          conflicts[placement] = error
+          return true
+        }
       }
     }
   }
@@ -256,13 +294,13 @@ public struct RoomPlanState: Hashable, Sendable {
     measurements = measurements.filter { $0.status == .confirmed || !gone.contains($0.id) }
     for i in measurements.indices where gone.contains(measurements[i].id) { measurements[i].placement = nil }
     for placement in placements {
-      guard let value = draft.value(of: placement) else { continue }
+      guard let value = value(of: placement) else { continue }
       guard let row = current(placement) else {
         guard !isLoading else { continue }
         measurements.append(estimate(placement, value, source: old.value(of: placement) == nil ? source : nil))
         continue
       }
-      guard row.status == .estimated, let i = measurements.firstIndex(where: { $0.id == row.id }) else { continue }
+      guard follows(row), let i = measurements.firstIndex(where: { $0.id == row.id }) else { continue }
       let length = Length(roundingMillimeters: value)
       guard abs(row.length.rawValue - length.rawValue) > (isLoading ? 2 : 0) else { continue }
       measurements[i].length = length

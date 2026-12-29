@@ -38,6 +38,10 @@ struct DrawRoomScreen: View {
         ToolbarItem(placement: .cancellationAction) {
           Button { dismiss() } label: { Text("Cancel", bundle: .module) }
         }
+        ToolbarItemGroup(placement: .keyboard) {
+          Spacer()
+          Button { hideKeyboard() } label: { Text("Done", bundle: .module) }
+        }
       }
       .mainActionBar {
         Button(action: save) { Text("Keep this plan", bundle: .module) }
@@ -89,6 +93,10 @@ struct DrawRoomScreen: View {
         .font(.footnote)
         .foregroundStyle(.inkSecondary)
     }
+  }
+
+  private func hideKeyboard() {
+    UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
   }
 
   private func save() {
@@ -148,6 +156,7 @@ struct LengthField: View {
   @Binding var length: Length?
 
   @State private var typed = ""
+  @FocusState private var isTyping: Bool
   @AppStorage("lengthUnit") private var unit = LengthUnit.millimeters
 
   var body: some View {
@@ -161,26 +170,23 @@ struct LengthField: View {
         .monospacedDigit()
         .multilineTextAlignment(.trailing)
         .keyboardType(.decimalPad)
+        .focused($isTyping)
         .foregroundStyle(isWrong ? .laserText : .ink)
         .frame(maxWidth: 120)
       Text(verbatim: unit.symbol)
         .foregroundStyle(.inkSecondary)
     }
     .frame(minHeight: TouchTarget.main)
-    .onChange(of: typed) { read() }
-    .onChange(of: unit) { read() }
+    .onChange(of: typed) { length = parsed }
+    .onChange(of: unit) { if let length { typed = number(length) } }
     .onChange(of: length, initial: true) {
-      if let length, length != parsed { typed = number(length) }
-      if length == nil, parsed != nil { typed = "" }
+      guard !isTyping, length != parsed else { return }
+      typed = length.map(number) ?? ""
     }
   }
 
   private var parsed: Length? { Length(parsing: typed, defaultUnit: unit) }
   private var isWrong: Bool { !typed.isEmpty && parsed == nil }
-
-  private func read() {
-    length = parsed
-  }
 
   private func number(_ length: Length) -> String {
     length.value(in: unit).formatted(.number.precision(.fractionLength(0...4)).grouping(.never))

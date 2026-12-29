@@ -3,6 +3,7 @@ import Foundation
 public struct DrawnOutline: Hashable, Sendable {
   public private(set) var corners: [Vec2] = []
   public private(set) var confirmed: [Double?] = []
+  private var drawnEnd = Vec2.zero
 
   public init() {}
 
@@ -38,24 +39,33 @@ public struct DrawnOutline: Hashable, Sendable {
     }
     guard last.distance(to: point) >= RoomDraft.minimumLength, !crosses(from: last, to: point) else { return false }
     corners.append(point)
+    drawnEnd = point
     confirmed.append(nil)
     return false
   }
 
-  public mutating func setLastLength(_ length: Double?) {
-    guard corners.count > 1 else { return }
+  @discardableResult
+  public mutating func setLastLength(_ length: Double?) -> Bool {
+    guard corners.count > 1 else { return true }
     guard let length, length >= RoomDraft.minimumLength else {
+      corners[corners.count - 1] = drawnEnd
       confirmed[confirmed.count - 1] = nil
-      return
+      return true
     }
     let from = corners[corners.count - 2]
-    corners[corners.count - 1] = from + (corners[corners.count - 1] - from).normalized * length
+    let end = from + (drawnEnd - from).normalized * length
+    var open = self
+    open.removeLast()
+    guard !open.crosses(from: from, to: end) else { return false }
+    corners[corners.count - 1] = end
     confirmed[confirmed.count - 1] = length
+    return true
   }
 
   public mutating func removeLast() {
     _ = corners.popLast()
     _ = confirmed.popLast()
+    drawnEnd = corners.last ?? .zero
   }
 
   public func room(height: Double) -> RoomDraft? {

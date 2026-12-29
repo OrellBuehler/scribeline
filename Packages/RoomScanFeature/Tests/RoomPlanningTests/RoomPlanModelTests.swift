@@ -82,10 +82,53 @@ import Testing
     let room = Room(id: state.roomID, projectID: state.projectID, name: "", shape: state.draft.shape)
     model.reload(try #require(RoomPlanState(room: room, measurements: state.measurements)))
     #expect(model.canUndo)
-    var other = state
-    other.dropConfirmation(.wallLength(state.draft.walls[0].id))
+    let deleted = state.measurements.filter { $0.source != .tape }
+    let other = try #require(RoomPlanState(room: room, measurements: deleted))
     model.reload(other)
     #expect(!model.canUndo && model.state == other)
+  }
+
+  @Test func aMeasurementFromTheSheetCanBeUndone() throws {
+    let model = model()
+    let start = model.state
+    let placement = MeasurementPlacement.wallLength(model.draft.walls[0].id)
+    let estimate = try #require(model.storedRow(for: placement))
+    let typed = MeasuredLength(
+      projectID: start.projectID, roomID: start.roomID, replacesID: estimate.id, length: .meters(39), source: .tape,
+      placement: placement
+    )
+    let room = Room(id: start.roomID, projectID: start.projectID, name: "", shape: start.draft.shape)
+    model.reload(try #require(RoomPlanState(room: room, measurements: start.measurements + [typed])))
+    #expect(abs(model.draft.length(of: 0) - 39_000) < 1e-6)
+    model.undo()
+    #expect(model.state == start)
+    model.redo()
+    #expect(model.state.isConfirmed(placement))
+  }
+
+  @Test func aNewCornerDoesNotCutADoor() throws {
+    let model = model()
+    let wall = model.draft.walls[0].id
+    model.add(.door, to: wall)
+    let door = try #require(model.draft.walls[0].openings.first)
+    model.splitWall(wall)
+    #expect(model.draft.corners.count == 5)
+    #expect(model.draft.opening(door.id)?.opening.width == door.width)
+    let offset = model.draft.length(of: 0)
+    #expect(offset == door.offset || offset == door.end)
+  }
+
+  @Test func nudgingMovesWallsOutwards() {
+    let model = model()
+    for wall in model.draft.walls {
+      let area = model.draft.area
+      model.nudge(.wall(wall.id), by: 10)
+      #expect(model.draft.area > area)
+    }
+    model.add(.window, to: model.draft.walls[2].id)
+    let window = model.draft.walls[2].openings[0]
+    model.nudge(.opening(window.id), by: -10)
+    #expect(model.draft.walls[2].openings[0].offset == window.offset - 10)
   }
 
   @Test func reportsWhenSavingFails() {

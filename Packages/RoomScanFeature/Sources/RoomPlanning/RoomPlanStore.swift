@@ -54,12 +54,16 @@ public enum RoomPlanStore {
   }
 
   public static func applyNewMeasurements(in db: Database) throws {
-    for room in try Room.where({ $0.shape.isNot(nil) }).fetchAll(db) {
-      guard let shape = room.shape, let state = try load(room, in: db), state.draft.shape != shape else { continue }
-      try Room.find(room.id).update { $0.shape = #bind(state.draft.shape) }.execute(db)
-      let rows = try MeasuredLength.where { $0.roomID.eq(room.id) }.fetchAll(db)
-      try saveMeasurements(state, replacing: rows, in: db)
-    }
+    for room in try Room.where({ $0.shape.isNot(nil) }).fetchAll(db) { _ = try refresh(room.id, in: db) }
+  }
+
+  public static func refresh(_ roomID: Room.ID, in db: Database) throws -> RoomPlanState? {
+    guard let room = try Room.find(roomID).fetchOne(db), let state = try load(room, in: db) else { return nil }
+    guard state.draft.shape != room.shape else { return state }
+    let rows = try MeasuredLength.where { $0.roomID.eq(roomID) }.fetchAll(db)
+    try Room.find(roomID).update { $0.shape = #bind(state.draft.shape) }.execute(db)
+    try saveMeasurements(state, replacing: rows, in: db)
+    return state
   }
 
   private static func saveMeasurements(

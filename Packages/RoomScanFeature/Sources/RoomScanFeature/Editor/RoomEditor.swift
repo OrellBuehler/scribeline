@@ -119,6 +119,7 @@ private struct EditorCanvas: View {
   private func element(_ target: PlanSelection, name: String) -> some View {
     Button { model.selection = target } label: { Text(verbatim: name) }
       .accessibilityAddTraits(model.selection == target ? .isSelected : [])
+      .accessibilityAdjustableAction { model.nudge(target, by: $0 == .increment ? 10 : -10) }
   }
 
   private func hit(_ location: CGPoint) -> PlanSelection? {

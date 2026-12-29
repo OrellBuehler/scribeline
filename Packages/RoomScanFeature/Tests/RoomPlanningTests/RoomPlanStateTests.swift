@@ -10,6 +10,33 @@ import Testing
     return RoomPlanState(projectID: UUID(), roomID: UUID(), draft: result.shape, isScanned: true)
   }
 
+  func drawn(_ draft: RoomDraft) -> RoomPlanState {
+    RoomPlanState(projectID: UUID(), roomID: UUID(), draft: draft, isScanned: true)
+  }
+
+  func reloaded(_ state: RoomPlanState, rows: [MeasuredLength]? = nil) throws -> RoomPlanState {
+    let room = Room(
+      id: state.roomID, projectID: state.projectID, name: "", shape: state.draft.shape, scannedAt: Date()
+    )
+    return try #require(RoomPlanState(room: room, measurements: rows ?? state.measurements))
+  }
+
+  func row(_ state: RoomPlanState, _ placement: MeasurementPlacement, _ millimeters: Double, _ source: MeasurementSource, at time: Double = 0) -> MeasuredLength {
+    MeasuredLength(
+      projectID: state.projectID, roomID: state.roomID, length: .millimeters(millimeters), source: source,
+      placement: placement, measuredAt: Date(timeIntervalSinceNow: 60 + time)
+    )
+  }
+
+  func expectHonest(_ state: RoomPlanState, _ step: String, sourceLocation: SourceLocation = #_sourceLocation) throws {
+    for placement in state.placements where state.isConfirmed(placement) {
+      let shown = try #require(state.displayed(placement)).length.millimeters
+      let drawn = try #require(state.value(of: placement))
+      #expect(abs(shown - drawn) < 0.5, "\(step) \(placement)", sourceLocation: sourceLocation)
+    }
+    #expect(try reloaded(state).isSame(as: state), "\(step)", sourceLocation: sourceLocation)
+  }
+
   @Test func scanStoresEstimatesForEveryWallAndTheCeiling() throws {
     let state = try scanned()
     #expect(state.measurements.count == 5)
@@ -34,9 +61,9 @@ import Testing
     #expect(state.isConfirmed(.wallLength(wall)) && !state.isConfirmed(.wallLength(opposite)))
     #expect(abs(state.draft.length(of: i) - 3920.5) < 1e-6)
 
-    state.dropConfirmation(.wallLength(wall))
-    #expect(state.current(.wallLength(wall))?.id == scan.id)
-    #expect(state.draft.walls[i].confirmedLength == nil)
+    let undone = try reloaded(state, rows: state.measurements.filter { $0.id != row.id })
+    #expect(undone.current(.wallLength(wall))?.source == .scan)
+    #expect(undone.draft.walls[i].confirmedLength == nil)
   }
 
   @Test func measuringEveryWallClosesTheRoom() throws {
@@ -205,6 +232,136 @@ import Testing
     #expect(state.measurements.first { $0.source == .tape }?.label == PlanLabels.text(
       for: .wallLength(state.draft.walls[0].id), in: state.draft
     ))
+  }
+
+  @Test func halvesOfALowWallStayLow() throws {
+    var draft = RoomDraft(corners: ScanFixture.rectangle, height: 2500)
+    draft.walls[0] = WallDraft(height: 1200)
+    var state = drawn(draft)
+    try state.confirm(.ceilingHeight, .meters(2.45), source: .tape)
+    try state.edit { draft throws(RoomEditError) in try draft.split(wall: 0, at: 2000) }
+    #expect(!state.usesCeilingHeight(state.draft.walls[1]))
+    #expect(try reloaded(state).draft.walls.map(\.startHeight) == [1200, 1200, 2450, 2450, 2450])
+    try expectHonest(state, "split")
+  }
+
+  @Test func theLevelHalfOfASlopedWallKeepsItsHeight() throws {
+    var draft = RoomDraft(corners: ScanFixture.rectangle, height: 2500)
+    draft.walls[0] = WallDraft(startHeight: 2500, endHeight: 1500, heightBreaks: [Vec2(2000, 1500)])
+    var state = drawn(draft)
+    try state.edit { draft throws(RoomEditError) in try draft.split(wall: 0, at: 2000) }
+    let half = state.draft.walls[1].id
+    #expect(state.displayed(.wallStartHeight(half))?.length == .meters(1.5))
+    #expect(state.displayed(.ceilingHeight)?.length == .meters(2.5))
+    try expectHonest(state, "split")
+  }
+
+  @Test func confirmedHeightsLeaveACornerThatMoved() throws {
+    var draft = RoomDraft(corners: ScanFixture.rectangle, height: 2500)
+    draft.walls[0].startHeight = 1500
+    var state = drawn(draft)
+    let wall = state.draft.walls[0].id
+    try state.confirm(.wallEndHeight(wall), .meters(2.5), source: .laser)
+    try state.edit { draft throws(RoomEditError) in try draft.split(wall: 0, at: 2000) }
+    #expect(!state.isConfirmed(.wallEndHeight(wall)))
+    #expect(state.displayed(.wallEndHeight(wall))?.length == .meters(2))
+    #expect(state.measurements.filter { $0.source == .laser }.map(\.placement) == [nil])
+    try expectHonest(state, "split")
+  }
+
+  @Test func cutOrMovedOpeningsAreNoLongerConfirmed() throws {
+    var state = drawn(RoomDraft(corners: ScanFixture.lShape, height: 2500))
+    let door = OpeningDraft(kind: .door, offset: 500, width: 900, height: 2000, sill: 0)
+    try state.edit { draft throws(RoomEditError) in try draft.put(door, on: 1) }
+    try state.confirm(.openingOffset(door.id), .millimeters(500), source: .tape)
+    try state.confirm(.openingWidth(door.id), .millimeters(900), source: .tape)
+    var merged = state
+    try merged.edit { draft throws(RoomEditError) in try draft.remove(corner: 2) }
+    #expect(!merged.isConfirmed(.openingOffset(door.id)))
+    #expect(merged.isConfirmed(.openingWidth(door.id)))
+    try expectHonest(merged, "merge")
+    try state.edit { draft throws(RoomEditError) in try draft.split(wall: 1, at: 1000) }
+    #expect(!state.isConfirmed(.openingWidth(door.id)))
+    try expectHonest(state, "split")
+  }
+
+  @Test func confirmedValuesStayTrueThroughAnyEdit() throws {
+    var generator = SeededGenerator(state: 5)
+    for _ in 0..<60 {
+      var draft = RoomDraft(corners: ScanFixture.lShape, height: 2500)
+      for i in draft.walls.indices where Int.random(in: 0..<4, using: &generator) == 0 {
+        draft.walls[i].startHeight = Double.random(in: 1200...2500, using: &generator).rounded()
+        if Bool.random(using: &generator) { draft.walls[i].endHeight = draft.walls[i].startHeight }
+      }
+      var state = drawn(draft)
+      for _ in 0..<12 {
+        let wall = state.draft.walls.indices.randomElement(using: &generator)!
+        switch Int.random(in: 0..<6, using: &generator) {
+        case 0:
+          try? state.edit { draft throws(RoomEditError) in
+            try draft.split(wall: wall, at: draft.length(of: wall) * 0.4)
+          }
+        case 1: try? state.edit { draft throws(RoomEditError) in try draft.remove(corner: wall) }
+        case 2:
+          if let moved = state.draft.moving(wall: wall, by: Double.random(in: -300...300, using: &generator)) {
+            try? state.edit { $0 = moved }
+          }
+        case 3:
+          if let opening = state.draft.newOpening(.window, on: wall) {
+            try? state.edit { draft throws(RoomEditError) in try draft.put(opening, on: wall) }
+          }
+        default:
+          let all = state.placements + state.draft.walls.flatMap(\.openings).flatMap {
+            [.openingOffset($0.id), .openingSillHeight($0.id)]
+          }
+          let placement = all.randomElement(using: &generator)!
+          let value = state.value(of: placement)! + Double.random(in: -20...20, using: &generator)
+          _ = try? state.confirm(placement, Length(roundingMillimeters: value), source: .laser)
+        }
+        try expectHonest(state, "random")
+      }
+    }
+  }
+
+  @Test func aCeilingThatDoesNotFitChangesNoWall() throws {
+    var state = drawn(RoomDraft(corners: ScanFixture.rectangle, height: 2500))
+    let window = OpeningDraft(kind: .window, offset: 500, width: 900, height: 1000, sill: 900)
+    try state.edit { draft throws(RoomEditError) in try draft.put(window, on: 2) }
+    try state.confirm(.openingSillHeight(window.id), .millimeters(900), source: .tape)
+    let loaded = try reloaded(state, rows: state.measurements + [row(state, .ceilingHeight, 900, .tape)])
+    #expect(loaded.conflicts.keys.contains(.ceilingHeight))
+    #expect(loaded.draft == state.draft)
+  }
+
+  @Test func theOrderOfMeasuringDoesNotMatter() throws {
+    var state = drawn(RoomDraft(corners: ScanFixture.rectangle, height: 2500))
+    let door = OpeningDraft(kind: .door, offset: 1500, width: 1000, height: 2000, sill: 0)
+    try state.edit { draft throws(RoomEditError) in try draft.put(door, on: 0) }
+    let loaded = try reloaded(state, rows: state.measurements + [
+      row(state, .openingOffset(door.id), 3100, .tape), row(state, .openingWidth(door.id), 850, .tape, at: 1),
+    ])
+    #expect(loaded.conflicts.isEmpty)
+    #expect(loaded.draft.opening(door.id)?.opening.offset == 3100)
+    #expect(loaded.draft.opening(door.id)?.opening.width == 850)
+    try expectHonest(loaded, "loaded")
+  }
+
+  @Test func otherEstimatesAreKeptButDoNotMoveThePlan() throws {
+    let state = drawn(RoomDraft(corners: ScanFixture.rectangle, height: 2500))
+    let wall = MeasurementPlacement.wallLength(state.draft.walls[1].id)
+    let photo = row(state, wall, 3050, .lidarPhoto)
+    let tape = row(state, .wallLength(state.draft.walls[0].id), 3900, .tape)
+    let loaded = try reloaded(state, rows: state.measurements + [photo, tape])
+    #expect(loaded.measurements.first { $0.id == photo.id }?.length == photo.length)
+    #expect(loaded.displayed(wall)?.length == .meters(3))
+    #expect(!loaded.isConfirmed(wall))
+  }
+
+  @Test func wallsTheScanDidNotSeeAreNotCalledAScan() throws {
+    var draft = RoomDraft(corners: ScanFixture.rectangle, height: 2500)
+    draft.walls[2].isGuessed = true
+    let state = drawn(draft)
+    #expect(state.draft.walls.map { state.current(.wallLength($0.id))?.source } == [.scan, .scan, .other, .scan])
   }
 
   @Test func wallLetters() {
