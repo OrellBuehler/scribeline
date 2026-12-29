@@ -1,6 +1,6 @@
 # ScribelineUI
 
-The shared look of Scribeline: colours, spacing and SwiftUI components. It has no dependencies. Open the previews in `Gallery.swift` to see everything at once.
+The shared look of Scribeline: colours, spacing and SwiftUI components. It depends only on `ScribelineCore`. Open the previews in `Gallery.swift` to see everything at once.
 
 ## Rules
 
@@ -30,22 +30,25 @@ They work as `Color.ink` and as `.foregroundStyle(.ink)`, and adapt to dark mode
 
 | Component | Use |
 | --- | --- |
-| `DimensionValue` | A formatted number with unit, source and whether it is confirmed |
+| `DimensionValue` | What the other components show: number, unit, source and whether it is confirmed. Create it from a `MeasuredLength`, which picks the unit and rounds estimates to whole centimetres. For calculated values and quantities, pass the text yourself |
 | `DimensionHero` | The one measurement a screen is about; `isActive` while it is being measured |
 | `DimensionText`, `DimensionLine`, `SourceLabel` | Its parts, for plans and custom layouts |
 | `MeasurementRow` | A measurement in a list |
-| `StepRow` | A checklist step on the scribe line |
+| `StepRow` | A checklist step on the scribe line, with an optional dimension |
+| `StepMarker` | Its marker alone, for a project card |
 | `ProgressLine` | Progress of a project |
 | `Callout` | A safety stop or a note |
 | `.buttonStyle(.mainAction)`, `.buttonStyle(.sideAction)` | Large and quiet buttons |
 | `.mainActionBar { }` | Main action at the bottom of a screen |
 | `.card()` | A surface with padding and rounded corners |
 
-Spacing is in `Space`, corner radii in `Radius`, touch sizes in `TouchTarget`. Callers pass text that is already localised and numbers that are already formatted.
+Spacing is in `Space`, corner radii in `Radius`, touch sizes in `TouchTarget`. Text parameters are plain strings, so callers localise them.
+
+`StepRow` draws a line that continues in the next row. Stack the rows in a `VStack(spacing: 0)`, or in a `List` set `.listRowSeparator(.hidden)` and `.listRowInsets(.vertical, 0)`.
 
 ```swift
 ScrollView {
-    DimensionHero("Niche, width at the bottom", value: width)
+    DimensionHero(measured.label, value: DimensionValue(measured))
         .card()
         .padding(Space.l)
 }

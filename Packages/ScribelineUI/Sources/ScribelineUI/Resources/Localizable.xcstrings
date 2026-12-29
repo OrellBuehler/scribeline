@@ -1,16 +1,25 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
-    "%lld of %lld steps done" : { },
-    "%@ %@, confirmed, %@" : { },
-    "about %@ %@, estimated, %@" : { },
-    "Confirmed" : { },
-    "Current step" : { },
-    "Done" : { },
-    "Estimated" : { },
-    "Not measured yet" : { },
-    "Not started" : { },
-    "Waits for another step" : { }
+    "%@ %@, confirmed, %@" : {},
+    "%lld of %lld steps done" : {},
+    "about %@ %@, estimated" : {},
+    "about %@ %@, estimated, %@" : {},
+    "Confirmed" : {},
+    "Current step" : {},
+    "Done" : {},
+    "Estimated" : {},
+    "Laser" : {},
+    "Not measured yet" : {},
+    "Not started" : {},
+    "Note" : {},
+    "Other" : {},
+    "Photo" : {},
+    "Plan" : {},
+    "Room scan" : {},
+    "Stop" : {},
+    "Tape" : {},
+    "Waits for another step" : {}
   },
   "version" : "1.0"
 }
