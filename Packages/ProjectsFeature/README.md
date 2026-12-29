@@ -8,6 +8,8 @@ Projects, rooms and checklists: create a project from a template, work through i
 NavigationStack {
   ProjectsView { project in
     // Rows for the project screen, such as plans, models and the floor planner
+  } roomPlan: { shape in
+    // Drawing of the room on the card of the current project
   }
   .navigationDestination(for: Room.self) { … }
   .navigationDestination(for: StepMeasurement.self) { … }

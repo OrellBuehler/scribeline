@@ -2,22 +2,27 @@ import ScribelineStore
 import ScribelineUI
 import SwiftUI
 
-public struct ProjectsView<Links: View>: View {
+public struct ProjectsView<Links: View, RoomPlan: View>: View {
   @Fetch(ProjectOverviews(), animation: .default) private var overviews: [ProjectOverview] = []
   @State private var isCreating = false
   @State private var created: Project?
   @State private var deleting: Project?
 
   private let links: (Project) -> Links
+  private let roomPlan: (RoomShape) -> RoomPlan
 
-  public init(@ViewBuilder links: @escaping (Project) -> Links) {
+  public init(
+    @ViewBuilder links: @escaping (Project) -> Links,
+    @ViewBuilder roomPlan: @escaping (RoomShape) -> RoomPlan
+  ) {
     self.links = links
+    self.roomPlan = roomPlan
   }
 
   public var body: some View {
     List {
       if let first = overviews.first {
-        Section { row(first) { CurrentProjectCard(overview: first) } }
+        Section { row(first) { CurrentProjectCard(overview: first, roomPlan: roomPlan) } }
       }
       if overviews.count > 1 {
         Section("More projects") {
@@ -69,12 +74,6 @@ public struct ProjectsView<Links: View>: View {
   }
 }
 
-extension ProjectsView where Links == EmptyView {
-  public init() {
-    self.init { _ in EmptyView() }
-  }
-}
-
 struct StepList: Hashable {
   let projectID: Project.ID
 }
@@ -83,11 +82,18 @@ struct PhotoList: Hashable {
   let projectID: Project.ID
 }
 
-private struct CurrentProjectCard: View {
+private struct CurrentProjectCard<RoomPlan: View>: View {
   let overview: ProjectOverview
+  let roomPlan: (RoomShape) -> RoomPlan
 
   var body: some View {
     VStack(alignment: .leading, spacing: Space.m) {
+      if let shape = overview.roomShape {
+        roomPlan(shape)
+          .frame(maxWidth: .infinity)
+          .frame(height: 132)
+          .background(.canvas, in: .rect(cornerRadius: Radius.control, style: .continuous))
+      }
       VStack(alignment: .leading, spacing: Space.xs) {
         Text(overview.project.name)
           .font(.title2.bold())
