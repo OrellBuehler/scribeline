@@ -5,3 +5,5 @@ DerivedData/
 xcuserdata/
 *.xcresult
 Packages/*/Package.resolved
+Config/Local.xcconfig
+build/

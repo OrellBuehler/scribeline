@@ -6,7 +6,6 @@ public struct StoredFile: Identifiable, Hashable, Codable, Sendable {
   public let id: UUID
   public var projectID: Project.ID
   public var name: String
-  public var contentType: String
   public var byteCount: Int
   public var addedAt: Date
 
@@ -14,14 +13,12 @@ public struct StoredFile: Identifiable, Hashable, Codable, Sendable {
     id: UUID = UUID(),
     projectID: Project.ID,
     name: String,
-    contentType: String,
     byteCount: Int,
     addedAt: Date = Date()
   ) {
     self.id = id
     self.projectID = projectID
     self.name = name
-    self.contentType = contentType
     self.byteCount = byteCount
     self.addedAt = addedAt
   }

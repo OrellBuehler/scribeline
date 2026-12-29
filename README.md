@@ -18,7 +18,7 @@ Requires iOS 26. Scanning needs a device with a LiDAR sensor.
 | `Packages/ModelsFeature` | 3D models |
 | `Packages/FloorPlanner` | Floor area, cutting waste and packs |
 
-The app target only wires the packages together. Feature packages depend on Core, Store and UI, never on each other.
+`App` holds the app target and `Config` its settings. The app only wires the packages together. Feature packages depend on Core, Store and UI, never on each other.
 
 ## Conventions
 
@@ -27,8 +27,23 @@ The app target only wires the packages together. Feature packages depend on Core
 - The simulator has no LiDAR and no Bluetooth, so logic that can be tested stays out of the capture and device code.
 - No scans, plans or photos of private homes as test data. This repository is public.
 
+## Run the app
+
+Open `Scribeline.xcodeproj` in Xcode 27 and run it on an iPhone 17 simulator. The launch argument `-sampleData` starts with sample projects in a temporary database, without sync.
+
+To run it on an iPhone, create `Config/Local.xcconfig`. Git ignores this file.
+
+```
+DEVELOPMENT_TEAM = YOURTEAMID
+```
+
+iCloud sync needs a paid Apple Developer account. Without one, add an empty `CODE_SIGN_ENTITLEMENTS =` line and your own `PRODUCT_BUNDLE_IDENTIFIER`. The app then works on this device only.
+
 ## Tests
 
 ```sh
-cd Packages/ScribelineCore && swift test
+swift test --package-path Packages/ScribelineCore
+swift test --package-path Packages/ScribelineStore
 ```
+
+Both run on Linux and macOS with Swift 6.4. Linux needs `libsqlite3-dev`.

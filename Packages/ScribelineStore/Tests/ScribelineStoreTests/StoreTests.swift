@@ -1,0 +1,209 @@
+import Foundation
+import ScribelineStore
+import Testing
+
+@testable import ScribelineStore
+
+@Suite struct StoreTests {
+  let database: any DatabaseWriter
+
+  init() throws {
+    database = try appDatabase()
+    try database.write(SampleData.insert)
+  }
+
+  @Test func readsBackWhatWasStored() throws {
+    try database.read { db throws in
+      #expect(try Project.order(by: \.id).fetchAll(db) == [SampleData.floor, SampleData.wardrobe])
+      #expect(try Room.fetchAll(db) == [SampleData.livingRoom])
+      #expect(try Step.order(by: \.position).fetchAll(db) == SampleData.steps)
+      #expect(try MeasuredLength.order(by: \.id).fetchAll(db) == SampleData.measurements)
+      #expect(try StepMeasurement.order(by: \.position).fetchAll(db) == SampleData.stepMeasurements)
+    }
+  }
+
+  @Test func storesEveryRecordType() throws {
+    let projectID = SampleData.floor.id
+    let plan = Plan(
+      projectID: projectID, title: "Ground floor", fileID: UUID(), kind: .pdf, pageWidth: 595.5, pageHeight: 842,
+      scale: ScaleReference(from: PagePoint(x: 1, y: 2), to: PagePoint(x: 3, y: 4), length: .meters(1)))
+    let markup = PlanMarkup(planID: plan.id, data: Data([1, 2, 3]))
+    let pin = PlanPin(planID: plan.id, stepID: SampleData.steps[0].id, at: PagePoint(x: 10.5, y: 20))
+    let model = ModelAsset(
+      projectID: projectID, name: "Chair", originalFileIDs: [UUID(), UUID()], width: .meters(0.5), height: .meters(1),
+      depth: .meters(0.5), sourceUnit: .inches, upAxis: .z)
+    let photo = Photo(projectID: projectID, stepID: SampleData.steps[0].id, fileID: UUID(), depthFileID: UUID())
+    let part = Part(projectID: projectID, name: "Shelf", length: .meters(0.8), width: .meters(0.3), thickness: .millimeters(19))
+    let purchase = Purchase(projectID: projectID, name: "Oak planks", quantity: 12.5, unit: "m²", priceInCents: 89_900)
+    let covering = FloorCovering(
+      roomID: SampleData.livingRoom.id, boardLength: .meters(1.2), boardWidth: .millimeters(190), boardsPerPack: 8,
+      purchaseID: purchase.id)
+    try database.write { db in
+      try Plan.insert { plan }.execute(db)
+      try PlanMarkup.insert { markup }.execute(db)
+      try PlanPin.insert { pin }.execute(db)
+      try ModelAsset.insert { model }.execute(db)
+      try Photo.insert { photo }.execute(db)
+      try Part.insert { part }.execute(db)
+      try Purchase.insert { purchase }.execute(db)
+      try FloorCovering.insert { covering }.execute(db)
+
+      #expect(try Plan.find(plan.id).fetchOne(db)?.scale == plan.scale)
+      #expect(try PlanMarkup.find(plan.id).fetchOne(db) == markup)
+      #expect(try PlanPin.find(pin.id).fetchOne(db) == pin)
+      #expect(try ModelAsset.find(model.id).fetchOne(db)?.originalFileIDs == model.originalFileIDs)
+      #expect(try Photo.find(photo.id).fetchOne(db)?.depthFileID == photo.depthFileID)
+      #expect(try Part.find(part.id).fetchOne(db) == part)
+      #expect(try Purchase.find(purchase.id).fetchOne(db) == purchase)
+      #expect(try FloorCovering.find(covering.id).fetchOne(db) == covering)
+      try Purchase.find(purchase.id).delete().execute(db)
+      #expect(try FloorCovering.find(covering.id).fetchOne(db)?.purchaseID == nil)
+    }
+  }
+
+  @Test func unknownValuesFromNewerVersionsStayReadable() throws {
+    try database.write { db in
+      try db.execute(sql: #"UPDATE "projects" SET "kind" = 'stairs', "status" = 'paused'"#)
+      try db.execute(sql: #"UPDATE "measuredLengths" SET "source" = 'hologram', "measuringEdge" = 'side'"#)
+      let project = try #require(try Project.find(SampleData.floor.id).fetchOne(db))
+      #expect(project.kind == .other)
+      #expect(project.status == .planned)
+      let measurements = try MeasuredLength.fetchAll(db)
+      #expect(measurements.allSatisfy { $0.status == .estimated && $0.measuringEdge == .unknown })
+    }
+  }
+
+  @Test func filtersConfirmedMeasurements() throws {
+    try database.read { db in
+      let confirmed = try MeasuredLength.where { $0.source.in(MeasurementSource.confirmed) }.fetchAll(db)
+      #expect(confirmed == [SampleData.measurements[0]])
+    }
+  }
+
+  @Test func deletingProjectRemovesEverything() throws {
+    try database.write { db in
+      let file = try StoredFile.add(Data("photo".utf8), name: "photo.jpg", to: SampleData.floor.id, in: db)
+      try Photo.insert { Photo(projectID: SampleData.floor.id, fileID: file.id) }.execute(db)
+      try Project.find(SampleData.floor.id).delete().execute(db)
+      #expect(try Project.fetchAll(db) == [SampleData.wardrobe])
+      for table in ["rooms", "steps", "stepDependencies", "stepMeasurements", "measuredLengths", "photos", "storedFiles", "fileContents"] {
+        #expect(try Int.fetchOne(db, sql: "SELECT count(*) FROM \(table)") == 0, "\(table)")
+      }
+    }
+  }
+
+  @Test func deletingRoomKeepsStepsAndMeasurements() throws {
+    try database.write { db in
+      let scan = try StoredFile.add(Data("scan".utf8), name: "room.json", to: SampleData.floor.id, in: db)
+      let rescan = try StoredFile.add(Data("rescan".utf8), name: "room.json", to: SampleData.floor.id, in: db)
+      try Room.find(SampleData.livingRoom.id).update { $0.scanFileID = #bind(scan.id) }.execute(db)
+      try Room.find(SampleData.livingRoom.id).update { $0.scanFileID = #bind(rescan.id) }.execute(db)
+      #expect(try StoredFile.select(\.id).fetchAll(db) == [rescan.id])
+      try Room.find(SampleData.livingRoom.id).delete().execute(db)
+      #expect(try Step.fetchAll(db).allSatisfy { $0.roomID == nil })
+      #expect(try Step.fetchCount(db) == SampleData.steps.count)
+      #expect(try MeasuredLength.fetchAll(db).allSatisfy { $0.roomID == nil })
+      #expect(try StoredFile.fetchCount(db) == 0)
+    }
+  }
+
+  @Test func deletingStepRemovesItsLinksAndPhotos() throws {
+    try database.write { db in
+      let file = try StoredFile.add(Data("photo".utf8), name: "photo.jpg", to: SampleData.floor.id, in: db)
+      try Photo.insert { Photo(projectID: SampleData.floor.id, stepID: SampleData.steps[1].id, fileID: file.id) }.execute(db)
+      try Step.find(SampleData.steps[1].id).delete().execute(db)
+      #expect(try StepDependency.fetchAll(db) == [SampleData.dependencies[2]])
+      #expect(try Photo.fetchCount(db) == 0)
+      #expect(try StoredFile.fetchCount(db) == 0)
+    }
+  }
+
+  @Test func deletingMeasurementKeepsTheRequirement() throws {
+    try database.write { db in
+      try MeasuredLength.find(SampleData.measurements[0].id).delete().execute(db)
+      #expect(try StepMeasurement.fetchAll(db).allSatisfy { $0.measurementID == nil })
+      #expect(try StepMeasurement.fetchCount(db) == 2)
+    }
+  }
+
+  @Test func planFileStaysUntilItsLastPageIsDeleted() throws {
+    try database.write { db in
+      let file = try StoredFile.add(Data("pdf".utf8), name: "plan.pdf", to: SampleData.floor.id, in: db)
+      let pages = (0..<2).map {
+        Plan(projectID: SampleData.floor.id, title: "Page", fileID: file.id, kind: .pdf, pageIndex: $0, pageWidth: 1, pageHeight: 1)
+      }
+      try Plan.insert { pages }.execute(db)
+      try Plan.find(pages[0].id).delete().execute(db)
+      #expect(try StoredFile.fetchCount(db) == 1)
+      try Plan.find(pages[1].id).delete().execute(db)
+      #expect(try StoredFile.fetchCount(db) == 0)
+    }
+  }
+
+  @Test func deletingModelRemovesItsFiles() throws {
+    try database.write { db in
+      let files = try ["chair.obj", "chair.mtl", "chair.usdz", "other.pdf"].map {
+        try StoredFile.add(Data($0.utf8), name: $0, to: SampleData.floor.id, in: db)
+      }
+      let model = ModelAsset(
+        projectID: SampleData.floor.id, name: "Chair", usdzFileID: files[2].id, originalFileIDs: files[0...1].map(\.id),
+        width: .zero, height: .zero, depth: .zero)
+      try ModelAsset.insert { model }.execute(db)
+      try ModelAsset.find(model.id).delete().execute(db)
+      #expect(try StoredFile.fetchAll(db).map(\.name) == ["other.pdf"])
+    }
+  }
+
+  @Test func convertingAgainKeepsTheOriginal() throws {
+    try database.write { db in
+      let original = try StoredFile.add(Data("a".utf8), name: "chair.usdz", to: SampleData.floor.id, in: db)
+      let converted = try StoredFile.add(Data("b".utf8), name: "chair-2.usdz", to: SampleData.floor.id, in: db)
+      let model = ModelAsset(
+        projectID: SampleData.floor.id, name: "Chair", usdzFileID: original.id, originalFileIDs: [original.id],
+        width: .zero, height: .zero, depth: .zero)
+      try ModelAsset.insert { model }.execute(db)
+      try ModelAsset.find(model.id).update { $0.usdzFileID = #bind(converted.id) }.execute(db)
+      #expect(try StoredFile.fetchCount(db) == 2)
+      try ModelAsset.find(model.id).update { $0.usdzFileID = #bind(nil) }.execute(db)
+      #expect(try StoredFile.fetchAll(db).map(\.id) == [original.id])
+    }
+  }
+
+  @Test func filesComeBackAsURLs() async throws {
+    let source = URL.temporaryDirectory.appending(path: "\(UUID()).txt")
+    try Data("hello".utf8).write(to: source)
+    let file = try await database.addFile(at: source, name: "note.txt", to: SampleData.floor.id)
+    #expect(file.byteCount == 5)
+    let url = try #require(try await database.fileURL(for: file.id))
+    #expect(url.lastPathComponent == "note.txt")
+    #expect(try String(contentsOf: url, encoding: .utf8) == "hello")
+    try await database.write { db in try StoredFile.find(file.id).delete().execute(db) }
+    try await database.removeCachedFilesWithoutRecord()
+    #expect(!FileManager.default.fileExists(atPath: url.path(percentEncoded: false)))
+    #expect(try await database.fileURL(for: file.id) == nil)
+  }
+
+  @Test func fileWithoutContentIsNotAvailableYet() async throws {
+    let file = StoredFile(projectID: SampleData.floor.id, name: "photo.jpg", byteCount: 5)
+    try await database.write { db in try StoredFile.insert { file }.execute(db) }
+    #expect(try await database.fileURL(for: file.id) == nil)
+  }
+
+  @Test func namesCannotLeaveTheFolder() async throws {
+    let files = try await database.write { db in
+      try ["../../escape.txt", "textures/oak.png", ".."].map {
+        try StoredFile.add(Data(), name: $0, to: SampleData.floor.id, in: db)
+      }
+    }
+    let folder = URL.temporaryDirectory.appending(path: UUID().uuidString, directoryHint: .isDirectory)
+    let urls = try #require(try await database.copyFiles(files.map(\.id), to: folder))
+    #expect(urls.map { $0.path(percentEncoded: false).replacing(folder.path(percentEncoded: false), with: "") }
+      == ["escape.txt", "textures/oak.png", files[2].id.uuidString])
+  }
+
+  #if canImport(CloudKit)
+    @Test func schemaCanSync() throws {
+      _ = try makeSyncEngine(for: database)
+    }
+  #endif
+}
