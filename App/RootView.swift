@@ -14,6 +14,7 @@ struct RootView: View {
   @State private var path = NavigationPath()
   @State private var isShowingSettings = ProcessInfo.processInfo.arguments.contains("-settings")
   @State private var exporting: Project?
+  @State private var isPickingZIP = false
   @Dependency(\.defaultDatabase) private var database
 
   var body: some View {
@@ -31,6 +32,9 @@ struct RootView: View {
         ToolbarItem(placement: .topBarLeading) {
           Button("Settings", systemImage: "gearshape") { isShowingSettings = true }
         }
+        ToolbarItem(placement: .topBarLeading) {
+          Button("Import project", systemImage: "square.and.arrow.down") { isPickingZIP = true }
+        }
       }
       .navigationDestination(for: Destination.self, destination: view)
       .navigationDestination(for: Room.self) { room in
@@ -42,6 +46,7 @@ struct RootView: View {
     .sheet(isPresented: $isShowingSettings) { SettingsView().iCloudAlerts().tint(.ink) }
     .keepsRoomsInStep()
     .sheet(item: $exporting) { ExportView(project: $0) }
+    .importsProjects(isPicking: $isPickingZIP) { path = NavigationPath([$0]) }
     .tint(.ink)
   }
 
