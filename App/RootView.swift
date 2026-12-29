@@ -1,20 +1,88 @@
+import FloorPlanner
+import MeasurementsFeature
+import ModelsFeature
+import PlansFeature
+import ProjectsFeature
 import ScribelineStore
+import ScribelineUI
 import SwiftUI
 
 struct RootView: View {
-  @FetchAll(Project.order { $0.createdAt.desc() }) private var projects
+  @State private var path = NavigationPath()
+  @Dependency(\.defaultDatabase) private var database
 
   var body: some View {
-    NavigationStack {
-      List(projects) { project in
-        Text(project.name)
-      }
-      .overlay {
-        if projects.isEmpty {
-          ContentUnavailableView("No projects yet", systemImage: "ruler")
+    NavigationStack(path: $path) {
+      ProjectsView { ProjectLinks(project: $0) }
+        .navigationDestination(for: Destination.self, destination: view)
+        .navigationDestination(for: StepMeasurement.self) { StepMeasurementView($0) }
+    }
+    .tint(.ink)
+  }
+
+  @ViewBuilder private func view(for destination: Destination) -> some View {
+    switch destination {
+    case .measurements(let projectID):
+      MeasurementsView(projectID: projectID)
+    case .plans(let projectID):
+      PlansView(projectID: projectID) { path.append(Destination.plan($0)) }
+    case .plan(let planID):
+      PlanViewer(planID: planID, onOpenStep: open)
+    case .models(let projectID):
+      ModelsLibraryView(projectID: projectID)
+    case .floorPlanner(let roomID):
+      FloorPlannerView(roomID: roomID) { edit(roomID) }
+    }
+  }
+
+  private func open(_ stepID: Step.ID) {
+    withErrorReporting {
+      guard let step = try database.read({ try Step.find(stepID).fetchOne($0) }) else { return }
+      path.append(step)
+    }
+  }
+
+  private func edit(_ roomID: Room.ID) {
+    withErrorReporting {
+      guard let room = try database.read({ try Room.find(roomID).fetchOne($0) }) else { return }
+      path.append(room)
+    }
+  }
+}
+
+enum Destination: Hashable {
+  case measurements(Project.ID)
+  case plans(Project.ID)
+  case plan(Plan.ID)
+  case models(Project.ID)
+  case floorPlanner(Room.ID)
+}
+
+private struct ProjectLinks: View {
+  let project: Project
+  @FetchAll private var rooms: [Room]
+
+  init(project: Project) {
+    self.project = project
+    _rooms = FetchAll(Room.where { $0.projectID.eq(project.id) }.order(by: \.position))
+  }
+
+  var body: some View {
+    NavigationLink(value: Destination.measurements(project.id)) {
+      Label("Measurements", systemImage: "ruler")
+    }
+    NavigationLink(value: Destination.plans(project.id)) {
+      Label("Plans", systemImage: "map")
+    }
+    NavigationLink(value: Destination.models(project.id)) {
+      Label("3D models", systemImage: "cube")
+    }
+    if project.kind == .floor {
+      ForEach(rooms) { room in
+        NavigationLink(value: Destination.floorPlanner(room.id)) {
+          Label(rooms.count == 1 ? "Floor planner" : "Floor planner, \(room.name)", systemImage: "rectangle.split.3x3")
         }
       }
-      .navigationTitle("Projects")
     }
   }
 }

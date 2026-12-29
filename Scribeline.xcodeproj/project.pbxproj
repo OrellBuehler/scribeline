@@ -8,6 +8,12 @@
 
 /* Begin PBXBuildFile section */
 		5C81BE000000000000000015 /* ScribelineStore in Frameworks */ = {isa = PBXBuildFile; productRef = 5C81BE000000000000000014 /* ScribelineStore */; };
+		5C81BE000000000000000102 /* ScribelineUI in Frameworks */ = {isa = PBXBuildFile; productRef = 5C81BE000000000000000101 /* ScribelineUI */; };
+		5C81BE000000000000000105 /* ProjectsFeature in Frameworks */ = {isa = PBXBuildFile; productRef = 5C81BE000000000000000104 /* ProjectsFeature */; };
+		5C81BE000000000000000108 /* MeasurementsFeature in Frameworks */ = {isa = PBXBuildFile; productRef = 5C81BE000000000000000107 /* MeasurementsFeature */; };
+		5C81BE00000000000000010B /* PlansFeature in Frameworks */ = {isa = PBXBuildFile; productRef = 5C81BE00000000000000010A /* PlansFeature */; };
+		5C81BE00000000000000010E /* ModelsFeature in Frameworks */ = {isa = PBXBuildFile; productRef = 5C81BE00000000000000010D /* ModelsFeature */; };
+		5C81BE000000000000000111 /* FloorPlanner in Frameworks */ = {isa = PBXBuildFile; productRef = 5C81BE000000000000000110 /* FloorPlanner */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -25,6 +31,12 @@
 			buildActionMask = 2147483647;
 			files = (
 				5C81BE000000000000000015 /* ScribelineStore in Frameworks */,
+				5C81BE000000000000000102 /* ScribelineUI in Frameworks */,
+				5C81BE000000000000000105 /* ProjectsFeature in Frameworks */,
+				5C81BE000000000000000108 /* MeasurementsFeature in Frameworks */,
+				5C81BE00000000000000010B /* PlansFeature in Frameworks */,
+				5C81BE00000000000000010E /* ModelsFeature in Frameworks */,
+				5C81BE000000000000000111 /* FloorPlanner in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -69,6 +81,12 @@
 			name = Scribeline;
 			packageProductDependencies = (
 				5C81BE000000000000000014 /* ScribelineStore */,
+				5C81BE000000000000000101 /* ScribelineUI */,
+				5C81BE000000000000000104 /* ProjectsFeature */,
+				5C81BE000000000000000107 /* MeasurementsFeature */,
+				5C81BE00000000000000010A /* PlansFeature */,
+				5C81BE00000000000000010D /* ModelsFeature */,
+				5C81BE000000000000000110 /* FloorPlanner */,
 			);
 			productName = Scribeline;
 			productReference = 5C81BE000000000000000003 /* Scribeline.app */;
@@ -100,6 +118,12 @@
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
 				5C81BE000000000000000013 /* XCLocalSwiftPackageReference "Packages/ScribelineStore" */,
+				5C81BE000000000000000100 /* XCLocalSwiftPackageReference "Packages/ScribelineUI" */,
+				5C81BE000000000000000103 /* XCLocalSwiftPackageReference "Packages/ProjectsFeature" */,
+				5C81BE000000000000000106 /* XCLocalSwiftPackageReference "Packages/MeasurementsFeature" */,
+				5C81BE000000000000000109 /* XCLocalSwiftPackageReference "Packages/PlansFeature" */,
+				5C81BE00000000000000010C /* XCLocalSwiftPackageReference "Packages/ModelsFeature" */,
+				5C81BE00000000000000010F /* XCLocalSwiftPackageReference "Packages/FloorPlanner" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 5C81BE000000000000000004 /* Products */;
@@ -260,12 +284,60 @@
 			isa = XCLocalSwiftPackageReference;
 			relativePath = Packages/ScribelineStore;
 		};
+		5C81BE000000000000000100 /* XCLocalSwiftPackageReference "Packages/ScribelineUI" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/ScribelineUI;
+		};
+		5C81BE000000000000000103 /* XCLocalSwiftPackageReference "Packages/ProjectsFeature" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/ProjectsFeature;
+		};
+		5C81BE000000000000000106 /* XCLocalSwiftPackageReference "Packages/MeasurementsFeature" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/MeasurementsFeature;
+		};
+		5C81BE000000000000000109 /* XCLocalSwiftPackageReference "Packages/PlansFeature" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/PlansFeature;
+		};
+		5C81BE00000000000000010C /* XCLocalSwiftPackageReference "Packages/ModelsFeature" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/ModelsFeature;
+		};
+		5C81BE00000000000000010F /* XCLocalSwiftPackageReference "Packages/FloorPlanner" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/FloorPlanner;
+		};
 /* End XCLocalSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
 		5C81BE000000000000000014 /* ScribelineStore */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = ScribelineStore;
+		};
+		5C81BE000000000000000101 /* ScribelineUI */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = ScribelineUI;
+		};
+		5C81BE000000000000000104 /* ProjectsFeature */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = ProjectsFeature;
+		};
+		5C81BE000000000000000107 /* MeasurementsFeature */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = MeasurementsFeature;
+		};
+		5C81BE00000000000000010A /* PlansFeature */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = PlansFeature;
+		};
+		5C81BE00000000000000010D /* ModelsFeature */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = ModelsFeature;
+		};
+		5C81BE000000000000000110 /* FloorPlanner */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = FloorPlanner;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};
