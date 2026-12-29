@@ -29,12 +29,15 @@ jobs:
       - id: changes
         env:
           BASE: ${{ github.base_ref }}
-          LINUX: ScribelineCore ScribelineStore FloorPlanner MeasurementsFeature PlansFeature
+          LINUX: ScribelineCore ScribelineStore FloorPlanner MeasurementsFeature PlansFeature ProjectExport ShoppingFeature
         run: |
           all=$(ls -d Packages/*/ | cut -d/ -f2)
           if [ -n "$BASE" ]; then
-            changed=$(git diff --name-only "origin/$BASE...HEAD" | sed -n 's|^Packages/\([^/]*\)/.*|\1|p' | sort -u)
-            all=$(comm -12 <(sort <<< "$all") <(echo "$changed"))
+            files=$(git diff --name-only "origin/$BASE...HEAD")
+            if ! grep -qE '^(Packages/Scribeline|\.github/|Config/CloudKit|Scribeline\.xcodeproj/)' <<< "$files"; then
+              changed=$(sed -n 's|^Packages/\([^/]*\)/.*|\1|p' <<< "$files" | sort -u)
+              all=$(comm -12 <(sort <<< "$all") <(echo "$changed"))
+            fi
           fi
           packages=$(jq -Rnc '[inputs | select(. != "")]' <<< "$all")
           echo "packages=$packages" >> "$GITHUB_OUTPUT"
@@ -50,13 +53,13 @@ jobs:
         package: ${{ fromJSON(needs.changes.outputs.linux) }}
     steps:
       - uses: actions/checkout@v7
-      - run: sudo apt-get update && sudo apt-get install -y libsqlite3-dev
+      - run: sudo apt-get update && sudo apt-get install -y libsqlite3-dev zlib1g-dev
       - run: swift test --package-path Packages/${{ matrix.package }}
 
   macos:
     needs: changes
     runs-on: xcode-27
-    timeout-minutes: 60
+    timeout-minutes: 120
     env:
       DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
       DEVICE: iPhone 17
@@ -71,7 +74,11 @@ jobs:
             cd "$GITHUB_WORKSPACE/Packages/$package"
             export TEST_RUNNER_GALLERY_DIR="$GITHUB_WORKSPACE/screenshots/$package"
             mkdir -p "$TEST_RUNNER_GALLERY_DIR"
-            scheme=$(xcodebuild -list -json | jq -r --arg name "$package" '.workspace.schemes as $all | $name + "-Package" | if IN($all[]) then . else $name end')
+            scheme=$(xcodebuild -list -json | jq -r --arg name "$package" '.workspace.schemes as $all | $name + "-Package" | if IN($all[]) then . else $name end') || {
+              failed+=("$package")
+              echo "::endgroup::"
+              continue
+            }
             xcodebuild test \
               -scheme "$scheme" \
               -destination "platform=iOS Simulator,name=$DEVICE,OS=latest" \
@@ -94,6 +101,18 @@ jobs:
             -skipMacroValidation \
             CODE_SIGNING_ALLOWED=NO \
             | xcbeautify --renderer github-actions
+      - name: Build for a device
+        if: ${{ !cancelled() }}
+        run: |
+          xcodebuild build \
+            -project Scribeline.xcodeproj \
+            -scheme Scribeline \
+            -configuration Release \
+            -destination generic/platform=iOS \
+            -derivedDataPath build \
+            -skipMacroValidation \
+            CODE_SIGNING_ALLOWED=NO \
+            | xcbeautify --renderer github-actions
       - name: Launch and take screenshots
         if: ${{ !cancelled() && steps.app.outcome == 'success' }}
         run: |
@@ -107,11 +126,24 @@ jobs:
             sleep 10
             xcrun simctl io "$udid" screenshot "screenshots/$style.png"
             kill -0 "$pid"
+            pid=$(xcrun simctl launch --terminate-running-process "$udid" ch.orellbuehler.scribeline -sampleData -settings | awk '{print $2}')
+            sleep 5
+            xcrun simctl io "$udid" screenshot "screenshots/settings-$style.png"
+            kill -0 "$pid"
           done
           xcrun simctl launch --terminate-running-process "$udid" ch.orellbuehler.scribeline | awk '{print $2}' > pid
           sleep 10
           xcrun simctl io "$udid" screenshot screenshots/empty.png
           kill -0 "$(cat pid)"
+          german=(-sampleData -AppleLanguages "(de)" -AppleLocale de_CH)
+          pid=$(xcrun simctl launch --terminate-running-process "$udid" ch.orellbuehler.scribeline "${german[@]}" | awk '{print $2}')
+          sleep 10
+          xcrun simctl io "$udid" screenshot screenshots/german.png
+          kill -0 "$pid"
+          pid=$(xcrun simctl launch --terminate-running-process "$udid" ch.orellbuehler.scribeline "${german[@]}" -settings | awk '{print $2}')
+          sleep 5
+          xcrun simctl io "$udid" screenshot screenshots/settings-german.png
+          kill -0 "$pid"
       - uses: actions/upload-artifact@v7
         if: always()
         with:

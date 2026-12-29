@@ -17,19 +17,23 @@ Requires iOS 26. Scanning needs a device with a LiDAR sensor.
 | `Packages/PlansFeature` | Architectural plans |
 | `Packages/ModelsFeature` | 3D models |
 | `Packages/FloorPlanner` | Floor area, cutting waste and packs |
+| `Packages/ProjectExport` | Export of a project as a ZIP |
+| `Packages/ShoppingFeature` | Shopping list, products from shop pages and barcode scanner |
 
 `App` holds the app target and `Config` its settings. The app only wires the packages together. Feature packages depend on Core, Store and UI, never on each other.
 
 ## Conventions
 
 - Packages use `swift-tools-version: 6.2` and `platforms: [.iOS(.v26)]`, and name their library after the folder.
-- Every package has at least one test. CI finds each folder in `Packages` by itself and tests it on an iPhone simulator, in a pull request only if it changed. Pictures that a test saves to the folder in `GALLERY_DIR` are attached to the CI run.
+- Every package has at least one test. CI finds each folder in `Packages` by itself and tests it on an iPhone simulator. A pull request tests only what it changed, and everything if it touches a shared package or the project file. Pictures that a test saves to the folder in `GALLERY_DIR` are attached to the CI run.
 - The simulator has no LiDAR and no Bluetooth, so logic that can be tested stays out of the capture and device code.
+- The app speaks English and German. English texts are the keys in the code, German goes into the `Localizable.xcstrings` of the same package, or the ones in `App` for the app target. In a package, every text needs `bundle: .module`. German uses "du" and the Swiss spelling with ss.
+- Numbers, lengths, dates and prices come from formatters, never from text put together by hand.
 - No scans, plans or photos of private homes as test data. This repository is public.
 
 ## Run the app
 
-Open `Scribeline.xcodeproj` in Xcode 27 and run it on an iPhone 17 simulator. The launch argument `-sampleData` starts with sample projects in a temporary database, without sync.
+Open `Scribeline.xcodeproj` in Xcode 27 and run it on an iPhone 17 simulator. The launch argument `-sampleData` starts with sample projects in a temporary database, without sync. `-settings` opens the settings.
 
 To run it on an iPhone, create `Config/Local.xcconfig`. Git ignores this file.
 
@@ -47,3 +51,27 @@ swift test --package-path Packages/ScribelineStore
 ```
 
 Both run on Linux and macOS with Swift 6.4. Linux needs `libsqlite3-dev`.
+
+## TestFlight
+
+The workflow "TestFlight" builds the app from `main`, signs it with a certificate that Apple keeps, and uploads it. Start it by hand in the Actions tab. No Mac is needed.
+
+It needs a GitHub environment named `testflight` that only `main` may use, with these secrets:
+
+| Secret | Holds |
+| --- | --- |
+| `APPLE_TEAM_ID` | Team ID of the developer account |
+| `APP_STORE_CONNECT_KEY` | Whole content of the `.p8` file of a team key with the role Admin, first and last line included |
+| `APP_STORE_CONNECT_KEY_ID` | Key ID of that key |
+| `APP_STORE_CONNECT_ISSUER_ID` | Issuer ID of the team |
+| `CLOUDKIT_MANAGEMENT_TOKEN` | Management token from the CloudKit Console |
+
+These must exist first:
+
+- the iCloud container `iCloud.ch.orellbuehler.scribeline`
+- the App ID `ch.orellbuehler.scribeline` with push notifications and iCloud, with CloudKit support and the container assigned to it
+- the app in App Store Connect, with an internal group in TestFlight that gets new builds automatically
+
+The archive is built without a signature and gets its entitlements afterwards. Signing it right away would need a registered iPhone and would create a new development certificate on every run.
+
+Builds from TestFlight use the production environment of CloudKit. The workflow imports `Config/CloudKit.ckdb` into the development environment. After the first run, and whenever that file has changed, deploy it in the [CloudKit Console](https://icloud.developer.apple.com/) under "Deploy Schema Changes", or the new records and fields do not sync.
