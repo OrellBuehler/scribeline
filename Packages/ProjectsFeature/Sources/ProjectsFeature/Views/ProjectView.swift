@@ -3,8 +3,9 @@ import ScribelineStore
 import ScribelineUI
 import SwiftUI
 
-struct ProjectView<Links: View>: View {
+struct ProjectView<Links: View, MenuItems: View>: View {
   let links: (Project) -> Links
+  let menuItems: (Project) -> MenuItems
 
   @Fetch private var contents: ProjectContents.Value
   @Dependency(\.defaultDatabase) private var database
@@ -17,8 +18,13 @@ struct ProjectView<Links: View>: View {
   @State private var roomForm: RoomForm?
   @State private var summary: URL?
 
-  init(projectID: Project.ID, @ViewBuilder links: @escaping (Project) -> Links) {
+  init(
+    projectID: Project.ID,
+    @ViewBuilder links: @escaping (Project) -> Links,
+    @ViewBuilder menuItems: @escaping (Project) -> MenuItems
+  ) {
     self.links = links
+    self.menuItems = menuItems
     _contents = Fetch(
       wrappedValue: ProjectContents.Value(),
       ProjectContents(projectID: projectID),
@@ -33,6 +39,7 @@ struct ProjectView<Links: View>: View {
       if let project = contents.project {
         progress
         if let current = checklist.current { currentStep(current) }
+        result(of: project)
         overview(of: project)
         if !project.notes.isEmpty {
           Section("Notes") {
@@ -128,6 +135,28 @@ struct ProjectView<Links: View>: View {
     .listRowBackground(Color.surface)
   }
 
+  @ViewBuilder private func result(of project: Project) -> some View {
+    if let cover = contents.resultPhotos.first {
+      Section {
+        NavigationLink(value: PhotoList(projectID: project.id)) {
+          StoredImage(id: cover.fileID, maximumPixelSize: 1200)
+            .frame(height: 220)
+        }
+        .accessibilityLabel("Photos of the finished work")
+        .navigationLinkIndicatorVisibility(.hidden)
+      }
+      .listRowInsets(EdgeInsets())
+    } else if checklist.isComplete {
+      Section {
+        NavigationLink(value: PhotoList(projectID: project.id)) {
+          Label("Add photos of the finished work", systemImage: "camera")
+        }
+      }
+      .foregroundStyle(.ink)
+      .listRowBackground(Color.surface)
+    }
+  }
+
   private func overview(of project: Project) -> some View {
     Section {
       NavigationLink(value: StepList(projectID: project.id)) {
@@ -154,7 +183,7 @@ struct ProjectView<Links: View>: View {
       links(project)
       NavigationLink(value: PhotoList(projectID: project.id)) {
         LabeledContent {
-          Text("\(contents.photoCount)")
+          Text("\(contents.allPhotos.count)")
             .monospacedDigit()
         } label: {
           Label("Photos", systemImage: "camera")
@@ -173,6 +202,10 @@ struct ProjectView<Links: View>: View {
     } else if checklist.steps.isEmpty {
       Button("Add the first step") { isAddingStep = true }
     } else {
+      if let project = contents.project, project.archivedAt == nil {
+        Button("Move to the archive") { setArchived(true, project) }
+          .buttonStyle(.sideAction)
+      }
       Button("Show the summary", action: showSummary)
         .disabled(isPreparingSummary)
     }
@@ -182,10 +215,23 @@ struct ProjectView<Links: View>: View {
     Menu("More", systemImage: "ellipsis") {
       Button("Summary as PDF", systemImage: "doc.richtext", action: showSummary)
         .disabled(isPreparingSummary)
+      menuItems(project)
       Button("Add a room", systemImage: "plus") { roomForm = RoomForm(room: nil, projectID: project.id) }
       Button("Edit name and notes", systemImage: "pencil") { isEditing = true }
+      if project.archivedAt == nil {
+        Button("Move to the archive", systemImage: "archivebox") { setArchived(true, project) }
+      } else {
+        Button("Bring back from the archive", systemImage: "tray.and.arrow.up") { setArchived(false, project) }
+      }
       Divider()
       Button("Delete project", systemImage: "trash", role: .destructive) { deleting = project }
+    }
+  }
+
+  private func setArchived(_ isArchived: Bool, _ project: Project) {
+    withErrorReporting {
+      try database.write { try Project.setArchived(isArchived ? Date() : nil, id: project.id, in: $0) }
+      if isArchived { dismiss() }
     }
   }
 
@@ -194,7 +240,7 @@ struct ProjectView<Links: View>: View {
     Task {
       defer { isPreparingSummary = false }
       var images: [Photo.ID: UIImage] = [:]
-      for photo in contents.photos.values.joined() {
+      for photo in contents.allPhotos {
         images[photo.id] = await storedImage(photo.fileID, maximumPixelSize: 900, in: database)
       }
       withErrorReporting {

@@ -6,9 +6,19 @@ struct ProjectOverview: Equatable, Identifiable, Sendable {
   let checklist: Checklist
   let currentMeasurement: MeasuredLength?
   let roomShape: RoomShape?
+  let coverID: StoredFile.ID?
 
   var id: Project.ID { project.id }
   var status: ProjectStatus { checklist.status(of: project) }
+}
+
+extension [ProjectOverview] {
+  var open: [ProjectOverview] { filter { $0.project.archivedAt == nil } }
+
+  var archived: [ProjectOverview] {
+    filter { $0.project.archivedAt != nil }
+      .sorted { ($0.project.archivedAt ?? .distantPast) > ($1.project.archivedAt ?? .distantPast) }
+  }
 }
 
 struct ProjectOverviews: FetchKeyRequest {
@@ -22,6 +32,10 @@ struct ProjectOverviews: FetchKeyRequest {
       grouping: try Room.where { $0.shape.isNot(nil) }.order { ($0.position, $0.name) }.fetchAll(db),
       by: \.projectID
     )
+    let results = Dictionary(
+      grouping: try Photo.where(\.showsResult).order { ($0.takenAt.desc(), $0.id.desc()) }.fetchAll(db),
+      by: \.projectID
+    )
     let projects = try Project.order { $0.createdAt.desc() }.fetchAll(db)
     let overviews = try projects.map { project in
       let steps = steps[project.id] ?? []
@@ -31,7 +45,8 @@ struct ProjectOverviews: FetchKeyRequest {
         project: project,
         checklist: checklist,
         currentMeasurement: try checklist.current.flatMap { try measurement(of: $0, in: db) },
-        roomShape: (rooms.first { $0.id == checklist.current?.roomID } ?? rooms.first)?.shape
+        roomShape: (rooms.first { $0.id == checklist.current?.roomID } ?? rooms.first)?.shape,
+        coverID: results[project.id]?.first?.fileID
       )
     }
     return [ProjectStatus.active, .planned, .done].flatMap { status in overviews.filter { $0.status == status } }
