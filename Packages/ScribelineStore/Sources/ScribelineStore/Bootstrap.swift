@@ -19,7 +19,7 @@ extension DependencyValues {
       do {
         defaultSyncEngine = try makeSyncEngine(for: defaultDatabase, delegate: syncDelegate)
       } catch where context == .live {
-        Logger(subsystem: "ch.orellbuehler.scribeline", category: "Sync").error("iCloud sync is off: \(error)")
+        Logger(subsystem: "ch.orellbuehler.scribeline", category: "Sync").error("iCloud sync is off: \(String(describing: error))")
       }
     }
   }
