@@ -1,61 +1,73 @@
+import Foundation
+import ScribelineCore
+
 public struct LengthEntry: Equatable, Sendable {
-    private var typedText = ""
-    private var chosenUnit: LengthUnit
-    private let decimalSeparator: String
-    public private(set) var reading: LaserReading?
+  public struct LaserValue: Equatable, Sendable {
+    public let length: Length
+    public let edge: MeasuringEdge?
+    public let deviceName: String?
 
-    public init(tenthsOfMillimetre: Int? = nil, unit: LengthUnit, decimalSeparator: String) {
-        chosenUnit = unit
-        self.decimalSeparator = decimalSeparator
-        if let tenthsOfMillimetre {
-            typedText = unit.text(tenthsOfMillimetre: tenthsOfMillimetre, decimalSeparator: decimalSeparator)
-        }
+    public init(length: Length, edge: MeasuringEdge?, deviceName: String?) {
+      self.length = length
+      self.edge = edge
+      self.deviceName = deviceName
     }
+  }
 
-    public var text: String {
-        get { typedText }
-        set {
-            guard newValue != typedText else { return }
-            typedText = newValue
-            reading = nil
-        }
-    }
+  public enum Problem: Error, Equatable, Sendable {
+    case empty, unreadable, outOfRange
+  }
 
-    public var unit: LengthUnit {
-        get { chosenUnit }
-        set {
-            chosenUnit = newValue
-            if let reading { take(reading) }
-        }
-    }
+  public static let longest = Length.meters(1000)
 
-    public var result: Result<Int, LengthParseError> {
-        Result { () throws(LengthParseError) in
-            try LengthParser.tenthsOfMillimetre(from: typedText, defaultUnit: chosenUnit)
-        }
-    }
+  private var typedText = ""
+  private var chosenUnit: LengthUnit
+  private let locale: Locale
+  public private(set) var laserValue: LaserValue?
 
-    public mutating func take(_ reading: LaserReading) {
-        typedText = chosenUnit.text(
-            tenthsOfMillimetre: reading.tenthsOfMillimetre,
-            decimalSeparator: decimalSeparator
-        )
-        self.reading = reading
+  public init(_ length: Length? = nil, unit: LengthUnit, locale: Locale = .current) {
+    chosenUnit = unit
+    self.locale = locale
+    if let length { typedText = length.plainText(in: unit, locale: locale) }
+  }
+
+  public var text: String {
+    get { typedText }
+    set {
+      guard newValue != typedText else { return }
+      typedText = newValue
+      laserValue = nil
     }
+  }
+
+  public var unit: LengthUnit {
+    get { chosenUnit }
+    set {
+      chosenUnit = newValue
+      if let laserValue { take(laserValue) }
+    }
+  }
+
+  public var result: Result<Length, Problem> {
+    if let laserValue { return .success(laserValue.length) }
+    guard typedText.contains(where: { !$0.isWhitespace }) else { return .failure(.empty) }
+    guard let length = Length(parsing: typedText, defaultUnit: chosenUnit) else { return .failure(.unreadable) }
+    guard length > .zero, length <= Self.longest else { return .failure(.outOfRange) }
+    return .success(length)
+  }
+
+  public mutating func take(_ value: LaserValue) {
+    typedText = value.length.plainText(in: chosenUnit, locale: locale)
+    laserValue = value
+  }
+
+  mutating func forgetLaser() {
+    laserValue = nil
+  }
 }
 
-extension LengthUnit {
-    public func text(tenthsOfMillimetre: Int, decimalSeparator: String) -> String {
-        let whole = tenthsOfMillimetre / self.tenthsOfMillimetre
-        var rest = tenthsOfMillimetre % self.tenthsOfMillimetre
-        guard rest > 0 else { return "\(whole)" }
-        var step = self.tenthsOfMillimetre
-        var decimals = ""
-        while rest > 0 {
-            step /= 10
-            decimals += "\(rest / step)"
-            rest %= step
-        }
-        return "\(whole)\(decimalSeparator)\(decimals)"
-    }
+extension Length {
+  public func plainText(in unit: LengthUnit, locale: Locale = .current) -> String {
+    value(in: unit).formatted(.number.grouping(.never).precision(.fractionLength(0...4)).locale(locale))
+  }
 }

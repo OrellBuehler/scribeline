@@ -1,0 +1,124 @@
+import Foundation
+import ScribelineCore
+
+public struct MeasurementDraft: Equatable, Sendable {
+  public var label: String
+  public var note: String
+  public var roomID: Room.ID?
+  public var planID: Plan.ID?
+  public var photoID: Photo.ID?
+  public var entry: LengthEntry
+
+  private var typedSource: MeasurementSource
+  private let base: MeasuredLength
+  private let startingLength: Length?
+  private let startingSource: MeasurementSource?
+
+  public init(
+    projectID: Project.ID,
+    roomID: Room.ID? = nil,
+    planID: Plan.ID? = nil,
+    photoID: Photo.ID? = nil,
+    label: String = "",
+    unit: LengthUnit
+  ) {
+    self.init(
+      MeasuredLength(
+        projectID: projectID,
+        roomID: roomID,
+        planID: planID,
+        photoID: photoID,
+        label: label,
+        length: .zero,
+        source: .tape
+      ),
+      entry: LengthEntry(unit: unit),
+      startsEmpty: true
+    )
+  }
+
+  public init(editing measurement: MeasuredLength, unit: LengthUnit) {
+    var entry = LengthEntry(measurement.length, unit: unit)
+    if measurement.source == .laser {
+      entry.take(
+        LengthEntry.LaserValue(
+          length: measurement.length,
+          edge: measurement.measuringEdge,
+          deviceName: measurement.deviceName
+        )
+      )
+    }
+    self.init(measurement, entry: entry, startsEmpty: false)
+  }
+
+  public init(replacing measurement: MeasuredLength, unit: LengthUnit) {
+    self.init(
+      MeasuredLength(
+        projectID: measurement.projectID,
+        roomID: measurement.roomID,
+        planID: measurement.planID,
+        photoID: measurement.photoID,
+        replacesID: measurement.id,
+        label: measurement.label,
+        length: .zero,
+        source: .tape,
+        placement: measurement.placement
+      ),
+      entry: LengthEntry(unit: unit),
+      startsEmpty: true
+    )
+  }
+
+  private init(_ base: MeasuredLength, entry: LengthEntry, startsEmpty: Bool) {
+    self.base = base
+    self.entry = entry
+    label = base.label
+    note = base.note
+    roomID = base.roomID
+    planID = base.planID
+    photoID = base.photoID
+    typedSource = base.source == .laser ? .tape : base.source
+    startingLength = startsEmpty ? nil : base.length
+    startingSource = startsEmpty ? nil : base.source
+  }
+
+  public var isReplacement: Bool { base.replacesID != nil }
+
+  public var sources: [MeasurementSource] {
+    isReplacement ? MeasurementSource.confirmed : [.tape, .laser, .plan, .other]
+  }
+
+  public var source: MeasurementSource {
+    get { entry.laserValue == nil ? typedSource : .laser }
+    set {
+      guard newValue != source else { return }
+      entry.forgetLaser()
+      typedSource = newValue
+    }
+  }
+
+  public func measurement(at date: Date) -> MeasuredLength? {
+    guard case .success(let length) = entry.result else { return nil }
+    let isSameValue = length == startingLength && source == startingSource
+    var result = base
+    result.label = label.trimmingCharacters(in: .whitespacesAndNewlines)
+    result.note = note.trimmingCharacters(in: .whitespacesAndNewlines)
+    result.roomID = roomID
+    result.planID = planID
+    result.photoID = photoID
+    result.placement = placement
+    result.length = length
+    result.source = source
+    result.deviceName = entry.laserValue?.deviceName
+    result.measuringEdge = entry.laserValue?.edge
+    result.measuredAt = isSameValue ? base.measuredAt : date
+    return result
+  }
+
+  private var placement: MeasurementPlacement? {
+    switch base.placement {
+    case .pageLine: planID == base.planID && photoID == base.photoID ? base.placement : nil
+    default: roomID == base.roomID ? base.placement : nil
+    }
+  }
+}
