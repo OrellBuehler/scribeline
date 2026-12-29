@@ -72,6 +72,36 @@ struct DataTests {
     #expect(try database.read { try StepDependency.where { $0.requiredStepID.eq(steps[0].id) }.fetchCount($0) } == 0)
   }
 
+  @Test func deletingAStepPassesItsRequirementsOn() throws {
+    let project = try create(.floor)
+    let steps = try contents(project).checklist.steps
+    func step(_ title: String) throws -> Step { try #require(steps.first { $0.title == title }) }
+    let level = try step("Level and clean the subfloor")
+    let subfloor = try step("Check that the subfloor is flat, dry and firm")
+    let underlay = try step("Lay the vapour barrier and underlay")
+    let doors = try step("Shorten door frames and doors")
+    try database.write { try Step.delete(id: level.id, in: $0) }
+    let checklist = try contents(project).checklist
+    #expect(checklist.required(for: underlay.id).map(\.id) == [subfloor.id])
+    #expect(checklist.required(for: doors.id).contains(subfloor))
+    #expect(checklist.required(for: doors.id).count == 2)
+  }
+
+  @Test func addingAStepReopensAFinishedProject() throws {
+    let project = try create(.other)
+    try database.write { db in
+      let first = try Step.save(StepDraft(title: "First"), id: nil, projectID: project.id, in: db)
+      try Step.setCompleted(Date(), id: first, in: db)
+    }
+    #expect(try contents(project).project?.status == .done)
+    let second = try database.write {
+      try Step.save(StepDraft(title: "Second"), id: nil, projectID: project.id, in: $0)
+    }
+    #expect(try contents(project).project?.status == .active)
+    try database.write { try Step.delete(id: second, in: $0) }
+    #expect(try contents(project).project?.status == .done)
+  }
+
   @Test func deletingAStepDeletesItsPhotos() throws {
     let project = try create(.floor)
     let step = try contents(project).checklist.steps[0]
@@ -158,6 +188,26 @@ struct DataTests {
     try database.write { try Step.setCompleted(Date(), id: step.id, in: $0) }
     overviews = try database.read { try ProjectOverviews().fetch($0) }
     #expect(overviews.map(\.id) == [old.id, new.id])
+  }
+
+  @Test func overviewsIgnoreAnOutdatedStatus() throws {
+    let finished = try create(.floor)
+    let planned = try database.write { try Project.create(name: "Old", kind: .door, now: .distantPast, in: $0) }
+    try database.write { db in
+      try Project.find(finished.id).update { $0.status = #bind(.active) }.execute(db)
+      try Step.where { $0.projectID.eq(finished.id) }.update { $0.completedAt = #bind(Date()) }.execute(db)
+    }
+    let overviews = try database.read { try ProjectOverviews().fetch($0) }
+    #expect(overviews.map(\.id) == [planned.id, finished.id])
+    #expect(overviews.map(\.status) == [.planned, .done])
+  }
+
+  @Test func photosOfAnUnknownStepStayVisible() throws {
+    let project = try create(.floor)
+    let photo = Photo(projectID: project.id, stepID: UUID(), fileID: UUID())
+    try database.write { try Photo.insert { photo }.execute($0) }
+    #expect(try contents(project).otherPhotos.map(\.id) == [photo.id])
+    #expect(try contents(project).photos.isEmpty)
   }
 
   @Test func overviewShowsTheOnlyMeasurementOfTheCurrentStep() throws {

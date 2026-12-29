@@ -36,6 +36,7 @@ struct ProjectContents: FetchKeyRequest {
       .order { ($0.position, $0.id) }
       .fetchAll(db)
     let stepIDs = steps.map(\.id)
+    let knownStepIDs = Set(stepIDs)
     let photos = try Photo
       .where { $0.projectID.eq(projectID) }
       .order { ($0.position, $0.takenAt) }
@@ -58,8 +59,8 @@ struct ProjectContents: FetchKeyRequest {
           .fetchAll(db)
           .map { ($0.id, $0) }
       ),
-      photos: Dictionary(grouping: photos.filter { $0.stepID != nil }) { $0.stepID! },
-      otherPhotos: photos.filter { $0.stepID == nil }
+      photos: Dictionary(grouping: photos.filter { $0.stepID.map(knownStepIDs.contains) ?? false }) { $0.stepID! },
+      otherPhotos: photos.filter { !($0.stepID.map(knownStepIDs.contains) ?? false) }
     )
   }
 }

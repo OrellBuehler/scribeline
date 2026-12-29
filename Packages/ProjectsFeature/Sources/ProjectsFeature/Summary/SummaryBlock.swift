@@ -10,6 +10,7 @@ enum SummaryBlock: View {
   case photos([UIImage])
 
   static let photosPerRow = 3
+  static let photoSize: CGFloat = 150
   static let indent: CGFloat = 26
 
   static func blocks(for contents: ProjectContents.Value, images: [Photo.ID: UIImage]) -> [SummaryBlock] {
@@ -31,9 +32,13 @@ enum SummaryBlock: View {
         )
       )
       blocks += paragraphs(step.notes, isIndented: true)
-      let stepImages = (contents.photos[step.id] ?? []).compactMap { images[$0.id] }
+      let photos = contents.photos[step.id] ?? []
+      let stepImages = photos.compactMap { images[$0.id] }
       for start in stride(from: 0, to: stepImages.count, by: photosPerRow) {
         blocks.append(.photos(Array(stepImages[start..<min(start + photosPerRow, stepImages.count)])))
+      }
+      if stepImages.count < photos.count {
+        blocks.append(.paragraph("Photos missing on this device: \(photos.count - stepImages.count)", isIndented: true))
       }
     }
     return blocks
@@ -50,7 +55,7 @@ enum SummaryBlock: View {
         Text(project.name)
           .font(.system(size: 26, weight: .bold))
           .foregroundStyle(.ink)
-        Text(facts(project, rooms: rooms))
+        Text(facts(project, rooms: rooms, checklist: checklist))
           .font(.system(size: 11))
           .foregroundStyle(.inkSecondary)
         if !checklist.steps.isEmpty {
@@ -76,18 +81,19 @@ enum SummaryBlock: View {
     case let .photos(images):
       HStack(alignment: .top, spacing: 8) {
         ForEach(images.indices, id: \.self) { index in
+          let size = images[index].size
+          let scale = Self.photoSize / max(size.width, size.height)
           Image(uiImage: images[index])
             .resizable()
-            .scaledToFit()
-            .frame(maxWidth: 150, maxHeight: 150, alignment: .topLeading)
+            .frame(width: size.width * scale, height: size.height * scale)
         }
       }
       .padding(.leading, Self.indent)
     }
   }
 
-  private func facts(_ project: Project, rooms: [Room]) -> String {
-    var facts = [project.kind.title, project.status.title]
+  private func facts(_ project: Project, rooms: [Room], checklist: Checklist) -> String {
+    var facts = [project.kind.title, checklist.status(of: project).title]
     if !rooms.isEmpty { facts.append(rooms.map(\.name).formatted(.list(type: .and))) }
     facts.append("Started on \(project.createdAt.formatted(date: .long, time: .omitted))")
     return facts.joined(separator: " · ")

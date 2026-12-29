@@ -14,6 +14,11 @@ struct Checklist: Equatable, Sendable {
 
   var isComplete: Bool { !steps.isEmpty && completedCount == steps.count }
 
+  func status(of project: Project) -> ProjectStatus {
+    if isComplete { return .done }
+    return completedCount > 0 || project.status != .planned ? .active : .planned
+  }
+
   var current: Step? {
     steps.first { !$0.isDone && missing(for: $0.id).isEmpty } ?? steps.first { !$0.isDone }
   }

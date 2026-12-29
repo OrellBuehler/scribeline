@@ -76,8 +76,12 @@ private struct StoredImage: View {
       }
       .clipped()
       .task(id: id) {
-        image = await storedImage(id, maximumPixelSize: 480, in: database)
-        isMissing = image == nil
+        while !Task.isCancelled {
+          image = await storedImage(id, maximumPixelSize: 480, in: database)
+          isMissing = image == nil
+          if !isMissing { return }
+          try? await Task.sleep(for: .seconds(5))
+        }
       }
   }
 }

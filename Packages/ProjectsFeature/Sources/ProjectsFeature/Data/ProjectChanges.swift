@@ -65,17 +65,9 @@ extension Project {
   }
 
   static func updateStatus(of id: Project.ID, in db: Database) throws {
-    let steps = try Step.where { $0.projectID.eq(id) }.fetchAll(db)
-    let checklist = Checklist(steps: steps)
     guard let project = try Project.find(id).fetchOne(db) else { return }
-    let status: ProjectStatus =
-      if checklist.isComplete {
-        .done
-      } else if checklist.completedCount > 0 || project.status != .planned {
-        .active
-      } else {
-        .planned
-      }
+    let checklist = Checklist(steps: try Step.where { $0.projectID.eq(id) }.fetchAll(db))
+    let status = checklist.status(of: project)
     if status != project.status {
       try Project.find(id).update { $0.status = #bind(status) }.execute(db)
     }
@@ -101,7 +93,13 @@ extension Step {
 
   static func delete(id: Step.ID, in db: Database) throws {
     guard let step = try Step.find(id).fetchOne(db) else { return }
-    try Photo.where { $0.stepID.eq(id) }.delete().execute(db)
+    let required = try StepDependency.where { $0.stepID.eq(id) }.fetchAll(db).map(\.requiredStepID)
+    for waiting in try StepDependency.where({ $0.requiredStepID.eq(id) }).fetchAll(db) {
+      let existing = try StepDependency.where { $0.stepID.eq(waiting.stepID) }.fetchAll(db).map(\.requiredStepID)
+      for requiredID in Set(required).subtracting(existing) {
+        try StepDependency.insert { StepDependency(stepID: waiting.stepID, requiredStepID: requiredID) }.execute(db)
+      }
+    }
     try Step.find(id).delete().execute(db)
     try Project.updateStatus(of: step.projectID, in: db)
   }

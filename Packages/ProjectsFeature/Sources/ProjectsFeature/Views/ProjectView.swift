@@ -64,7 +64,14 @@ struct ProjectView<Links: View>: View {
       if let project = contents.project { ProjectEditor(project: project) }
     }
     .quickLookPreview($summary)
-    .deletesProject($deleting) { dismiss() }
+    .deletesProject($deleting)
+    .onChange(of: contents.project == nil) { _, isGone in
+      if isGone {
+        isAddingStep = false
+        isEditing = false
+        dismiss()
+      }
+    }
     .deletesRoom($deletingRoom)
     .editsRoom($roomForm)
   }

@@ -148,14 +148,13 @@ private struct ProjectRow: View {
 }
 
 extension View {
-  func deletesProject(_ project: Binding<Project?>, onDelete: @escaping () -> Void = {}) -> some View {
-    modifier(DeleteProject(project: project, onDelete: onDelete))
+  func deletesProject(_ project: Binding<Project?>) -> some View {
+    modifier(DeleteProject(project: project))
   }
 }
 
 private struct DeleteProject: ViewModifier {
   @Binding var project: Project?
-  let onDelete: () -> Void
   @Dependency(\.defaultDatabase) private var database
 
   func body(content: Content) -> some View {
@@ -165,7 +164,6 @@ private struct DeleteProject: ViewModifier {
       presenting: project
     ) { project in
       Button("Delete project", role: .destructive) {
-        onDelete()
         withErrorReporting {
           try database.write { try Project.find(project.id).delete().execute($0) }
         }

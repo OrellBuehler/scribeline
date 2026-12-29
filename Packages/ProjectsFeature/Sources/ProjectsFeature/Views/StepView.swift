@@ -10,6 +10,7 @@ struct StepView: View {
   @State private var isConfirming = false
   @State private var isEditing = false
   @State private var deleting: Step?
+  @State private var readWarnings: Set<Step.ID> = []
   @State private var completions = 0
 
   init(step: Step) {
@@ -33,13 +34,15 @@ struct StepView: View {
             Callout(.stop, title: "Stop and check first", message: warning)
           }
           requirements(of: step)
-          if !step.instructions.isEmpty {
-            Text(step.instructions)
-              .font(.title3)
-              .foregroundStyle(.ink)
-              .textSelection(.enabled)
+          if !hasToReadWarning(of: step) {
+            if !step.instructions.isEmpty {
+              Text(step.instructions)
+                .font(.title3)
+                .foregroundStyle(.ink)
+                .textSelection(.enabled)
+            }
+            measurements(of: step)
           }
-          measurements(of: step)
           StepNotes(step: step)
           if let photos = contents.photos[step.id] { PhotoGrid(photos: photos) }
         }
@@ -72,7 +75,17 @@ struct StepView: View {
     .sheet(isPresented: $isEditing) {
       if let step { StepEditor(projectID: step.projectID, step: step, contents: contents) }
     }
-    .deletesStep($deleting) { dismiss() }
+    .deletesStep($deleting)
+    .onChange(of: step == nil) { _, isGone in
+      if isGone {
+        isEditing = false
+        dismiss()
+      }
+    }
+  }
+
+  private func hasToReadWarning(of step: Step) -> Bool {
+    step.warning != nil && !step.isDone && checklist.missing(for: step.id).isEmpty && !readWarnings.contains(step.id)
   }
 
   private var title: String {
@@ -166,6 +179,8 @@ struct StepView: View {
       }
     } else if let earlier = checklist.missing(for: step.id).first {
       Button("Go to the step before") { stepID = earlier.id }
+    } else if hasToReadWarning(of: step) {
+      Button("I have read this") { withAnimation { _ = readWarnings.insert(step.id) } }
     } else {
       Button("Done") { finish(step) }
     }
@@ -185,7 +200,7 @@ struct StepView: View {
   }
 
   private func finish(_ step: Step) {
-    if step.warning == nil {
+    if step.warning == nil || readWarnings.contains(step.id) {
       setCompleted(true, step)
     } else {
       isConfirming = true
@@ -244,14 +259,13 @@ private struct StepNotes: View {
 }
 
 extension View {
-  func deletesStep(_ step: Binding<Step?>, onDelete: @escaping () -> Void = {}) -> some View {
-    modifier(DeleteStep(step: step, onDelete: onDelete))
+  func deletesStep(_ step: Binding<Step?>) -> some View {
+    modifier(DeleteStep(step: step))
   }
 }
 
 private struct DeleteStep: ViewModifier {
   @Binding var step: Step?
-  let onDelete: () -> Void
   @Dependency(\.defaultDatabase) private var database
 
   func body(content: Content) -> some View {
@@ -261,7 +275,6 @@ private struct DeleteStep: ViewModifier {
       presenting: step
     ) { step in
       Button("Delete step", role: .destructive) {
-        onDelete()
         withErrorReporting {
           try database.write { try Step.delete(id: step.id, in: $0) }
         }

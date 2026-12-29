@@ -1,5 +1,6 @@
 import PDFKit
 import ScribelineStore
+import SwiftUI
 import Testing
 import UIKit
 @testable import ProjectsFeature
@@ -29,6 +30,21 @@ struct SummaryTests {
     let document = try #require(PDFDocument(data: ProjectSummary.pdf(contents, images: [:])))
     #expect(document.pageCount > 1)
     #expect(document.string?.contains("Line 120") == true)
+  }
+
+  @Test func portraitPhotosKeepTheirSpace() throws {
+    let photo = UIGraphicsImageRenderer(size: CGSize(width: 300, height: 400)).image { $0.fill(CGRect(x: 0, y: 0, width: 300, height: 400)) }
+    let image = try #require(ImageRenderer(content: SummaryBlock.photos([photo])).uiImage)
+    #expect(image.size.height == SummaryBlock.photoSize)
+  }
+
+  @Test func mentionsPhotosThatAreMissing() throws {
+    let contents = try contents { db in
+      let photo = Photo(projectID: SampleData.floor.id, stepID: SampleData.steps[0].id, fileID: UUID())
+      try Photo.insert { photo }.execute(db)
+    }
+    let document = try #require(PDFDocument(data: ProjectSummary.pdf(contents, images: [:])))
+    #expect(document.string?.contains("Photos missing on this device") == true)
   }
 
   @Test func usesTheProjectNameForTheFile() throws {
