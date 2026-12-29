@@ -20,7 +20,7 @@ enum ModelConverter {
     root.name = "Model"
     root.transform = MDLTransform(matrix: float4x4(upAxis.rotation) * float4x4(diagonal: SIMD4(SIMD3(repeating: Float(unit.meters)), 1)))
     for case let mesh as MDLMesh in asset.childObjects(of: MDLMesh.self)
-    where mesh.vertexAttributeData(forAttributeNamed: MDLVertexAttributeNormal) == nil {
+    where source.hasExtension("stl") || mesh.vertexAttributeData(forAttributeNamed: MDLVertexAttributeNormal) == nil {
       mesh.addNormals(withAttributeNamed: MDLVertexAttributeNormal, creaseThreshold: 0.8)
     }
     for index in 0..<asset.count {

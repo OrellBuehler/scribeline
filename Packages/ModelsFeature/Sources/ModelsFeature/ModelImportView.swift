@@ -44,7 +44,7 @@ struct ModelImportView: View {
             Callout(
               .note,
               title: String(localized: "Some colours are missing", bundle: .module),
-              message: String(localized: "To keep them, select the .mtl file and its images together with the OBJ file.", bundle: .module)
+              message: String(localized: "To keep them, put the .mtl file and its images in the same folder as the OBJ file and select them together.", bundle: .module)
             )
           }
 

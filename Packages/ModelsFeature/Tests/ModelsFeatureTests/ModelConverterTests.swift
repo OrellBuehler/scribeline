@@ -1,7 +1,9 @@
 import Foundation
 import RealityKit
 import ScribelineStore
+import simd
 import Testing
+import UIKit
 @testable import ModelsFeature
 
 @MainActor
@@ -26,17 +28,51 @@ struct ModelConverterTests {
     #expect(size.formatted == "100 × 200 × 300\u{00A0}mm")
   }
 
+  @Test(arguments: sources.indices)
+  func givesEverySurfaceANormal(source: Int) async throws {
+    let folder = try BoxFiles.folder()
+    let output = folder.appending(path: "out.usdz")
+    _ = try await ModelConverter.convert(Self.sources[source](folder), unit: .millimeters, upAxis: .y, to: output)
+    let parts = try await components(in: Entity(contentsOf: output)).flatMap { $0.mesh.contents.models.flatMap { Array($0.parts) } }
+    let normals = parts.flatMap { $0.normals?.elements ?? [] }
+    #expect(!normals.isEmpty)
+    #expect(normals.allSatisfy { abs(simd_length($0) - 1) < 0.01 })
+  }
+
   @Test func keepsOBJColours() async throws {
     let folder = try BoxFiles.folder()
     let output = folder.appending(path: "out.usdz")
     _ = try await ModelConverter.convert(BoxFiles.obj(in: folder), unit: .millimeters, upAxis: .y, to: output)
-    let colours = try await materials(in: Entity(contentsOf: output)).compactMap { material -> [Int]? in
+    let colours = try await components(in: Entity(contentsOf: output)).flatMap(\.materials).compactMap { material -> [Int]? in
       guard let tint = (material as? PhysicallyBasedMaterial)?.baseColor.tint else { return nil }
       var red: CGFloat = 0, green: CGFloat = 0, blue: CGFloat = 0
       tint.getRed(&red, green: &green, blue: &blue, alpha: nil)
       return [red, green, blue].map { Int($0.rounded()) }
     }
     #expect(Set(colours) == [[1, 0, 0], [0, 0, 1]])
+  }
+
+  @Test func putsTexturesIntoTheConvertedFile() async throws {
+    let folder = try BoxFiles.folder()
+    let obj = folder.appending(path: "square.obj")
+    let mtl = folder.appending(path: "square.mtl")
+    let png = folder.appending(path: "oak.png")
+    try "mtllib square.mtl\nv 0 0 0\nv 1 0 0\nv 1 1 0\nv 0 1 0\nvt 0 0\nvt 1 0\nvt 1 1\nvt 0 1\nusemtl oak\nf 1/1 2/2 3/3 4/4\n"
+      .write(to: obj, atomically: true, encoding: .utf8)
+    try "newmtl oak\nKd 1 1 1\nmap_Kd textures\\oak.png\n".write(to: mtl, atomically: true, encoding: .utf8)
+    let image = UIGraphicsImageRenderer(size: CGSize(width: 8, height: 8)).pngData {
+      UIColor.red.setFill()
+      $0.fill(CGRect(x: 0, y: 0, width: 8, height: 8))
+    }
+    try image.write(to: png)
+
+    let picked = try await PickedModel.copy([obj, mtl, png])
+    #expect(!picked.hasMissingFiles)
+    let output = folder.appending(path: "out.usdz")
+    _ = try await ModelConverter.convert(picked.source, unit: .meters, upAxis: .y, to: output)
+    picked.discard()
+    let material = try await components(in: Entity(contentsOf: output)).first?.materials.first as? PhysicallyBasedMaterial
+    #expect(material?.baseColor.texture != nil)
   }
 
   @Test func rejectsFilesWithoutAShape() async throws {
@@ -48,7 +84,7 @@ struct ModelConverterTests {
     }
   }
 
-  private func materials(in entity: Entity) -> [any RealityKit.Material] {
-    (entity.components[ModelComponent.self]?.materials ?? []) + entity.children.flatMap { materials(in: $0) }
+  private func components(in entity: Entity) -> [ModelComponent] {
+    [entity.components[ModelComponent.self]].compactMap { $0 } + entity.children.flatMap { components(in: $0) }
   }
 }

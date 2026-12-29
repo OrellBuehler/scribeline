@@ -1,3 +1,4 @@
+#if !targetEnvironment(simulator)
 import ARKit
 import RealityKit
 import ScribelineUI
@@ -49,11 +50,15 @@ struct RoomPlacementView: View {
       }
       .multilineTextAlignment(.center)
       .accessibilityElement(children: .combine)
-      if !room.isPlaced {
-        Button { room.placeInCenter() } label: { Text("Place it here", bundle: .module) }
-          .buttonStyle(.mainAction)
-          .disabled(!room.isLoaded)
+      Button { room.placeInCenter() } label: {
+        if room.isPlaced {
+          Text("Move it here", bundle: .module)
+        } else {
+          Text("Place it here", bundle: .module)
+        }
       }
+      .buttonStyle(room.isPlaced ? .sideAction : .mainAction)
+      .disabled(!room.isLoaded)
     }
     .padding(Space.l)
     .frame(maxWidth: .infinity)
@@ -62,10 +67,10 @@ struct RoomPlacementView: View {
   }
 
   private var hint: Text {
-    if room.isPlaced {
-      Text("Drag to move it, twist with two fingers to turn it", bundle: .module)
-    } else if room.isFloorMissing {
+    if room.isFloorMissing {
       Text("No floor found there yet. Move the iPhone slowly over the floor and try again.", bundle: .module)
+    } else if room.isPlaced {
+      Text("Drag to move it, twist with two fingers to turn it", bundle: .module)
     } else {
       Text("Point the camera at the floor where \(name) should stand", bundle: .module)
     }
@@ -86,3 +91,4 @@ private struct RoomCamera: UIViewRepresentable {
     view.session.pause()
   }
 }
+#endif

@@ -15,19 +15,52 @@ struct PickedModelTests {
     return url
   }
 
-  @Test func putsTexturesWhereTheMaterialFileExpectsThem() async throws {
+  @Test func findsTexturesWhereverTheMaterialFilePointsTo() async throws {
+    let mtl = """
+      newmtl Küche
+      map_Kd -s 1 1 1 -clamp on ./Textures/Wood/oak.png\r
+        map_Kd ..\\handle.jpg
+      bump -bm 0.5 C:\\My Textures\\my oak.png
+      map_Ks /Users/x/Griffstück.png
+
+      """
+    let obj = "# exported\nmtllib C:\\old\\wardrobe.mtl\nusemtl Küche\nv 0 0 0\n"
     let picked = try await PickedModel.copy([
       file("oak.PNG", "oak"),
       file("handle.jpg", "handle"),
-      file("wardrobe.mtl", "newmtl oak\nmap_Kd -s 1 1 1 ./Textures/Wood/oak.png\nmap_Kd handle.jpg\r\nmap_Kd ../secret.png\n"),
-      file("wardrobe.obj", "mtllib wardrobe.mtl\nv 0 0 0\n"),
-      file("secret.png", "secret"),
+      file("my oak.png", "bump"),
+      file("Griffstück.png", "shine"),
+      file("wardrobe.mtl", mtl),
+      file("wardrobe.obj", obj),
     ])
-    #expect(picked.names == ["wardrobe.obj", "wardrobe.mtl", "Textures/Wood/oak.png", "handle.jpg", "secret.png"])
+    #expect(picked.names == ["wardrobe.obj", "oak.PNG", "handle.jpg", "my oak.png", "Griffstück.png", "wardrobe.mtl"])
     #expect(!picked.hasMissingFiles)
-    for name in picked.names {
-      #expect(FileManager.default.fileExists(atPath: picked.folder.appending(path: name).path))
-    }
+    #expect(try String(contentsOf: picked.model, encoding: .utf8) == obj)
+    #expect(try String(contentsOf: picked.folder.appending(path: "wardrobe.mtl"), encoding: .utf8) == mtl)
+
+    let source = picked.source.deletingLastPathComponent()
+    #expect(
+      try String(contentsOf: picked.source, encoding: .utf8)
+        == "mtllib materials.mtl\n# exported\nusemtl Küche\nv 0 0 0\n")
+    #expect(
+      try String(contentsOf: source.appending(path: "materials.mtl"), encoding: .utf8) == """
+        newmtl Küche
+        map_Kd -s 1 1 1 -clamp on texture0.png
+          map_Kd texture1.jpg
+        bump -bm 0.5 texture2.png
+        map_Ks texture3.png
+
+        """)
+    #expect(try String(contentsOf: source.appending(path: "texture2.png"), encoding: .utf8) == "bump")
+  }
+
+  @Test func keepsEveryLineOfALongFile() async throws {
+    let vertices = (0..<20_000).map { "v \($0) 0 0" }
+    let picked = try await PickedModel.copy([
+      file("long.obj", (["mtllib long.mtl"] + vertices).joined(separator: "\n")), file("long.mtl", "newmtl a\n"),
+    ])
+    let lines = try String(contentsOf: picked.source, encoding: .utf8).split(separator: "\n")
+    #expect(lines.map(String.init) == ["mtllib materials.mtl"] + vertices)
   }
 
   @Test func noticesMissingMaterials() async throws {

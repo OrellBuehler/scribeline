@@ -23,11 +23,11 @@ final class ModelImportDraft: Identifiable {
     let guess: ModelUnit
     let preview: Entity
     if picked.needsConversion {
-      extents = try await ModelConverter.rawExtents(of: picked.model)
+      extents = try await ModelConverter.rawExtents(of: picked.source)
       guess = .guess(for: extents)
       let file = picked.folder.appending(path: "preview.usdz")
       try? FileManager.default.removeItem(at: file)
-      _ = try await ModelConverter.convert(picked.model, unit: guess, upAxis: .y, to: file)
+      _ = try await ModelConverter.convert(picked.source, unit: guess, upAxis: .y, to: file)
       preview = try await Entity(contentsOf: file)
     } else {
       preview = try await Entity(contentsOf: picked.model)
@@ -59,7 +59,7 @@ final class ModelImportDraft: Identifiable {
       try? FileManager.default.removeItem(at: folder)
       try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
       usdz = folder.appending(path: "\(fileName).usdz")
-      size = try await ModelConverter.convert(picked.model, unit: unit, upAxis: upAxis, to: usdz)
+      size = try await ModelConverter.convert(picked.source, unit: unit, upAxis: upAxis, to: usdz)
     }
     return ImportedModel(
       name: trimmed.isEmpty ? fileName : trimmed,

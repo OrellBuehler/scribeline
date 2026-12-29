@@ -1,3 +1,4 @@
+#if !targetEnvironment(simulator)
 import ARKit
 import Observation
 import RealityKit
@@ -49,24 +50,13 @@ final class RoomScene: NSObject {
   func load(_ file: URL) async {
     do {
       let content = try await Entity(contentsOf: file)
-      let model = Self.standing(content)
+      let model = ModelEntity.standing(content)
       view.installGestures([.translation, .rotation], for: model)
       self.model = model
       isLoaded = true
     } catch {
       problem = .unreadable
     }
-  }
-
-  static func standing(_ content: Entity) -> ModelEntity {
-    let bounds = content.visualBounds(relativeTo: nil)
-    content.position -= [bounds.center.x, bounds.min.y, bounds.center.z]
-    let model = ModelEntity()
-    model.addChild(content)
-    let box = ShapeResource.generateBox(size: bounds.extents)
-      .offsetBy(translation: [0, bounds.extents.y / 2, 0])
-    model.collision = CollisionComponent(shapes: [box])
-    return model
   }
 
   func placeInCenter() {
@@ -109,3 +99,4 @@ extension RoomScene: ARSessionDelegate {
     }
   }
 }
+#endif
