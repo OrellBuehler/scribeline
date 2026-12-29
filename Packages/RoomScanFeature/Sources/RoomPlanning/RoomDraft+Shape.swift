@@ -7,9 +7,21 @@ extension Length {
   }
 }
 
+extension RoomShape {
+  fileprivate var lengths: [Length] {
+    walls.flatMap { wall in
+      [wall.start.x, wall.start.y, wall.startHeight, wall.endHeight] + wall.heightBreaks.flatMap { [$0.offset, $0.height] }
+    } + openings.flatMap { [$0.offset, $0.width, $0.height, $0.sillHeight] }
+  }
+}
+
 extension RoomDraft {
+  static let mostWalls = 1000
+
   public init?(shape: RoomShape) {
-    guard shape.walls.count > 2 else { return nil }
+    let greatest = Self.greatestLength * Double(Self.mostWalls)
+    guard (3...Self.mostWalls).contains(shape.walls.count), shape.lengths.allSatisfy({ abs($0.millimeters) <= greatest })
+    else { return nil }
     let openings = Dictionary(grouping: shape.openings, by: \.wallID)
     self.init(
       corners: shape.walls.map { Vec2($0.start.x.millimeters, $0.start.y.millimeters) },

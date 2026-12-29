@@ -66,7 +66,7 @@ public struct RoomPlanState: Hashable, Sendable {
         guard let same = rows[row.id] else { return false }
         return row.source == same.source && row.placement == same.placement && row.label == same.label
           && row.replacesID == same.replacesID
-          && abs(row.length.rawValue - same.length.rawValue) <= (row.status == .confirmed ? 0 : 10)
+          && abs(row.length.millimeters - same.length.millimeters) <= (row.status == .confirmed ? 0 : 1)
       }
   }
 
@@ -195,6 +195,7 @@ public struct RoomPlanState: Hashable, Sendable {
   private mutating func apply(
     _ placement: MeasurementPlacement, _ value: Double, tolerance: Double = 1e-6
   ) throws(RoomEditError) {
+    guard value <= RoomDraft.greatestLength else { throw .tooLarge }
     switch placement {
     case .wallLength(let id):
       if let i = draft.index(of: id) { try draft.setLength(value, of: i, tolerance: tolerance) }
@@ -246,7 +247,8 @@ public struct RoomPlanState: Hashable, Sendable {
       .sorted { (isDrawn($0) ? 0 : 1, $0.measuredAt, $0.id.uuidString) < (isDrawn($1) ? 0 : 1, $1.measuredAt, $1.id.uuidString) }
 
     let lengths = confirmed.filter {
-      if case .wallLength = $0.placement { true } else { false }
+      guard case .wallLength = $0.placement else { return false }
+      return (RoomDraft.minimumLength...RoomDraft.greatestLength).contains($0.length.millimeters)
     }
     var together = draft
     for row in lengths {
@@ -305,7 +307,7 @@ public struct RoomPlanState: Hashable, Sendable {
       }
       guard follows(row), let i = measurements.firstIndex(where: { $0.id == row.id }) else { continue }
       let length = Length(roundingMillimeters: value)
-      guard abs(row.length.rawValue - length.rawValue) > (isLoading ? 2 : 0) else { continue }
+      guard abs(row.length.millimeters - length.millimeters) > (isLoading ? 0.25 : 0) else { continue }
       measurements[i].length = length
       measurements[i].measuredAt = date
       if let source { measurements[i].source = source }

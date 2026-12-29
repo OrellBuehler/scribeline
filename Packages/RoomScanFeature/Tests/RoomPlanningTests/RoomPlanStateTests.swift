@@ -341,6 +341,42 @@ import Testing
     }
   }
 
+  @Test func importedNonsenseDoesNotCrash() throws {
+    let state = try scanned()
+    let extremes = [Int.min, Int.min + 1, -1, 0, 1, Int.max - 1, Int.max]
+    for value in extremes {
+      let length = Length(rawValue: value)
+      var rows = state.measurements
+      for i in rows.indices { rows[i].length = length }
+      let placements: [MeasurementPlacement] = [
+        .ceilingHeight, .wallLength(state.draft.walls[0].id), .wallEndHeight(state.draft.walls[1].id),
+      ]
+      let taped = placements.map { placement in
+        var row = row(state, placement, 0, .tape)
+        row.length = length
+        return row
+      }
+      let loaded = try reloaded(state, rows: rows + taped)
+      #expect(Set(loaded.conflicts.keys) == Set(placements))
+      #expect(loaded.draft.isClose(to: state.draft))
+      _ = loaded.isSame(as: state)
+      try expectHonest(loaded, "\(value)")
+
+      var shape = state.draft.shape
+      shape.walls[1].start.x = length
+      _ = RoomDraft(shape: shape)
+      shape.walls[1].startHeight = length
+      shape.walls[2].heightBreaks = [WallHeight(offset: length, height: length)]
+      if abs(Double(value)) > 1 { #expect(RoomDraft(shape: shape) == nil) }
+    }
+    let far = try reloaded(state, rows: state.measurements + [row(state, .wallLength(state.draft.walls[0].id), 999_000, .tape)])
+    #expect(far.conflicts.isEmpty)
+    #expect(RoomDraft(shape: far.draft.shape) != nil)
+    var shape = state.draft.shape
+    shape.walls = Array(repeating: shape.walls, count: 400).flatMap(\.self)
+    #expect(RoomDraft(shape: shape) == nil)
+  }
+
   @Test func confirmedValuesStayTrueThroughAnyEdit() throws {
     for seed in 0..<60 {
       var generator = SeededGenerator(state: UInt64(seed))

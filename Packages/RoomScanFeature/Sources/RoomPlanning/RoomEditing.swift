@@ -6,6 +6,7 @@ public enum RoomEditError: Error, Hashable, Sendable {
   case openingDoesNotFit(UUID)
   case openingsOverlap
   case tooSmall
+  case tooLarge
   case tooFewCorners
 }
 
@@ -15,6 +16,7 @@ public enum WallEnd: Sendable {
 
 extension RoomDraft {
   public static let minimumLength = 10.0
+  static let greatestLength = 1_000_000.0
   static let tolerance = 0.2
 
   @discardableResult
