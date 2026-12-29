@@ -14,7 +14,7 @@ struct RootView: View {
 
   var body: some View {
     NavigationStack(path: $path) {
-      ProjectsView { ProjectLinks(project: $0) }
+      ProjectsView { ProjectLinks(project: $0) } roomPlan: { PlanThumbnail($0) }
         .navigationDestination(for: Destination.self, destination: view)
         .navigationDestination(for: Room.self) { room in
           RoomPlanScreen(roomID: room.id) { MeasureAgainView($0) }
