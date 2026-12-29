@@ -11,7 +11,7 @@ struct GalleryRenderTests {
     let size: DynamicTypeSize
   }
 
-  static let variants = [
+  nonisolated static let variants = [
     Variant(name: "light", scheme: .light, size: .large),
     Variant(name: "dark", scheme: .dark, size: .large),
     Variant(name: "large-text", scheme: .light, size: .accessibility2),
