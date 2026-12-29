@@ -83,6 +83,51 @@ import Testing
     }
   }
 
+  @Test func aConfirmedPhotoLengthStaysOnItsLine() throws {
+    let estimate = MeasuredLength(
+      projectID: SampleData.floor.id,
+      roomID: scanned.roomID,
+      photoID: UUID(),
+      label: "Window sill",
+      length: .meters(1.21),
+      source: .lidarPhoto,
+      placement: .pageLine(from: PagePoint(x: 10, y: 20), to: PagePoint(x: 300, y: 20))
+    )
+    try database.write { try MeasuredLength.insert { estimate }.execute($0) }
+    var draft = MeasurementDraft(replacing: estimate, unit: .millimeters)
+    #expect(!draft.canChooseRoom)
+    #expect(!draft.canChoosePhoto)
+    #expect(!draft.canChoosePlan)
+    draft.entry.text = "1204"
+    let all = try save(draft)
+    let confirmed = try #require(all.first { $0.id == draft.id })
+    #expect(confirmed.replacesID == estimate.id)
+    #expect(confirmed.photoID == estimate.photoID)
+    #expect(confirmed.roomID == estimate.roomID)
+    #expect(confirmed.label == estimate.label)
+    #expect(confirmed.placement == estimate.placement)
+    #expect(confirmed.source == .tape)
+    #expect(!MeasurementDraft(editing: confirmed, unit: .millimeters).canChoosePhoto)
+  }
+
+  @Test func aLineBelongsToOnePage() {
+    let line = MeasurementPlacement.pageLine(from: PagePoint(x: 0, y: 0), to: PagePoint(x: 1, y: 1))
+    let onPlan = MeasuredLength(
+      projectID: UUID(), planID: UUID(), length: .meters(2), source: .plan, placement: line
+    )
+    let edited = MeasurementDraft(editing: onPlan, unit: .meters)
+    #expect(edited.canChoosePlan)
+    #expect(!edited.canChoosePhoto)
+    let replacement = MeasurementDraft(replacing: onPlan, unit: .meters)
+    #expect(!replacement.canChoosePlan)
+    #expect(!replacement.canChoosePhoto)
+  }
+
+  @Test func aLengthWithoutAPlaceCanGoAnywhere() {
+    let draft = MeasurementDraft(projectID: UUID(), unit: .meters)
+    #expect(draft.canChooseRoom && draft.canChoosePlan && draft.canChoosePhoto)
+  }
+
   @Test func nothingIsSavedWithoutALength() throws {
     let draft = MeasurementDraft(projectID: SampleData.floor.id, unit: .millimeters)
     let picture = NewPhoto(data: Data("picture".utf8), name: "niche.jpg")
