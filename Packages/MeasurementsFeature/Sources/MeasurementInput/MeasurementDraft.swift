@@ -10,7 +10,7 @@ public struct MeasurementDraft: Identifiable, Equatable, Sendable {
   public var entry: LengthEntry
 
   private var typedSource: MeasurementSource
-  private let base: MeasuredLength
+  let base: MeasuredLength
   let original: MeasuredLength?
   public let replaced: MeasuredLength?
 
@@ -82,6 +82,12 @@ public struct MeasurementDraft: Identifiable, Equatable, Sendable {
 
   public var isNew: Bool { original == nil }
 
+  public var canChooseRoom: Bool { canChoose(base.roomID) }
+  public var canChoosePlan: Bool { canChoose(base.planID) }
+  public var canChoosePhoto: Bool { canChoose(base.photoID) }
+
+  private func canChoose(_ id: UUID?) -> Bool { base.replacesID == nil || id == nil }
+
   public var sources: [MeasurementSource] {
     let typed: [MeasurementSource] = [.tape, .laser, .plan, .other]
     if let original { return typed.filter { $0.status == original.status } }
@@ -117,7 +123,12 @@ public struct MeasurementDraft: Identifiable, Equatable, Sendable {
 
   private var placement: MeasurementPlacement? {
     switch base.placement {
-    case .pageLine: planID == base.planID && photoID == base.photoID ? base.placement : nil
+    case .pageLine:
+      if base.planID == nil {
+        photoID == base.photoID ? base.placement : nil
+      } else {
+        planID == base.planID ? base.placement : nil
+      }
     default: roomID == base.roomID ? base.placement : nil
     }
   }

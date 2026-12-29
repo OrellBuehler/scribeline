@@ -30,7 +30,7 @@ extension MeasurementDraft {
       )
       try Photo.insert { photo }.execute(db)
       measurement.photoID = photo.id
-      if case .pageLine = measurement.placement, planID == nil { measurement.placement = nil }
+      if case .pageLine = measurement.placement, base.planID == nil { measurement.placement = nil }
     }
     if let original {
       try measurement.saveChanges(from: original, in: db)

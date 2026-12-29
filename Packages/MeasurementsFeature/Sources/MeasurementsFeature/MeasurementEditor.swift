@@ -35,7 +35,9 @@ struct MeasurementEditor: View {
         VStack(alignment: .leading, spacing: Space.l) {
           LengthCard(draft: $draft, laser: laser, focus: $focus)
           details.card()
-          attachments.card()
+          if showsRooms || showsPlans || draft.canChoosePhoto {
+            attachments.card()
+          }
         }
         .padding(Space.l)
       }
@@ -121,52 +123,61 @@ struct MeasurementEditor: View {
       : String(localized: "Estimated. Measure again before you cut.", bundle: .module)
   }
 
+  private var showsRooms: Bool { draft.canChooseRoom && !project.rooms.isEmpty }
+  private var showsPlans: Bool { draft.canChoosePlan && !project.plans.isEmpty }
+
   private var attachments: some View {
     VStack(alignment: .leading, spacing: Space.m) {
-      if !project.rooms.isEmpty {
+      if showsRooms {
         AttachmentPicker(
           title: String(localized: "Room", bundle: .module),
           selection: $draft.roomID,
           options: project.rooms.map { ($0.id, $0.name) }
         )
       }
-      if !project.plans.isEmpty {
+      if showsPlans {
         AttachmentPicker(
           title: String(localized: "Plan", bundle: .module),
           selection: $draft.planID,
           options: project.plans.map { ($0.id, $0.title) }
         )
       }
-      if !project.photos.isEmpty, newPhoto == nil {
-        AttachmentPicker(
-          title: String(localized: "Photo", bundle: .module),
-          selection: $draft.photoID,
-          options: project.photos.map { ($0.id, $0.title) }
-        )
+      if draft.canChoosePhoto {
+        photoChoice
       }
-      if let preview {
-        Image(uiImage: preview)
-          .resizable()
-          .scaledToFit()
-          .frame(maxWidth: .infinity, maxHeight: 240)
-          .clipShape(.rect(cornerRadius: Radius.control, style: .continuous))
-          .accessibilityLabel(Text("Photo", bundle: .module))
-        Button {
-          pickedPhoto = nil
-          newPhoto = nil
-          preview = nil
-        } label: {
-          Text("Remove photo", bundle: .module)
-        }
-        .buttonStyle(.sideAction)
-      } else if isLoadingPhoto {
-        ProgressView().frame(maxWidth: .infinity, minHeight: TouchTarget.minimum)
-      } else {
-        PhotosPicker(selection: $pickedPhoto, matching: .images) {
-          Label { Text("Add a photo", bundle: .module) } icon: { Image(systemName: "photo") }
-        }
-        .buttonStyle(.sideAction)
+    }
+  }
+
+  @ViewBuilder private var photoChoice: some View {
+    if !project.photos.isEmpty, newPhoto == nil {
+      AttachmentPicker(
+        title: String(localized: "Photo", bundle: .module),
+        selection: $draft.photoID,
+        options: project.photos.map { ($0.id, $0.title) }
+      )
+    }
+    if let preview {
+      Image(uiImage: preview)
+        .resizable()
+        .scaledToFit()
+        .frame(maxWidth: .infinity, maxHeight: 240)
+        .clipShape(.rect(cornerRadius: Radius.control, style: .continuous))
+        .accessibilityLabel(Text("Photo", bundle: .module))
+      Button {
+        pickedPhoto = nil
+        newPhoto = nil
+        preview = nil
+      } label: {
+        Text("Remove photo", bundle: .module)
       }
+      .buttonStyle(.sideAction)
+    } else if isLoadingPhoto {
+      ProgressView().frame(maxWidth: .infinity, minHeight: TouchTarget.minimum)
+    } else {
+      PhotosPicker(selection: $pickedPhoto, matching: .images) {
+        Label { Text("Add a photo", bundle: .module) } icon: { Image(systemName: "photo") }
+      }
+      .buttonStyle(.sideAction)
     }
   }
 
