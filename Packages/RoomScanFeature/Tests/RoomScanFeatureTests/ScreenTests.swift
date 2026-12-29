@@ -17,9 +17,11 @@ import Testing
       $0.defaultDatabase = database
     } operation: {
       let state = try #require(try await database.read { try RoomPlanStore.load(SampleData.livingRoom.id, in: $0) })
+      let planned = RoomPlanScreen(roomID: SampleData.livingRoom.id) { _ in EmptyView() }
+      let unplanned = RoomPlanScreen(roomID: empty.id) { _ in EmptyView() }
       let screens: [(String, AnyView)] = [
-        ("room", AnyView(NavigationStack { RoomPlanScreen(roomID: SampleData.livingRoom.id) { _ in EmptyView() } })),
-        ("empty", AnyView(NavigationStack { RoomPlanScreen(roomID: empty.id) { _ in EmptyView() } })),
+        ("room", AnyView(NavigationStack { planned })),
+        ("empty", AnyView(NavigationStack { unplanned })),
         ("editor", AnyView(RoomEditor(model: model(state, .wall(state.draft.walls[1].id))) { _ in AnyView(EmptyView()) })),
         ("editor-door", AnyView(RoomEditor(model: model(state, .opening(state.draft.walls[5].openings[0].id))) { _ in AnyView(EmptyView()) })),
         ("draw", AnyView(DrawRoomScreen(room: empty))),
@@ -31,7 +33,7 @@ import Testing
       for (name, screen) in screens {
         for scheme in [ColorScheme.light, .dark] {
           let image = try await render(screen, scheme: scheme)
-          if let folder = ProcessInfo.processInfo.environment["SCREENS_DIR"] {
+          if let folder = ProcessInfo.processInfo.environment["GALLERY_DIR"] {
             let file = URL(filePath: folder).appending(path: "\(name)-\(scheme == .dark ? "dark" : "light").png")
             try #require(image.pngData()).write(to: file)
           }
