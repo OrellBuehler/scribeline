@@ -32,21 +32,27 @@ struct ShoppingListTests {
     let packs = Purchase(projectID: projectID, name: "Oak", quantity: 6, unit: "packs")
     try database.write { db in
       try Purchase.insert { packs }.execute(db)
-      try Purchase.checkOff(packs.id, amount: 4, in: db)
+      try Purchase.buy(4, of: packs.id, in: db)
       var stored = try #require(try Purchase.find(packs.id).fetchOne(db))
       #expect(stored.remainingQuantity == 2)
       #expect(!stored.isPurchased)
 
-      try Purchase.checkOff(packs.id, in: db)
+      try Purchase.toggle(packs.id, in: db)
+      #expect(try Purchase.find(packs.id).fetchOne(db)?.isPurchased == true)
+      #expect(try Purchase.find(packs.id).fetchOne(db)?.boughtQuantity == 6)
+      try Purchase.toggle(packs.id, in: db)
+      #expect(try Purchase.find(packs.id).fetchOne(db)?.remainingQuantity == 2)
+
+      try Purchase.buy(2, of: packs.id, in: db)
       stored = try #require(try Purchase.find(packs.id).fetchOne(db))
       #expect(stored.remainingQuantity == 0)
       #expect(stored.isPurchased)
       #expect(stored.purchasedQuantity == 6)
 
-      try Purchase.checkOff(packs.id, amount: 3, in: db)
+      try Purchase.buy(3, of: packs.id, in: db)
       #expect(try Purchase.find(packs.id).fetchOne(db)?.purchasedQuantity == 6)
 
-      try Purchase.putBack(packs.id, in: db)
+      try Purchase.toggle(packs.id, in: db)
       stored = try #require(try Purchase.find(packs.id).fetchOne(db))
       #expect(stored.remainingQuantity == 6)
     }
@@ -56,15 +62,15 @@ struct ShoppingListTests {
     let glue = Purchase(projectID: projectID, name: "Glue", quantity: 0.3, unit: "kg")
     try database.write { db in
       try Purchase.insert { glue }.execute(db)
-      for _ in 0..<3 { try Purchase.checkOff(glue.id, amount: 0.1, in: db) }
+      for _ in 0..<3 { try Purchase.buy(0.1, of: glue.id, in: db) }
       #expect(try Purchase.find(glue.id).fetchOne(db)?.isPurchased == true)
-      try Purchase.putBack(glue.id, in: db)
-      try Purchase.checkOff(glue.id, amount: 1, in: db)
+      try Purchase.toggle(glue.id, in: db)
+      try Purchase.buy(1, of: glue.id, in: db)
       #expect(try Purchase.find(glue.id).fetchOne(db)?.purchasedQuantity == 1)
     }
   }
 
-  @Test(arguments: [("2", 2.0), ("2,5", 2.5), (" 0.75 ", 0.75), ("100000", 100_000)])
+  @Test(arguments: [("2", 2.0), ("2,5", 2.5), (" 0.75 ", 0.75), ("١٫٥", 1.5), ("100000", 100_000)])
   func amounts(text: String, amount: Double) {
     #expect(Amount.parse(text) == amount)
   }

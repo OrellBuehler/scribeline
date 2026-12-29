@@ -48,11 +48,36 @@ struct PageReaderTests {
     #expect(content.codes == codes)
   }
 
+  @Test(arguments: [("https://shop.example/paint?color=2", ["2"], "20"), ("https://shop.example/paint", [], nil)])
+  func picksTheOfferOfTheShownVariant(address: String, codes: [String], price: String?) async throws {
+    let content = try await read(
+      data(
+        """
+        {"@type":"Product","name":"Paint","offers":[
+        {"url":"https://shop.example/paint?color=1","gtin13":"1","price":10},
+        {"url":"https://shop.example/paint?color=2","gtin13":"2","price":20}]}
+        """), at: address)
+    #expect(content.name == "Paint")
+    #expect(content.codes == codes)
+    #expect(content.price == price)
+  }
+
+  @Test func ignoresOtherProducts() async throws {
+    let related = data("{\"@type\":\"Product\",\"name\":\"Wood glue\",\"gtin\":\"1\"}")
+    let main = data("{\"@type\":\"Product\",\"name\":\"Parquet glue\",\"gtin\":\"2\"}")
+    let elsewhere = data("{\"@type\":\"Product\",\"name\":\"Tile glue\",\"gtin\":\"3\",\"url\":\"/tile-glue\"}")
+    #expect(try await read(related + main + "<h1>Parquet glue</h1>").codes == ["2"])
+    #expect(try await read(related + elsewhere + "<h1>Something</h1>").codes == ["1"])
+    #expect(try await !read(related + main + "<h1>All products</h1>").hasProduct)
+    #expect(try await !read(elsewhere + "<h1>Parquet glue</h1>").hasProduct)
+    #expect(try await read(elsewhere + "<h1>Tile glue</h1>").codes == ["3"])
+  }
+
   @Test func readsMicrodata() async throws {
     let content = try await read(
       """
       <div itemscope itemtype="https://schema.org/Product"><h1 itemprop="name"> Screw </h1>
-      <span itemprop="brand" itemscope itemtype="https://schema.org/Brand"><b itemprop="name">Screwco</b></span>
+      <span itemprop="brand" itemscope itemtype="https://schema.org/Brand"><a itemprop="name" href="/screwco">Screwco</a></span>
       <meta itemprop="gtin13" content="4006381333931">
       <div itemprop="offers" itemscope itemtype="https://schema.org/Offer"><span itemprop="price">CHF 12.95</span></div>
       <div itemprop="isRelatedTo" itemscope itemtype="https://schema.org/Product"><b itemprop="name">Nail</b></div></div>

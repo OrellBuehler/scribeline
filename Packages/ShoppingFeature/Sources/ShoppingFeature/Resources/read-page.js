@@ -8,15 +8,22 @@ const plain = (value) => {
   const html = value.replace(/<br[^>]*>|<\/(p|li|div|h\d)>/gi, "\n");
   return new DOMParser().parseFromString(html, "text/html").body.textContent;
 };
+const words = (value) => (value ?? "").toLowerCase().split(/\s+/).filter(Boolean).join(" ");
+const codeKeys = ["gtin13", "gtin", "gtin14", "gtin8", "gtin12", "ean"];
+const codes = (node) => codeKeys.flatMap((key) => list(node?.[key])).map(String);
 
 const readMicrodata = (scope) => {
   const node = { "@type": scope.getAttribute("itemtype")?.split("/").pop() };
   for (const element of scope.querySelectorAll("[itemprop]")) {
     if (element.parentElement.closest("[itemscope]") !== scope) continue;
-    const value = element.hasAttribute("itemscope")
-      ? readMicrodata(element)
-      : element.getAttribute("content") ?? element.getAttribute("href") ?? element.getAttribute("src") ?? element.textContent.trim();
-    for (const name of element.getAttribute("itemprop").split(/\s+/)) node[name] ??= value;
+    for (const name of element.getAttribute("itemprop").split(/\s+/)) {
+      const isAddress = element.matches("link, img") || ["url", "image"].includes(name);
+      node[name] ??= element.hasAttribute("itemscope")
+        ? readMicrodata(element)
+        : element.getAttribute("content") ??
+          (isAddress ? element.getAttribute("href") ?? element.getAttribute("src") : null) ??
+          element.textContent.trim();
+    }
   }
   return node;
 };
@@ -28,7 +35,9 @@ const collect = (value) => {
     if (typeof node !== "object") continue;
     if (isType(node, "ProductGroup")) {
       const { hasVariant, ...group } = node;
-      const variants = list(hasVariant).map((variant) => ({ ...group, ...variant }));
+      for (const key of codeKeys) delete group[key];
+      const { url, "@id": id, sku, mpn, offers, ...shared } = group;
+      const variants = list(hasVariant).map((variant) => ({ ...shared, ...variant }));
       products.push(...(variants.length === 1 ? variants : [group, ...variants]));
     } else if (isType(node, "Product")) {
       products.push(node);
@@ -46,20 +55,43 @@ for (const scope of document.querySelectorAll('[itemscope][itemtype*="schema.org
   if (!scope.parentElement?.closest("[itemscope]")?.matches('[itemtype*="schema.org/Product"]')) collect(readMicrodata(scope));
 }
 
-const isHere = (address, includingQuery) => {
+const shown = new URLSearchParams(location.search);
+const fit = (address) => {
   try {
     const url = new URL(address, location.href);
-    const path = (one) => one.pathname.replace(/\/$/, "");
-    return path(url) === path(location) && (!includingQuery || url.search === location.search);
+    const path = (one) => decodeURI(one.pathname).replace(/\/$/, "");
+    const query = [...url.searchParams];
+    if (path(url) !== path(location)) return -1;
+    return query.every(([name, value]) => shown.getAll(name).includes(value)) ? 1 + query.length : 0;
   } catch {
-    return false;
+    return -1;
   }
 };
-const addresses = (node) => [node.url, node["@id"], ...list(node.offers).map((offer) => offer.url)].filter((one) => typeof one === "string");
-const onThisPath = products.filter((node) => addresses(node).some((address) => isHere(address, false)));
-const product =
-  products.find((node) => addresses(node).some((address) => isHere(address, true))) ??
-  (onThisPath.length === 1 ? onThisPath[0] : products[0]);
+const flatOffers = (node) => list(node?.offers).flatMap((offer) => [offer, ...list(offer.offers)]);
+const isAddress = (value) => typeof value === "string" && /^(https?:|\/)/i.test(value);
+const highest = (nodes, rank) => {
+  const top = Math.max(1, ...nodes.map(rank));
+  return nodes.filter((node) => rank(node) === top);
+};
+const rank = (node) => {
+  const own = [node.url, node["@id"]].filter(isAddress);
+  const addresses = own.length > 0 ? own : flatOffers(node).map((offer) => offer.url).filter(isAddress);
+  if (addresses.length === 0) return 0;
+  const top = Math.max(...addresses.map(fit));
+  const isOtherVariant = top === 0 && (own.length > 0 || addresses.length === 1);
+  return isOtherVariant ? -1 : top;
+};
+const headings = [...document.querySelectorAll("h1")].map((heading) => words(heading.textContent));
+const isNamed = (node) => {
+  const name = words(plain(text(node.name)));
+  return [words(document.title), ...headings].some((one) => (name.length > 3 && one.includes(name)) || (one.length > 3 && name.includes(one)));
+};
+const here = highest(products, rank);
+const possible = here.length > 0 ? here : products.filter((node) => rank(node) === 0 || isNamed(node));
+const named = possible.filter(isNamed);
+const candidates = possible.length > 1 && (named.length > 0 || here.length === 0) ? named : possible;
+const product = candidates[0];
+const isCertain = new Set(candidates.map((node) => String(codes(node)))).size === 1;
 
 const meta = (...names) => {
   for (const name of names) {
@@ -67,9 +99,12 @@ const meta = (...names) => {
     if (content) return content;
   }
 };
-const offers = list(product?.offers).flatMap((offer) => [offer, ...list(offer.offers)]);
+const allOffers = isCertain ? flatOffers(product) : [];
+const placed = highest(allOffers, (offer) => (isAddress(offer.url) ? fit(offer.url) : 0));
+const codesOf = (some) => [...new Set(some.flatMap(codes))];
+const offers = placed.length > 0 ? placed : codesOf(allOffers).length <= 1 ? allOffers : [];
 const inOffers = (read) => offers.map(read).find((value) => value != null);
-const codes = (node) => ["gtin13", "gtin", "gtin14", "gtin8", "gtin12", "ean"].flatMap((key) => list(node?.[key])).map(String);
+const offerCodes = codesOf(offers);
 const image = list(product?.image)[0];
 const brand = list(product?.brand)[0];
 
@@ -81,8 +116,10 @@ return JSON.stringify({
   name: plain(text(product?.name)),
   brand: plain(text(brand?.name ?? brand) ?? meta("product:brand")),
   description: plain(text(product?.description) ?? meta("og:description", "description")),
-  articleNumber: text(product?.sku) ?? text(product?.mpn) ?? meta("product:retailer_item_id"),
-  codes: [...codes(product), ...offers.flatMap(codes), meta("product:ean", "product:gtin")].filter(Boolean),
+  articleNumber: inOffers((offer) => text(offer.sku)) ?? text(product?.sku) ?? text(product?.mpn) ?? meta("product:retailer_item_id"),
+  codes: isCertain
+    ? [...(offerCodes.length === 1 ? offerCodes : codes(product)), meta("product:ean", "product:gtin")].filter(Boolean)
+    : [],
   price:
     inOffers((offer) => text(offer.price) ?? text(list(offer.priceSpecification)[0]?.price) ?? text(offer.lowPrice)) ??
     meta("product:price:amount", "og:price:amount"),

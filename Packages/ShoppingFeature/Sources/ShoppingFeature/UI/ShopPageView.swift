@@ -14,13 +14,17 @@ struct ShopPageView: View {
     func hash(into hasher: inout Hasher) { hasher.combine(id) }
   }
 
+  private enum Problem {
+    case noLink, noPage
+  }
+
   let projectID: Project.ID
 
   @Environment(\.dismiss) private var dismiss
   @State private var page = WebPage()
   @State private var address = ""
   @State private var isOpen = false
-  @State private var hasFailed = false
+  @State private var problem: Problem?
   @State private var product: Product?
   @State private var found: Found?
   @FocusState private var isTyping: Bool
@@ -38,6 +42,17 @@ struct ShopPageView: View {
       .navigationBarTitleDisplayMode(.inline)
       .toolbar {
         ToolbarItem(placement: .cancellationAction) { CancelButton() }
+        if isOpen {
+          ToolbarItem(placement: .primaryAction) {
+            Button {
+              page.stopLoading()
+              isOpen = false
+              product = nil
+            } label: {
+              Label { Text("Other link", bundle: .module) } icon: { Image(systemName: "link") }
+            }
+          }
+        }
       }
       .navigationDestination(item: $found) { found in
         PurchaseEditor(
@@ -66,9 +81,12 @@ struct ShopPageView: View {
         }
         .buttonBorderShape(.capsule)
       } footer: {
-        if hasFailed {
+        switch problem {
+        case .noLink:
+          Text("This is not a link. It should look like www.shop.ch/product.", bundle: .module)
+        case .noPage:
           Text("This page could not be opened. Check the link and your connection.", bundle: .module)
-        } else {
+        case nil:
           Text("Copy the link of a product in Safari or in the shop's app, or open the shop's website and look for it here.", bundle: .module)
         }
       }
@@ -104,7 +122,13 @@ struct ShopPageView: View {
             }
             .accessibilityElement(children: .combine)
           }
-          Button(action: add) { Text("Add this product", bundle: .module) }
+          Button(action: add) {
+            if product?.isFromProductData == false {
+              Text("Add this page as a product", bundle: .module)
+            } else {
+              Text("Add this product", bundle: .module)
+            }
+          }
             .disabled(product == nil)
         }
         .card()
@@ -113,16 +137,19 @@ struct ShopPageView: View {
   }
 
   private func open() {
-    guard let url = URL(shopLink: address) else { return }
+    guard let url = URL(shopLink: address) else {
+      problem = .noLink
+      return
+    }
     isTyping = false
-    hasFailed = false
+    problem = nil
     isOpen = true
     Task {
       do {
         for try await _ in page.load(URLRequest(url: url)) {}
       } catch WebPage.NavigationError.failedProvisionalNavigation(let error) where (error as? URLError)?.code != .cancelled {
         isOpen = false
-        hasFailed = true
+        problem = .noPage
       } catch {}
     }
   }

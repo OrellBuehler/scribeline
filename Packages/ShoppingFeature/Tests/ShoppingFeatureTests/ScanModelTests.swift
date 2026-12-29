@@ -37,16 +37,14 @@ struct ScanModelTests {
     #expect(model.amount == 3)
 
     model.amount = 2
-    model.checkOff()
+    model.buy()
     try await model.$purchases.load()
     #expect(model.purchase?.remainingQuantity == 1)
-    #expect(model.amount == 1)
     #expect(model.boughtBefore == 0)
 
     model.undo()
     try await model.$purchases.load()
     #expect(model.purchase?.remainingQuantity == 3)
-    #expect(model.amount == 3)
     #expect(model.boughtBefore == nil)
   }
 
@@ -58,7 +56,7 @@ struct ScanModelTests {
     #expect(model.amount == 2)
 
     model.amount = 3
-    model.checkOff()
+    model.buy()
     try await model.$purchases.load()
     model.scan("4009071035504")
     #expect(model.purchase?.isPurchased == true)
@@ -70,7 +68,7 @@ struct ScanModelTests {
     let model = try await makeModel()
     model.scan("4009071035504")
     let first = try #require(model.purchase)
-    model.checkOff()
+    model.buy()
     try await model.$purchases.load()
     model.scan("4009071035504")
     #expect(model.purchase?.id != first.id)
@@ -85,12 +83,18 @@ struct ScanModelTests {
     model.scan("4006381333931")
     #expect(model.barcode?.digits == "4006381333931")
     #expect(model.purchase == nil)
-    #expect(model.withoutBarcode == [tape])
+    #expect(model.open.map(\.name) == ["Glue", "Tape"])
 
     model.link(to: tape)
     try await model.$purchases.load()
     #expect(model.purchase?.id == tape.id)
     #expect(model.purchase?.barcode == "4006381333931")
-    #expect(model.withoutBarcode.isEmpty)
+
+    model.scan("96385074")
+    model.link(to: glue)
+    try await model.$purchases.load()
+    #expect(model.purchase?.id == glue.id)
+    model.scan("4009071035504")
+    #expect(model.purchase == nil)
   }
 }

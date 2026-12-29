@@ -70,6 +70,11 @@ struct PurchaseEditor: View {
           .fixedSize()
         }
         .frame(minHeight: TouchTarget.minimum)
+        if case .existing(let purchase) = target, purchase.boughtQuantity > 0 {
+          field(Text("Already bought", bundle: .module), text: $draft.bought)
+            .focused($focus, equals: .bought)
+            .keyboardType(.decimalPad)
+        }
       } footer: {
         if isReading {
           Label {
@@ -127,7 +132,7 @@ struct PurchaseEditor: View {
         Text("To find it in the shop", bundle: .module)
       } footer: {
         if problems.contains(.barcode), focus != .barcode {
-          Text("This barcode has a wrong digit. Check the number under the bars.", bundle: .module)
+          Text("This is not a valid barcode. Enter all 8, 12 or 13 digits under the bars.", bundle: .module)
         } else if draft.barcode.isEmpty {
           Text("You can leave the barcode empty. The app learns it when you scan the product for the first time.", bundle: .module)
         }

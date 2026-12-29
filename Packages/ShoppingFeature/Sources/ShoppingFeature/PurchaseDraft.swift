@@ -4,6 +4,7 @@ import ScribelineStore
 struct PurchaseDraft: Equatable {
   var name = ""
   var quantity = "1"
+  var bought = ""
   var unit = ""
   var shop = ""
   var price = ""
@@ -33,6 +34,7 @@ struct PurchaseDraft: Equatable {
   init(_ purchase: Purchase) {
     name = purchase.name
     quantity = Amount.format(purchase.quantity)
+    bought = purchase.boughtQuantity > 0 ? Amount.format(purchase.boughtQuantity) : ""
     unit = purchase.unit == "pack" ? "packs" : purchase.unit
     shop = purchase.shop
     price = purchase.priceInCents.map(Self.text) ?? ""
@@ -45,17 +47,22 @@ struct PurchaseDraft: Equatable {
   }
 
   enum Field: Hashable {
-    case name, quantity, price, link, barcode
+    case name, quantity, bought, price, link, barcode
   }
 
   var problems: Set<Field> {
     var problems: Set<Field> = []
     if name.trimmed.isEmpty { problems.insert(.name) }
     if Amount.parse(quantity) == nil { problems.insert(.quantity) }
+    if boughtQuantity == nil { problems.insert(.bought) }
     if !price.trimmed.isEmpty, Product.cents(price) == nil { problems.insert(.price) }
     if !link.trimmed.isEmpty, URL(shopLink: link) == nil { problems.insert(.link) }
     if !barcode.trimmed.isEmpty, Barcode(barcode) == nil { problems.insert(.barcode) }
     return problems
+  }
+
+  private var boughtQuantity: Double? {
+    ["", "0"].contains(bought.withLatinDigits.trimmed) ? 0 : Amount.parse(bought)
   }
 
   mutating func adopt(_ new: PurchaseDraft, over old: PurchaseDraft) {
@@ -65,7 +72,7 @@ struct PurchaseDraft: Equatable {
   }
 
   func applied(to purchase: Purchase, at date: Date = Date()) -> Purchase? {
-    guard problems.isEmpty, let quantity = Amount.parse(quantity) else { return nil }
+    guard problems.isEmpty, let quantity = Amount.parse(quantity), let boughtQuantity else { return nil }
     var result = purchase
     result.name = name.trimmed
     result.unit = unit.trimmed
@@ -77,11 +84,11 @@ struct PurchaseDraft: Equatable {
     result.brand = brand.trimmed
     result.articleNumber = articleNumber.trimmed
     result.details = details.trimmed
-    if quantity != purchase.quantity {
-      let bought = purchase.isPurchased ? max(purchase.purchasedQuantity, purchase.quantity) : purchase.purchasedQuantity
+    let before = Self(purchase)
+    if self.quantity != before.quantity || bought != before.bought {
       result.quantity = quantity
-      result.purchasedQuantity = bought
-      result.purchasedAt = bought >= quantity ? purchase.purchasedAt ?? date : nil
+      result.purchasedQuantity = boughtQuantity
+      result.purchasedAt = boughtQuantity >= quantity ? purchase.purchasedAt ?? date : nil
     }
     return result
   }

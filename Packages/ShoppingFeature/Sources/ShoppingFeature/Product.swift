@@ -11,6 +11,7 @@ struct Product: Equatable, Sendable {
   var shop = ""
   var link: URL?
   var imageURL: URL?
+  var isFromProductData = false
 }
 
 extension Product {
@@ -23,11 +24,12 @@ extension Product {
     articleNumber = Self.clean(page.articleNumber) ?? Self.articleNumber(in: text) ?? ""
     details = Self.shorten(page.description ?? "")
     barcode = page.codes.lazy.compactMap(Barcode.init).first ?? (page.hasProduct ? nil : Self.barcode(in: text))
-    priceInCents = page.price.flatMap(Self.cents)
+    priceInCents = page.price.flatMap { $0.wholeMatch(of: /\d+\.\d+/) == nil ? Self.cents($0) : Self.cents(of: Double($0)) }
     currency = priceInCents == nil ? nil : Self.currency(page.currency)
     shop = Self.clean(page.siteName).flatMap { $0.count <= 24 ? $0 : nil } ?? host.replacing(/^www\./, with: "")
     self.link = link
     imageURL = page.image.flatMap { URL(string: $0, relativeTo: link)?.absoluteURL }.flatMap { $0.scheme == "https" ? $0 : nil }
+    isFromProductData = page.hasProduct
   }
 
   private static func clean(_ text: String?) -> String? {
@@ -62,7 +64,8 @@ extension Product {
   }
 
   static func cents(_ text: String) -> Int? {
-    guard let number = text.firstMatch(of: /\d[\d.,'’\s]*/)?.0 else { return nil }
+    let number = text.withLatinDigits.firstMatch(of: /\d{1,3}(?:[\s'’]\d{3})+(?:[.,]\d{1,2})?(?!\d)|\d[\d.,'’]*/)?.0
+    guard let number else { return nil }
     let digits = number.filter { $0.isNumber || $0 == "." || $0 == "," }
     var whole = digits[...]
     var fraction = ""[...]
@@ -75,8 +78,12 @@ extension Product {
         fraction = rest
       }
     }
-    guard let value = Double("0\(whole.filter(\.isNumber)).\(fraction)0"), (0.005..<10_000_000).contains(value) else { return nil }
-    return Int((value * 100).rounded())
+    return cents(of: Double("0\(whole.filter(\.isNumber)).\(fraction)0"))
+  }
+
+  private static func cents(of price: Double?) -> Int? {
+    guard let price, (0.005..<10_000_000).contains(price) else { return nil }
+    return Int((price * 100).rounded())
   }
 }
 

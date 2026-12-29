@@ -52,7 +52,7 @@ struct PurchaseDraftTests {
     let packs = Purchase(projectID: projectID, name: "Oak", quantity: 6, unit: "pack")
     try database.write { db in
       try Purchase.insert { packs }.execute(db)
-      try Purchase.checkOff(packs.id, in: db)
+      try Purchase.toggle(packs.id, in: db)
 
       var draft = PurchaseDraft(try #require(try Purchase.find(packs.id).fetchOne(db)))
       draft.name = "Oak planks"
@@ -68,6 +68,16 @@ struct PurchaseDraftTests {
       saved = try #require(try draft.save(packs.id, in: db))
       #expect(saved.isPurchased)
       #expect(saved.purchasedQuantity == 6)
+
+      draft = PurchaseDraft(saved)
+      #expect(draft.bought == "6")
+      draft.bought = "2"
+      saved = try #require(try draft.save(packs.id, in: db))
+      #expect(saved.remainingQuantity == 3)
+      draft.bought = ""
+      #expect(try draft.save(packs.id, in: db)?.remainingQuantity == 5)
+      draft.bought = "some"
+      #expect(draft.problems == [.bought])
     }
   }
 

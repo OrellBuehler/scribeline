@@ -153,13 +153,7 @@ public struct ShoppingListView: View {
 
   private func toggle(_ purchase: Purchase) {
     withErrorReporting {
-      try database.write { db in
-        if purchase.remainingQuantity == 0 {
-          try Purchase.putBack(purchase.id, in: db)
-        } else {
-          try Purchase.checkOff(purchase.id, in: db)
-        }
-      }
+      try database.write { db in try Purchase.toggle(purchase.id, in: db) }
     }
   }
 

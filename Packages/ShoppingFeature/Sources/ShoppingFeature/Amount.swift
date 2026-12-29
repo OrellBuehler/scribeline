@@ -5,7 +5,7 @@ enum Amount {
   static let units = ["", "packs", "m", "m²", "kg", "l"]
 
   static func parse(_ text: String) -> Double? {
-    let number = text.trimmingCharacters(in: .whitespaces).replacing(",", with: ".")
+    let number = text.withLatinDigits.trimmingCharacters(in: .whitespaces).replacing(",", with: ".")
     guard
       number.wholeMatch(of: /\d+(\.\d+)?/) != nil,
       let value = Double(number), value > 0, value <= 100_000
@@ -15,6 +15,17 @@ enum Amount {
 
   static func format(_ value: Double, locale: Locale = .autoupdatingCurrent) -> String {
     value.formatted(.number.precision(.fractionLength(0...3)).grouping(.never).locale(locale))
+  }
+}
+
+extension String {
+  var withLatinDigits: String {
+    String(
+      map { character in
+        if character == "٫" { return "." }
+        guard let value = character.wholeNumberValue, value < 10 else { return character }
+        return Character("\(value)")
+      })
   }
 }
 
