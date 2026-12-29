@@ -1,0 +1,71 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  linux:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        package: [ScribelineCore]
+    steps:
+      - uses: actions/checkout@v5
+      - run: swift test --package-path Packages/${{ matrix.package }}
+
+  changes:
+    runs-on: ubuntu-24.04
+    outputs:
+      packages: ${{ steps.changes.outputs.packages }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - id: changes
+        env:
+          BASE: ${{ github.base_ref }}
+        run: |
+          all=$(ls -d Packages/*/ | cut -d/ -f2)
+          if [ -n "$BASE" ]; then
+            files=$(git diff --name-only "origin/$BASE...HEAD")
+            if ! grep -qE '^(Packages/Scribeline|\.github/workflows/ci\.yml)' <<< "$files"; then
+              all=$(comm -12 <(sort <<< "$all") <({ grep '^Packages/' <<< "$files" || true; } | cut -d/ -f2 | sort -u))
+            fi
+          fi
+          echo "packages=$(jq -Rnc '[inputs | select(. != "")]' <<< "$all")" >> "$GITHUB_OUTPUT"
+
+  ios:
+    needs: changes
+    if: needs.changes.outputs.packages != '[]'
+    runs-on: xcode-27
+    strategy:
+      fail-fast: false
+      matrix:
+        package: ${{ fromJSON(needs.changes.outputs.packages) }}
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
+      PACKAGE: ${{ matrix.package }}
+    steps:
+      - uses: actions/checkout@v5
+      - working-directory: Packages/${{ matrix.package }}
+        run: |
+          scheme=$(xcodebuild -list -json | jq -r '.workspace.schemes as $all | env.PACKAGE + "-Package" | if IN($all[]) then . else env.PACKAGE end')
+          xcodebuild test \
+            -scheme "$scheme" \
+            -destination 'platform=iOS Simulator,name=iPhone 17,OS=latest' \
+            -skipMacroValidation \
+            | xcbeautify --renderer github-actions
