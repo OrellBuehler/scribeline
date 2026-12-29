@@ -25,7 +25,11 @@ public struct PlanViewer: View {
   }
 
   public init(planID: Plan.ID, focusedStepID: Step.ID? = nil, onOpenStep: ((Step.ID) -> Void)? = nil) {
-    _model = State(wrappedValue: PlanViewerModel(planID: planID))
+    self.init(model: PlanViewerModel(planID: planID), focusedStepID: focusedStepID, onOpenStep: onOpenStep)
+  }
+
+  init(model: PlanViewerModel, focusedStepID: Step.ID? = nil, onOpenStep: ((Step.ID) -> Void)? = nil) {
+    _model = State(wrappedValue: model)
     self.focusedStepID = focusedStepID
     self.onOpenStep = onOpenStep
   }
