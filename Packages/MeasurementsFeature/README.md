@@ -33,7 +33,7 @@ In the recordings, the length already includes the edge that is set on the laser
 
 ### To check on a real laser
 
-None of this has run against a device yet.
+None of this has run against a device yet. "Share a test report" on the laser screen exports what the app and the laser exchanged, with every message in hex.
 
 1. The app finds a GLM 50-27 C or CG and connects without pairing.
 2. The start command makes the laser send a value after each press on its button.

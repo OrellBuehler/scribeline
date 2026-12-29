@@ -20,6 +20,7 @@ import Testing
     laser.receive(frontEdge, using: driver)
     #expect(laser.readingCount == 2)
     #expect(laser.lastValue?.edge == .front)
+    #expect(laser.report.text.contains("C0 55 10 04 08 6F 08 DA 1B DC 3F"))
   }
 
   @Test func explainsAnotherModeUntilTheNextMeasurement() {

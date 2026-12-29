@@ -30,6 +30,12 @@ struct LaserView: View {
               bundle: .module
             )
           )
+          if !laser.report.isEmpty {
+            ShareLink(item: laser.report.text) {
+              Label { Text("Share a test report", bundle: .module) } icon: { Image(systemName: "square.and.arrow.up") }
+            }
+            .buttonStyle(.sideAction)
+          }
         }
         .padding(Space.l)
       }
