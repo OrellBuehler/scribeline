@@ -85,17 +85,18 @@ struct ProjectView<Links: View, MenuItems: View>: View {
 
   private var progress: some View {
     Section {
+    } header: {
       VStack(alignment: .leading, spacing: Space.m) {
         Text(checklist.progressText)
+          .font(.body)
           .foregroundStyle(.inkSecondary)
         if !checklist.steps.isEmpty {
           ProgressLine(completed: checklist.completedCount, total: checklist.steps.count)
             .accessibilityHidden(true)
         }
       }
+      .listRowInsets(EdgeInsets())
     }
-    .listRowInsets(EdgeInsets())
-    .listRowBackground(Color.clear)
   }
 
   private func currentStep(_ step: Step) -> some View {

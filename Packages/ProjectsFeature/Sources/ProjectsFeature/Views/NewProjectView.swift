@@ -10,12 +10,13 @@ struct NewProjectView: View {
   @State private var kind = ProjectKind.floor
   @State private var name = ""
   @State private var roomName = ""
+  @ScaledMetric private var tileWidth: CGFloat = 140
 
   var body: some View {
     NavigationStack {
       Form {
         Section("What are you building?") {
-          LazyVGrid(columns: [GridItem(.adaptive(minimum: 140), spacing: Space.m)], spacing: Space.m) {
+          LazyVGrid(columns: [GridItem(.adaptive(minimum: tileWidth), spacing: Space.m)], spacing: Space.m) {
             ForEach(ProjectKind.allCases, id: \.self) { kind in
               KindTile(kind: kind, isSelected: kind == self.kind) { self.kind = kind }
             }
@@ -79,6 +80,7 @@ private struct KindTile: View {
           .foregroundStyle(.inkSecondary)
       }
       .foregroundStyle(.ink)
+      .frame(maxHeight: .infinity, alignment: .top)
       .card()
       .overlay {
         RoundedRectangle(cornerRadius: Radius.card, style: .continuous)

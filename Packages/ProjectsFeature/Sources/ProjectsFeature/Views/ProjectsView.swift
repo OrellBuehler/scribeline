@@ -29,7 +29,10 @@ public struct ProjectsView<Links: View, RoomPlan: View, MenuItems: View>: View {
   public var body: some View {
     List {
       if let first = openProjects.first {
-        Section { row(first) { CurrentProjectCard(overview: first, roomPlan: roomPlan) } }
+        Section {
+          row(first) { CurrentProjectCard(overview: first, roomPlan: roomPlan) }
+            .navigationLinkIndicatorVisibility(.hidden)
+        }
         if openProjects.count > 1 {
           Section("More projects") {
             ForEach(openProjects.dropFirst()) { overview in
