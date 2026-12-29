@@ -1,37 +1,29 @@
 import MeasurementInput
-import ScribelineCore
+import PhotosUI
+import ScribelineStore
 import ScribelineUI
 import SwiftUI
 
 struct MeasurementEditor: View {
-  let title: String
-  let rooms: [Room]
-  let plans: [Plan]
-  let photos: [Photo]
+  let stepMeasurementID: StepMeasurement.ID?
   let laser: LaserConnection
-  let save: (MeasuredLength) -> Void
+  private var project: ProjectMeasurements
 
   @State private var draft: MeasurementDraft
+  @State private var newPhoto: NewPhoto?
+  @State private var preview: UIImage?
+  @State private var pickedPhoto: PhotosPickerItem?
   @State private var hasChanges = false
   @State private var asksToDiscard = false
+  @State private var failure: Failure?
   @AppStorage("lengthUnit") private var unit = LengthUnit.millimeters
+  @Dependency(\.defaultDatabase) private var database
   @Environment(\.dismiss) private var dismiss
 
-  init(
-    title: String,
-    draft: MeasurementDraft,
-    rooms: [Room],
-    plans: [Plan],
-    photos: [Photo],
-    laser: LaserConnection = .shared,
-    save: @escaping (MeasuredLength) -> Void
-  ) {
-    self.title = title
-    self.rooms = rooms
-    self.plans = plans
-    self.photos = photos
+  init(draft: MeasurementDraft, stepMeasurementID: StepMeasurement.ID? = nil, laser: LaserConnection = .shared) {
+    self.stepMeasurementID = stepMeasurementID
     self.laser = laser
-    self.save = save
+    project = ProjectMeasurements(draft.projectID)
     _draft = State(initialValue: draft)
   }
 
@@ -41,7 +33,7 @@ struct MeasurementEditor: View {
         VStack(alignment: .leading, spacing: Space.l) {
           LengthCard(draft: $draft, laser: laser)
           details.card()
-          attachments
+          attachments.card()
         }
         .padding(Space.l)
       }
@@ -57,7 +49,7 @@ struct MeasurementEditor: View {
             Text("Cancel", bundle: .module)
           }
           .confirmationDialog(
-            Text("Discard this measurement?", bundle: .module),
+            Text("Discard your changes?", bundle: .module),
             isPresented: $asksToDiscard,
             titleVisibility: .visible
           ) {
@@ -66,19 +58,33 @@ struct MeasurementEditor: View {
         }
       }
       .mainActionBar {
-        Button(action: finish) { Text("Save", bundle: .module) }
+        Button(action: save) { Text("Save", bundle: .module) }
           .disabled(draft.measurement(at: .now) == nil)
       }
+      .alert($failure)
     }
     .interactiveDismissDisabled(hasChanges)
     .onChange(of: draft) { hasChanges = true }
     .onChange(of: draft.entry.unit) { unit = draft.entry.unit }
+    .onChange(of: pickedPhoto) { loadPhoto() }
+  }
+
+  private var title: String {
+    if draft.isReplacement, draft.isNew {
+      String(localized: "Measure again", bundle: .module)
+    } else if draft.isNew {
+      String(localized: "New measurement", bundle: .module)
+    } else {
+      String(localized: "Edit measurement", bundle: .module)
+    }
   }
 
   private var details: some View {
     VStack(alignment: .leading, spacing: Space.l) {
-      TextField(text: $draft.label) { Text("What is it? For example: niche, width at the bottom", bundle: .module) }
-        .font(.headline)
+      TextField(text: $draft.label, axis: .vertical) {
+        Text("Name, such as “Niche, width at the bottom”", bundle: .module)
+      }
+      .font(.headline)
       Divider()
       LabeledContent {
         Picker(selection: $draft.source) {
@@ -86,12 +92,14 @@ struct MeasurementEditor: View {
             Text(source.name).tag(source)
           }
         } label: {
-          Text("Measured with", bundle: .module)
+          Text("Source", bundle: .module)
         }
       } label: {
-        Text("Measured with", bundle: .module)
-        Text(statusText)
+        Text("Source", bundle: .module)
       }
+      Text(statusText)
+        .font(.footnote)
+        .foregroundStyle(.inkSecondary)
       Divider()
       TextField(text: $draft.note, axis: .vertical) { Text("Note", bundle: .module) }
     }
@@ -100,57 +108,95 @@ struct MeasurementEditor: View {
 
   private var statusText: String {
     draft.source.status == .confirmed
-      ? String(localized: "Confirmed, can be used for cutting", bundle: .module)
-      : String(localized: "Estimated, measure again before you cut", bundle: .module)
+      ? String(localized: "Confirmed. You can cut to this length.", bundle: .module)
+      : String(localized: "Estimated. Measure again before you cut.", bundle: .module)
   }
 
-  @ViewBuilder private var attachments: some View {
-    if !(rooms.isEmpty && plans.isEmpty && photos.isEmpty) {
-      VStack(alignment: .leading, spacing: Space.m) {
-        if !rooms.isEmpty {
-          AttachmentPicker(selection: $draft.roomID, options: rooms.map { ($0.id, $0.name) }) {
-            Text("Room", bundle: .module)
-          }
-        }
-        if !plans.isEmpty {
-          AttachmentPicker(selection: $draft.planID, options: plans.map { ($0.id, $0.title) }) {
-            Text("Plan", bundle: .module)
-          }
-        }
-        if !photos.isEmpty {
-          AttachmentPicker(selection: $draft.photoID, options: photos.map { ($0.id, $0.title) }) {
-            Text("Photo", bundle: .module)
-          }
-        }
+  private var attachments: some View {
+    VStack(alignment: .leading, spacing: Space.m) {
+      if !project.rooms.isEmpty {
+        AttachmentPicker(
+          title: String(localized: "Room", bundle: .module),
+          selection: $draft.roomID,
+          options: project.rooms.map { ($0.id, $0.name) }
+        )
       }
-      .card()
+      if !project.plans.isEmpty {
+        AttachmentPicker(
+          title: String(localized: "Plan", bundle: .module),
+          selection: $draft.planID,
+          options: project.plans.map { ($0.id, $0.title) }
+        )
+      }
+      if !project.photos.isEmpty, newPhoto == nil {
+        AttachmentPicker(
+          title: String(localized: "Photo", bundle: .module),
+          selection: $draft.photoID,
+          options: project.photos.map { ($0.id, $0.title) }
+        )
+      }
+      if let preview {
+        Image(uiImage: preview)
+          .resizable()
+          .scaledToFit()
+          .frame(maxWidth: .infinity, maxHeight: 240)
+          .clipShape(.rect(cornerRadius: Radius.control, style: .continuous))
+          .accessibilityLabel(Text("Photo", bundle: .module))
+        Button {
+          pickedPhoto = nil
+          newPhoto = nil
+          preview = nil
+        } label: {
+          Text("Remove photo", bundle: .module)
+        }
+        .buttonStyle(.sideAction)
+      } else {
+        PhotosPicker(selection: $pickedPhoto, matching: .images) {
+          Label { Text("Add a photo", bundle: .module) } icon: { Image(systemName: "photo") }
+        }
+        .buttonStyle(.sideAction)
+      }
     }
   }
 
-  private func finish() {
-    guard let measurement = draft.measurement(at: .now) else { return }
-    save(measurement)
-    dismiss()
+  private func loadPhoto() {
+    guard let pickedPhoto else { return }
+    Task {
+      do {
+        guard let data = try await pickedPhoto.loadTransferable(type: Data.self) else { return }
+        let image = await UIImage(data: data)?.byPreparingThumbnail(ofSize: CGSize(width: 1200, height: 1200))
+        guard pickedPhoto == self.pickedPhoto else { return }
+        let type = pickedPhoto.supportedContentTypes.first?.preferredFilenameExtension ?? "jpg"
+        newPhoto = NewPhoto(data: data, name: "photo.\(type)")
+        preview = image
+        hasChanges = true
+      } catch {
+        failure = Failure(error)
+      }
+    }
+  }
+
+  private func save() {
+    failure = Failure {
+      try database.write { try draft.save(at: .now, with: newPhoto, for: stepMeasurementID, in: $0) }
+    }
+    if failure == nil { dismiss() }
   }
 }
 
-private struct AttachmentPicker<Label: View>: View {
+private struct AttachmentPicker: View {
+  let title: String
   @Binding var selection: UUID?
   let options: [(id: UUID, name: String)]
-  @ViewBuilder let label: Label
 
   var body: some View {
-    LabeledContent {
-      Picker(selection: $selection) {
+    LabeledContent(title) {
+      Picker(title, selection: $selection) {
         Text("None", bundle: .module).tag(UUID?.none)
         ForEach(options, id: \.id) { option in
           Text(option.name).tag(UUID?.some(option.id))
         }
-      } label: {
-        label
       }
-    } label: {
-      label
     }
     .foregroundStyle(.ink)
   }

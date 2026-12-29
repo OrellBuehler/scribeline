@@ -1,5 +1,5 @@
 import Foundation
-import ScribelineCore
+import ScribelineStore
 
 public struct LengthEntry: Equatable, Sendable {
   public struct LaserValue: Equatable, Sendable {

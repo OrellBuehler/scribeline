@@ -1,5 +1,5 @@
 import Foundation
-import ScribelineCore
+import ScribelineStore
 import Testing
 
 @testable import MeasurementInput

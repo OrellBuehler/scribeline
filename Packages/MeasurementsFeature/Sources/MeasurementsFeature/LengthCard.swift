@@ -1,5 +1,5 @@
 import MeasurementInput
-import ScribelineCore
+import ScribelineStore
 import ScribelineUI
 import SwiftUI
 

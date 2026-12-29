@@ -1,5 +1,5 @@
 import Foundation
-import ScribelineCore
+import ScribelineStore
 
 extension MeasurementSource {
   var isTypedIn: Bool {

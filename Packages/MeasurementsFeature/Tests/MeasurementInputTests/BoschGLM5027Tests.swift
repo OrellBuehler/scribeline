@@ -1,4 +1,4 @@
-import ScribelineCore
+import ScribelineStore
 import Testing
 
 @testable import MeasurementInput
@@ -70,9 +70,9 @@ import Testing
   @Test func startCommandHasAValidChecksum() {
     #expect(BoschGLM5027.checksum(driver.startCommand.dropLast()) == driver.startCommand.last)
   }
+}
 
-  private func bytes(_ hex: String) -> [UInt8] {
-    let digits = Array(hex)
-    return stride(from: 0, to: digits.count, by: 2).map { UInt8(String(digits[$0...$0 + 1]), radix: 16)! }
-  }
+func bytes(_ hex: String) -> [UInt8] {
+  let digits = Array(hex)
+  return stride(from: 0, to: digits.count, by: 2).map { UInt8(String(digits[$0...$0 + 1]), radix: 16)! }
 }

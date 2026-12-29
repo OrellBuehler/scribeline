@@ -1,4 +1,4 @@
-import ScribelineCore
+import ScribelineStore
 
 public struct BoschGLM5027: LaserDriver {
   public let name = "Bosch GLM 50-27 C / CG"

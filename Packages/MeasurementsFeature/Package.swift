@@ -10,14 +10,14 @@ let package = Package(
     .library(name: "MeasurementsFeature", targets: ["MeasurementsFeature"])
   ],
   dependencies: [
-    .package(path: "../ScribelineCore"),
+    .package(path: "../ScribelineStore"),
     .package(path: "../ScribelineUI"),
   ],
   targets: [
-    .target(name: "MeasurementInput", dependencies: ["ScribelineCore"]),
+    .target(name: "MeasurementInput", dependencies: ["ScribelineStore"]),
     .target(
       name: "MeasurementsFeature",
-      dependencies: ["MeasurementInput", "ScribelineCore", "ScribelineUI"],
+      dependencies: ["MeasurementInput", "ScribelineStore", "ScribelineUI"],
       resources: [.process("Resources")]
     ),
     .testTarget(name: "MeasurementInputTests", dependencies: ["MeasurementInput"]),

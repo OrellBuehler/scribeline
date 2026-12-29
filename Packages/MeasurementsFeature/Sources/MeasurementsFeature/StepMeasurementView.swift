@@ -1,16 +1,13 @@
 import MeasurementInput
-import ScribelineCore
+import ScribelineStore
 import ScribelineUI
-import SQLiteData
 import SwiftUI
 
 public struct StepMeasurementView: View {
-  private let itemID: StepMeasurement.ID
   @FetchOne private var item: StepMeasurement?
   @FetchOne private var step: Step?
 
   public init(_ item: StepMeasurement) {
-    itemID = item.id
     _item = FetchOne(wrappedValue: item, StepMeasurement.find(item.id))
     _step = FetchOne(Step.find(item.stepID))
   }
@@ -29,7 +26,7 @@ public struct StepMeasurementView: View {
 private struct MissingMeasurement: View {
   let item: StepMeasurement
   let step: Step
-  let project: ProjectMeasurements
+  private var project: ProjectMeasurements
   @State private var draft: MeasurementDraft?
   @State private var failure: Failure?
   @AppStorage("lengthUnit") private var unit = LengthUnit.millimeters
@@ -81,7 +78,7 @@ private struct MissingMeasurement: View {
   private func use(_ measurement: MeasuredLength) {
     failure = Failure {
       try database.write { db in
-        try StepMeasurement.find(item.id).update { $0.measurementID = measurement.id }.execute(db)
+        try StepMeasurement.find(item.id).update { $0.measurementID = #bind(measurement.id) }.execute(db)
       }
     }
   }

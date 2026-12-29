@@ -1,11 +1,11 @@
 import MeasurementInput
-import ScribelineCore
+import ScribelineStore
 import ScribelineUI
 import SwiftUI
 
 public struct MeasurementsView: View {
   private let projectID: Project.ID
-  private let project: ProjectMeasurements
+  private var project: ProjectMeasurements
   @State private var newDraft: MeasurementDraft?
   @AppStorage("lengthUnit") private var unit = LengthUnit.millimeters
 

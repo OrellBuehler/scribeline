@@ -1,4 +1,4 @@
-import ScribelineCore
+import ScribelineStore
 
 extension Sequence<MeasuredLength> {
   public var current: [MeasuredLength] {

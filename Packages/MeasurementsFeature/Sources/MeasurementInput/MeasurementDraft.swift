@@ -1,7 +1,7 @@
 import Foundation
-import ScribelineCore
+import ScribelineStore
 
-public struct MeasurementDraft: Equatable, Sendable {
+public struct MeasurementDraft: Identifiable, Equatable, Sendable {
   public var label: String
   public var note: String
   public var roomID: Room.ID?
@@ -11,8 +11,7 @@ public struct MeasurementDraft: Equatable, Sendable {
 
   private var typedSource: MeasurementSource
   private let base: MeasuredLength
-  private let startingLength: Length?
-  private let startingSource: MeasurementSource?
+  let original: MeasuredLength?
 
   public init(
     projectID: Project.ID,
@@ -32,8 +31,7 @@ public struct MeasurementDraft: Equatable, Sendable {
         length: .zero,
         source: .tape
       ),
-      entry: LengthEntry(unit: unit),
-      startsEmpty: true
+      entry: LengthEntry(unit: unit)
     )
   }
 
@@ -48,7 +46,7 @@ public struct MeasurementDraft: Equatable, Sendable {
         )
       )
     }
-    self.init(measurement, entry: entry, startsEmpty: false)
+    self.init(measurement, entry: entry, original: measurement)
   }
 
   public init(replacing measurement: MeasuredLength, unit: LengthUnit) {
@@ -64,13 +62,13 @@ public struct MeasurementDraft: Equatable, Sendable {
         source: .tape,
         placement: measurement.placement
       ),
-      entry: LengthEntry(unit: unit),
-      startsEmpty: true
+      entry: LengthEntry(unit: unit)
     )
   }
 
-  private init(_ base: MeasuredLength, entry: LengthEntry, startsEmpty: Bool) {
+  private init(_ base: MeasuredLength, entry: LengthEntry, original: MeasuredLength? = nil) {
     self.base = base
+    self.original = original
     self.entry = entry
     label = base.label
     note = base.note
@@ -78,9 +76,13 @@ public struct MeasurementDraft: Equatable, Sendable {
     planID = base.planID
     photoID = base.photoID
     typedSource = base.source == .laser ? .tape : base.source
-    startingLength = startsEmpty ? nil : base.length
-    startingSource = startsEmpty ? nil : base.source
   }
+
+  public var id: MeasuredLength.ID { base.id }
+
+  public var projectID: Project.ID { base.projectID }
+
+  public var isNew: Bool { original == nil }
 
   public var isReplacement: Bool { base.replacesID != nil }
 
@@ -99,7 +101,7 @@ public struct MeasurementDraft: Equatable, Sendable {
 
   public func measurement(at date: Date) -> MeasuredLength? {
     guard case .success(let length) = entry.result else { return nil }
-    let isSameValue = length == startingLength && source == startingSource
+    let isSameValue = length == original?.length && source == original?.source
     var result = base
     result.label = label.trimmingCharacters(in: .whitespacesAndNewlines)
     result.note = note.trimmingCharacters(in: .whitespacesAndNewlines)

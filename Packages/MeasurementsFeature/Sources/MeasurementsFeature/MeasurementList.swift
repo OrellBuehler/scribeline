@@ -1,5 +1,5 @@
 import MeasurementInput
-import ScribelineCore
+import ScribelineStore
 import ScribelineUI
 import SwiftUI
 
@@ -40,7 +40,7 @@ struct MeasurementList: View {
       ForEach(groups) { group in
         Section {
           ForEach(group.measurements) { measurement in
-            NavigationLink(value: measurement.id) {
+            NavigationLink(value: MeasurementLink(id: measurement.id)) {
               MeasurementRow(measurement.title, value: DimensionValue(measurement))
             }
           }

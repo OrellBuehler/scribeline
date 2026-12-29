@@ -1,4 +1,4 @@
-import ScribelineCore
+import ScribelineStore
 
 public struct LaserReading: Equatable, Sendable {
   public let length: Length

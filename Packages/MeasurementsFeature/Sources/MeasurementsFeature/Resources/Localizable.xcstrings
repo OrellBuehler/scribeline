@@ -1,0 +1,110 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "%lld estimated lengths" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld estimated length"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld estimated lengths"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Add a measurement" : {},
+    "Add a photo" : {},
+    "Allow Bluetooth for Scribeline in Settings to receive values from your laser." : {},
+    "Back edge" : {},
+    "Bluetooth is not allowed" : {},
+    "Bluetooth is off" : {},
+    "Cancel" : {},
+    "Close" : {},
+    "Confirm them with a tape or laser before you cut." : {},
+    "Confirm with tape or laser" : {},
+    "Confirmed. You can cut to this length." : {},
+    "Connect a laser" : {},
+    "Connected. Press the button on the laser, and the value lands in the length field." : {},
+    "Connecting" : {},
+    "Date" : {},
+    "Delete" : {},
+    "Delete this measurement?" : {},
+    "Device" : {},
+    "Discard" : {},
+    "Discard your changes?" : {},
+    "Disconnect" : {},
+    "Done" : {},
+    "Earlier values" : {},
+    "Edit" : {},
+    "Edit measurement" : {},
+    "Estimated. Measure again before you cut." : {},
+    "Experimental" : {},
+    "Front edge" : {},
+    "It connected, but does not offer its values the way Scribeline expects." : {},
+    "Keep the laser switched on." : {},
+    "Laser measure" : {},
+    "Laser out of reach" : {},
+    "Length" : {},
+    "Lengths go from 0.1 mm to 1000 m." : {},
+    "Looking for your laser" : {},
+    "Measure" : {},
+    "Measure again" : {},
+    "Measured from" : {},
+    "Measured from the back edge of the laser. Compare it with the display." : {},
+    "Measured from the front edge of the laser. Compare it with the display." : {},
+    "Measured from the tripod thread of the laser. Compare it with the display." : {},
+    "Measurements" : {},
+    "Name, such as “Niche, width at the bottom”" : {},
+    "New measurement" : {},
+    "No Bluetooth on this device" : {},
+    "No measurements yet" : {},
+    "None" : {},
+    "Not reported" : {},
+    "Note" : {},
+    "OK" : {},
+    "Open Settings" : {},
+    "Photo" : {},
+    "Plan" : {},
+    "Press the button on the laser" : {},
+    "Remove photo" : {},
+    "Room" : {},
+    "Save" : {},
+    "Search for a laser" : {},
+    "Searching" : {},
+    "Source" : {},
+    "Stop" : {},
+    "Switch on the laser and its Bluetooth, then keep it close." : {},
+    "Switch the laser on again. It reconnects by itself." : {},
+    "The earlier value counts again." : {},
+    "The laser connection has not been tested on a real device yet. Compare every value with the laser’s display before you save it." : {},
+    "The laser did not say which edge it measured from. Compare it with the display." : {},
+    "The laser is in another mode. Switch it to single length." : {},
+    "The last value arrived damaged. Measure again." : {},
+    "This did not work" : {},
+    "This is not a length in %@. The finest step is 0.1 mm." : {},
+    "This laser does not work yet" : {},
+    "Tripod thread" : {},
+    "Turn on Bluetooth on this device. The search then starts by itself." : {},
+    "Type in a length, or take it with a laser measure." : {},
+    "Type the length or use a laser." : {},
+    "Unit" : {},
+    "Unnamed length" : {},
+    "Use a laser measure" : {},
+    "Use one you already have" : {},
+    "Without a room" : {},
+    "Works with Bosch GLM 50-27 C and GLM 50-27 CG." : {},
+    "You can still type in every length by hand." : {}
+  },
+  "version" : "1.0"
+}
