@@ -1,0 +1,87 @@
+import QuickLook
+import ScribelineStore
+import ScribelineUI
+import SwiftUI
+
+struct PhotoGrid: View {
+  let photos: [Photo]
+
+  @Dependency(\.defaultDatabase) private var database
+  @State private var deleting: Photo?
+  @State private var preview: URL?
+  @State private var previews: [URL] = []
+
+  var body: some View {
+    LazyVGrid(columns: [GridItem(.adaptive(minimum: 100), spacing: Space.s)], spacing: Space.s) {
+      ForEach(photos) { photo in
+        Button {
+          Task { await show(photo) }
+        } label: {
+          StoredImage(id: photo.fileID)
+            .aspectRatio(1, contentMode: .fit)
+            .clipShape(.rect(cornerRadius: Radius.control, style: .continuous))
+            .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .contextMenu {
+          Button("Delete photo", systemImage: "trash", role: .destructive) { deleting = photo }
+        }
+        .accessibilityLabel("Photo from \(photo.takenAt.formatted(date: .long, time: .shortened))")
+        .accessibilityAction(named: "Delete photo") { deleting = photo }
+      }
+    }
+    .quickLookPreview($preview, in: previews)
+    .alert(
+      "Delete this photo?",
+      isPresented: Binding { deleting != nil } set: { if !$0 { deleting = nil } },
+      presenting: deleting
+    ) { photo in
+      Button("Delete photo", role: .destructive) {
+        withErrorReporting {
+          try database.write { try Photo.find(photo.id).delete().execute($0) }
+        }
+      }
+      Button("Cancel", role: .cancel) {}
+    }
+  }
+
+  private func show(_ photo: Photo) async {
+    var urls: [Photo.ID: URL] = [:]
+    for photo in photos {
+      urls[photo.id] = try? await database.fileURL(for: photo.fileID)
+    }
+    previews = photos.compactMap { urls[$0.id] }
+    preview = urls[photo.id]
+  }
+}
+
+private struct StoredImage: View {
+  let id: StoredFile.ID
+
+  @Dependency(\.defaultDatabase) private var database
+  @State private var image: UIImage?
+  @State private var isMissing = false
+
+  var body: some View {
+    Color.sunken
+      .overlay {
+        if let image {
+          Image(uiImage: image)
+            .resizable()
+            .scaledToFill()
+        } else if isMissing {
+          Image(systemName: "icloud.and.arrow.down")
+            .foregroundStyle(.inkSecondary)
+        }
+      }
+      .clipped()
+      .task(id: id) {
+        while !Task.isCancelled {
+          image = await storedImage(id, maximumPixelSize: 480, in: database)
+          isMissing = image == nil
+          if !isMissing { return }
+          try? await Task.sleep(for: .seconds(5))
+        }
+      }
+  }
+}
