@@ -16,7 +16,7 @@ struct ScreenRenderTests {
     let size: DynamicTypeSize
   }
 
-  static let variants = [
+  nonisolated static let variants = [
     Variant(name: "confirmed", isConfirmed: true, direction: .lengthwise, scheme: .light, size: .large),
     Variant(name: "estimated", isConfirmed: false, direction: .diagonal, scheme: .light, size: .large),
     Variant(name: "dark", isConfirmed: true, direction: .crosswise, scheme: .dark, size: .large),
