@@ -83,10 +83,14 @@ public struct MeasurementDraft: Identifiable, Equatable, Sendable {
   public var isNew: Bool { original == nil }
 
   public var canChooseRoom: Bool { canChoose(base.roomID) }
-  public var canChoosePlan: Bool { canChoose(base.planID) }
-  public var canChoosePhoto: Bool { canChoose(base.photoID) }
+  public var canChoosePlan: Bool { canChoose(base.planID) && (base.planID != nil || !isLineOnPage) }
+  public var canChoosePhoto: Bool { canChoose(base.photoID) && (base.photoID != nil || !isLineOnPage) }
 
   private func canChoose(_ id: UUID?) -> Bool { base.replacesID == nil || id == nil }
+
+  private var isLineOnPage: Bool {
+    if case .pageLine = base.placement { true } else { false }
+  }
 
   public var sources: [MeasurementSource] {
     let typed: [MeasurementSource] = [.tape, .laser, .plan, .other]

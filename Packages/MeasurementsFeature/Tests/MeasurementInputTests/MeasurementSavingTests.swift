@@ -97,7 +97,7 @@ import Testing
     var draft = MeasurementDraft(replacing: estimate, unit: .millimeters)
     #expect(!draft.canChooseRoom)
     #expect(!draft.canChoosePhoto)
-    #expect(draft.canChoosePlan)
+    #expect(!draft.canChoosePlan)
     draft.entry.text = "1204"
     let all = try save(draft)
     let confirmed = try #require(all.first { $0.id == draft.id })
@@ -110,22 +110,22 @@ import Testing
     #expect(!MeasurementDraft(editing: confirmed, unit: .millimeters).canChoosePhoto)
   }
 
-  @Test func aPhotoCanJoinALengthOnAPlan() throws {
+  @Test func aLineBelongsToOnePage() {
     let line = MeasurementPlacement.pageLine(from: PagePoint(x: 0, y: 0), to: PagePoint(x: 1, y: 1))
-    let estimate = MeasuredLength(
-      projectID: SampleData.floor.id, planID: UUID(), length: .meters(2), source: .plan, placement: line
+    let onPlan = MeasuredLength(
+      projectID: UUID(), planID: UUID(), length: .meters(2), source: .plan, placement: line
     )
-    var draft = MeasurementDraft(replacing: estimate, unit: .meters)
-    #expect(!draft.canChoosePlan)
-    #expect(draft.canChoosePhoto)
-    draft.entry.text = "2.01"
-    draft.photoID = UUID()
-    #expect(draft.measurement(at: now)?.placement == line)
-    let picture = NewPhoto(data: Data("picture".utf8), name: "tape.jpg")
-    try database.write { try draft.save(at: now, with: picture, in: $0) }
-    let saved = try database.read { try MeasuredLength.find(draft.id).fetchOne($0) }
-    #expect(saved?.placement == line)
-    #expect(saved?.planID == estimate.planID)
+    let edited = MeasurementDraft(editing: onPlan, unit: .meters)
+    #expect(edited.canChoosePlan)
+    #expect(!edited.canChoosePhoto)
+    let replacement = MeasurementDraft(replacing: onPlan, unit: .meters)
+    #expect(!replacement.canChoosePlan)
+    #expect(!replacement.canChoosePhoto)
+  }
+
+  @Test func aLengthWithoutAPlaceCanGoAnywhere() {
+    let draft = MeasurementDraft(projectID: UUID(), unit: .meters)
+    #expect(draft.canChooseRoom && draft.canChoosePlan && draft.canChoosePhoto)
   }
 
   @Test func nothingIsSavedWithoutALength() throws {

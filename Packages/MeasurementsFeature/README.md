@@ -13,6 +13,7 @@ Lengths a person enters by hand or takes with a laser measure.
 - Editing keeps an estimate an estimate. Only "Confirm" and "Measure again" take new values from the laser.
 - Confirming an estimate adds a new measurement that points to the old one with `replacesID`. A replacement can only come from a tape or a laser.
 - A replacement keeps the room, plan, photo and place of the old value, also when it is edited later. Only what the old value did not have can be added.
+- A line drawn on a plan or in a photo belongs to that one page, so such a length has either a plan or a photo, not both.
 - A checklist step keeps pointing to the measurement it was linked to. `newest(from:)` follows `replacesID` to the value that counts.
 - `Room.shape` is not changed here.
 
