@@ -11,16 +11,19 @@ public struct ProjectsView<Links: View, RoomPlan: View, MenuItems: View>: View {
   private let links: (Project) -> Links
   private let roomPlan: (RoomShape) -> RoomPlan
   private let menuItems: (Project) -> MenuItems
+  private let onCreate: (Project) -> Void
   @Dependency(\.defaultDatabase) private var database
 
   public init(
     @ViewBuilder links: @escaping (Project) -> Links,
     @ViewBuilder roomPlan: @escaping (RoomShape) -> RoomPlan,
-    @ViewBuilder menu: @escaping (Project) -> MenuItems
+    @ViewBuilder menu: @escaping (Project) -> MenuItems,
+    onCreate: @escaping (Project) -> Void
   ) {
     self.links = links
     self.roomPlan = roomPlan
     menuItems = menu
+    self.onCreate = onCreate
   }
 
   private var openProjects: [ProjectOverview] { overviews.open }
@@ -81,16 +84,21 @@ public struct ProjectsView<Links: View, RoomPlan: View, MenuItems: View>: View {
         Button("New project", systemImage: "plus") { isCreating = true }
       }
     }
-    .sheet(isPresented: $isCreating) {
+    .sheet(isPresented: $isCreating, onDismiss: openCreated) {
       NewProjectView { created = $0 }
     }
     .deletesProject($deleting)
-    .navigationDestination(item: $created) { ProjectView(projectID: $0.id, links: links, menuItems: menuItems) }
     .navigationDestination(for: Project.self) { ProjectView(projectID: $0.id, links: links, menuItems: menuItems) }
     .navigationDestination(for: ProjectArchive.self) { _ in ArchiveView() }
     .navigationDestination(for: StepList.self) { StepsView(projectID: $0.projectID) }
     .navigationDestination(for: PhotoList.self) { PhotosView(projectID: $0.projectID) }
     .navigationDestination(for: Step.self) { StepView(step: $0) }
+  }
+
+  private func openCreated() {
+    guard let project = created else { return }
+    created = nil
+    onCreate(project)
   }
 
   private func archive(_ project: Project) {

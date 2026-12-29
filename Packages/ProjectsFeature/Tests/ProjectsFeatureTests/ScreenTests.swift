@@ -15,6 +15,7 @@ struct ScreenTests {
         Text("\(shape.walls.count) walls")
       } menu: { _ in
         EmptyView()
+      } onCreate: { _ in
       }
     }
   }
@@ -93,7 +94,7 @@ struct ScreenTests {
         try Project.setArchived(Date(), id: SampleData.floor.id, in: db)
         try Project.setArchived(Date(), id: SampleData.wardrobe.id, in: db)
       }
-      return ProjectsView { _ in EmptyView() } roomPlan: { _ in EmptyView() } menu: { _ in EmptyView() }
+      return ProjectsView { _ in EmptyView() } roomPlan: { _ in EmptyView() } menu: { _ in EmptyView() } onCreate: { _ in }
     }
   }
 

@@ -5,13 +5,15 @@ Projects, rooms and checklists: create a project from a template, work through i
 ## In the app
 
 ```swift
-NavigationStack {
+NavigationStack(path: $path) {
   ProjectsView { project in
     // Rows for the project screen, such as plans, models and the floor planner
   } roomPlan: { shape in
     // Drawing of the room on the card of the current project
   } menu: { project in
     // Buttons for the More menu of the project
+  } onCreate: { project in
+    path.append(project)
   }
   .navigationDestination(for: Room.self) { … }
   .navigationDestination(for: StepMeasurement.self) { … }
