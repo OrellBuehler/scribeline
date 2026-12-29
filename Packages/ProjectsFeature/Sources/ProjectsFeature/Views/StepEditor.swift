@@ -31,36 +31,36 @@ struct StepEditor: View {
   var body: some View {
     NavigationStack {
       Form {
-        Section("What to do") {
-          TextField("Title", text: $draft.title)
-          TextField("Instructions", text: $draft.instructions, axis: .vertical)
+        Section(localized("What to do")) {
+          TextField(localized("Title"), text: $draft.title)
+          TextField(localized("Instructions"), text: $draft.instructions, axis: .vertical)
             .lineLimit(3...)
         }
         .listRowBackground(Color.surface)
         if !contents.rooms.isEmpty {
           Section {
-            Picker("Room", selection: $draft.roomID) {
-              Text("No room").tag(Room.ID?.none)
+            Picker(localized("Room"), selection: $draft.roomID) {
+              Text(localized("No room")).tag(Room.ID?.none)
               ForEach(contents.rooms) { Text($0.name).tag(Room.ID?.some($0.id)) }
             }
           }
           .listRowBackground(Color.surface)
         }
-        Section("Measurements to take") {
+        Section(localized("Measurements to take")) {
           ForEach($draft.measurements) { $measurement in
-            TextField("For example width at the top", text: $measurement.label)
+            TextField(localized("For example width at the top"), text: $measurement.label)
           }
           .onDelete { draft.measurements.remove(atOffsets: $0) }
           .onMove { draft.measurements.move(fromOffsets: $0, toOffset: $1) }
-          Button("Add a measurement", systemImage: "plus") { draft.measurements.append(.init()) }
+          Button(localized("Add a measurement"), systemImage: "plus") { draft.measurements.append(.init()) }
         }
         .listRowBackground(Color.surface)
         if !candidates.isEmpty {
-          Section("Steps that come first") {
+          Section(localized("Steps that come first")) {
             NavigationLink {
               RequirementPicker(candidates: candidates, selection: $draft.requiredStepIDs)
             } label: {
-              LabeledContent("Waits for", value: draft.requiredStepIDs.isEmpty ? "None" : "\(draft.requiredStepIDs.count)")
+              LabeledContent(localized("Waits for"), value: draft.requiredStepIDs.isEmpty ? localized("None") : draft.requiredStepIDs.count.formatted())
             }
           }
           .listRowBackground(Color.surface)
@@ -68,14 +68,14 @@ struct StepEditor: View {
       }
       .scrollContentBackground(.hidden)
       .background(.canvas)
-      .navigationTitle(step == nil ? "Add a step" : "Edit step")
+      .navigationTitle(step == nil ? localized("Add a step") : localized("Edit step"))
       .navigationBarTitleDisplayMode(.inline)
       .toolbar {
         ToolbarItem(placement: .cancellationAction) {
-          Button("Cancel", systemImage: "xmark", role: .cancel) { dismiss() }
+          Button(localized("Cancel"), systemImage: "xmark", role: .cancel) { dismiss() }
         }
         ToolbarItem(placement: .confirmationAction) {
-          Button("Save", systemImage: "checkmark", action: save)
+          Button(localized("Save"), systemImage: "checkmark", action: save)
             .disabled(trimmedTitle.isEmpty)
         }
       }
@@ -119,6 +119,6 @@ private struct RequirementPicker: View {
     }
     .scrollContentBackground(.hidden)
     .background(.canvas)
-    .navigationTitle("Waits for")
+    .navigationTitle(localized("Waits for"))
   }
 }

@@ -37,7 +37,7 @@ public struct ProjectsView<Links: View, RoomPlan: View, MenuItems: View>: View {
             .navigationLinkIndicatorVisibility(.hidden)
         }
         if openProjects.count > 1 {
-          Section("More projects") {
+          Section(localized("More projects")) {
             ForEach(openProjects.dropFirst()) { overview in
               row(overview) { ProjectRow(overview: overview) }
             }
@@ -48,10 +48,10 @@ public struct ProjectsView<Links: View, RoomPlan: View, MenuItems: View>: View {
           Section {
             NavigationLink(value: ProjectArchive()) {
               LabeledContent {
-                Text("\(archivedCount)")
+                Text(archivedCount, format: .number)
                   .monospacedDigit()
               } label: {
-                Label("Archive", systemImage: "archivebox")
+                Label(localized("Archive"), systemImage: "archivebox")
               }
             }
             .foregroundStyle(.ink)
@@ -65,23 +65,23 @@ public struct ProjectsView<Links: View, RoomPlan: View, MenuItems: View>: View {
     .overlay {
       if openProjects.isEmpty, !$overviews.isLoading {
         ContentUnavailableView {
-          Label(archivedCount == 0 ? "No projects yet" : "No open projects", systemImage: "ruler")
+          Label(archivedCount == 0 ? localized("No projects yet") : localized("No open projects"), systemImage: "ruler")
         } description: {
-          Text("Pick a floor, a door or a built-in wardrobe and get every step in order.")
+          Text(localized("Pick a floor, a door or a built-in wardrobe and get every step in order."))
         } actions: {
-          Button("New project") { isCreating = true }
+          Button(localized("New project")) { isCreating = true }
             .buttonStyle(.mainAction)
           if archivedCount > 0 {
-            NavigationLink("Open the archive", value: ProjectArchive())
+            NavigationLink(localized("Open the archive"), value: ProjectArchive())
               .buttonStyle(.sideAction)
           }
         }
       }
     }
-    .navigationTitle("Projects")
+    .navigationTitle(localized("Projects"))
     .toolbar {
       ToolbarItem(placement: .primaryAction) {
-        Button("New project", systemImage: "plus") { isCreating = true }
+        Button(localized("New project"), systemImage: "plus") { isCreating = true }
       }
     }
     .sheet(isPresented: $isCreating, onDismiss: openCreated) {
@@ -101,6 +101,10 @@ public struct ProjectsView<Links: View, RoomPlan: View, MenuItems: View>: View {
     onCreate(project)
   }
 
+  private var archiveAction: String {
+    String(localized: "Archive (verb)", defaultValue: "Archive", bundle: .module)
+  }
+
   private func archive(_ project: Project) {
     withErrorReporting {
       try database.write { try Project.setArchived(Date(), id: project.id, in: $0) }
@@ -111,10 +115,10 @@ public struct ProjectsView<Links: View, RoomPlan: View, MenuItems: View>: View {
     NavigationLink(value: overview.project, label: label)
       .listRowBackground(Color.surface)
       .swipeActions {
-        Button("Delete", systemImage: "trash") { deleting = overview.project }
+        Button(localized("Delete"), systemImage: "trash") { deleting = overview.project }
           .tint(.red)
         if overview.status == .done {
-          Button("Archive", systemImage: "archivebox") { archive(overview.project) }
+          Button(archiveAction, systemImage: "archivebox") { archive(overview.project) }
         }
       }
   }
@@ -225,18 +229,18 @@ private struct DeleteProject: ViewModifier {
 
   func body(content: Content) -> some View {
     content.alert(
-      "Delete “\(project?.name ?? "")”?",
+      localized("Delete “\(project?.name ?? "")”?"),
       isPresented: Binding { project != nil } set: { if !$0 { project = nil } },
       presenting: project
     ) { project in
-      Button("Delete project", role: .destructive) {
+      Button(localized("Delete project"), role: .destructive) {
         withErrorReporting {
           try database.write { try Project.find(project.id).delete().execute($0) }
         }
       }
-      Button("Cancel", role: .cancel) {}
+      Button(localized("Cancel"), role: .cancel) {}
     } message: { _ in
-      Text("Everything in it is deleted too, on all your devices: rooms, steps, measurements, photos, plans and models.")
+      Text(localized("Everything in it is deleted too, on all your devices: rooms, steps, measurements, photos, plans and models."))
     }
   }
 }

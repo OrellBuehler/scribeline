@@ -21,26 +21,26 @@ struct ProjectEditor: View {
   var body: some View {
     NavigationStack {
       Form {
-        Section("Name") {
-          TextField("Name", text: $name)
+        Section(localized("Name")) {
+          TextField(localized("Name"), text: $name)
         }
         .listRowBackground(Color.surface)
-        Section("Notes") {
-          TextField("Notes", text: $notes, axis: .vertical)
+        Section(localized("Notes")) {
+          TextField(localized("Notes"), text: $notes, axis: .vertical)
             .lineLimit(4...)
         }
         .listRowBackground(Color.surface)
       }
       .scrollContentBackground(.hidden)
       .background(.canvas)
-      .navigationTitle("Edit project")
+      .navigationTitle(localized("Edit project"))
       .navigationBarTitleDisplayMode(.inline)
       .toolbar {
         ToolbarItem(placement: .cancellationAction) {
-          Button("Cancel", systemImage: "xmark", role: .cancel) { dismiss() }
+          Button(localized("Cancel"), systemImage: "xmark", role: .cancel) { dismiss() }
         }
         ToolbarItem(placement: .confirmationAction) {
-          Button("Save", systemImage: "checkmark", action: save)
+          Button(localized("Save"), systemImage: "checkmark", action: save)
             .disabled(trimmedName.isEmpty)
         }
       }

@@ -96,7 +96,7 @@ struct PurchaseEditor: View {
           Text("Price", bundle: .module)
             .accessibilityHidden(true)
           Spacer(minLength: Space.m)
-          TextField(text: $draft.price, prompt: Text(verbatim: "0.00")) { Text("Price", bundle: .module) }
+          TextField(text: $draft.price, prompt: Text(0, format: .number.precision(.fractionLength(2)))) { Text("Price", bundle: .module) }
             .focused($focus, equals: .price)
             .keyboardType(.decimalPad)
             .multilineTextAlignment(.trailing)

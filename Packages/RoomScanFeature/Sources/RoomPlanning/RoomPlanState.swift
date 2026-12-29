@@ -312,7 +312,7 @@ public struct RoomPlanState: Hashable, Sendable {
     }
     for i in measurements.indices {
       guard let placement = measurements[i].placement, draft.value(of: placement) != nil,
-        measurements[i].label.isEmpty || measurements[i].label == PlanLabels.text(for: placement, in: old)
+        PlanLabels.isAutomatic(measurements[i].label, for: placement, in: old)
       else { continue }
       measurements[i].label = PlanLabels.text(for: placement, in: draft)
     }

@@ -224,5 +224,5 @@ struct PreparedPhoto: Sendable {
   let data: Data
   let takenAt: Date
 
-  var name: String { "Photo \(takenAt.formatted(.iso8601.year().month().day())).jpg" }
+  var name: String { localized("Photo \(takenAt.formatted(.iso8601.year().month().day()))") + ".jpg" }
 }

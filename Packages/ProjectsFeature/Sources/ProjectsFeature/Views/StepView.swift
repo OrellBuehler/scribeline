@@ -31,7 +31,7 @@ struct StepView: View {
         VStack(alignment: .leading, spacing: Space.l) {
           heading(step)
           if let warning = step.warning, !step.isDone {
-            Callout(.stop, title: "Stop and check first", message: warning)
+            Callout(.stop, title: localized("Stop and check first"), message: warning)
           }
           requirements(of: step)
           if !hasToReadWarning(of: step) {
@@ -61,15 +61,15 @@ struct StepView: View {
     }
     .mainActionBar {
       if let step {
-        AddPhotoButton(title: "Add a photo", place: PhotoPlace(step))
+        AddPhotoButton(title: localized("Add a photo"), place: PhotoPlace(step))
           .buttonStyle(.sideAction)
         mainAction(for: step)
       }
     }
     .sensoryFeedback(.success, trigger: completions)
-    .alert("Have you checked this?", isPresented: $isConfirming, presenting: step) { step in
-      Button("Yes, it is safe to go on") { setCompleted(true, step) }
-      Button("Not yet", role: .cancel) {}
+    .alert(localized("Have you checked this?"), isPresented: $isConfirming, presenting: step) { step in
+      Button(localized("Yes, it is safe to go on")) { setCompleted(true, step) }
+      Button(localized("Not yet"), role: .cancel) {}
     } message: { step in
       Text(step.warning ?? "")
     }
@@ -90,7 +90,7 @@ struct StepView: View {
   }
 
   private var title: String {
-    checklist.number(of: stepID).map { "Step \($0) of \(checklist.steps.count)" } ?? ""
+    checklist.number(of: stepID).map { localized("Step \($0) of \(checklist.steps.count)") } ?? ""
   }
 
   private func heading(_ step: Step) -> some View {
@@ -105,7 +105,7 @@ struct StepView: View {
           .foregroundStyle(.inkSecondary)
       }
       if let date = step.completedAt {
-        Label("Done on \(date.formatted(date: .abbreviated, time: .omitted))", systemImage: "checkmark.circle.fill")
+        Label(localized("Done on \(date.formatted(date: .abbreviated, time: .omitted))"), systemImage: "checkmark.circle.fill")
           .font(.subheadline.weight(.semibold))
           .foregroundStyle(.ink)
           .padding(.top, Space.xs)
@@ -117,7 +117,7 @@ struct StepView: View {
     let missing = checklist.missing(for: step.id)
     if !step.isDone, !missing.isEmpty {
       VStack(alignment: .leading, spacing: 0) {
-        Text("Do this first")
+        Text(localized("Do this first"))
           .font(.headline)
           .foregroundStyle(.ink)
           .padding(.bottom, Space.s)
@@ -174,29 +174,29 @@ struct StepView: View {
   @ViewBuilder private func mainAction(for step: Step) -> some View {
     if step.isDone {
       if let next = checklist.current {
-        Button("Next step") { stepID = next.id }
+        Button(localized("Next step")) { stepID = next.id }
       } else {
-        Button("Back to the project") { dismiss() }
+        Button(localized("Back to the project")) { dismiss() }
       }
     } else if let earlier = checklist.missing(for: step.id).first {
-      Button("Go to the step before") { stepID = earlier.id }
+      Button(localized("Go to the step before")) { stepID = earlier.id }
     } else if hasToReadWarning(of: step) {
-      Button("I have read this") { withAnimation { _ = readWarnings.insert(step.id) } }
+      Button(localized("I have read this")) { withAnimation { _ = readWarnings.insert(step.id) } }
     } else {
-      Button("Done") { finish(step) }
+      Button(localized("Done")) { finish(step) }
     }
   }
 
   private func menu(for step: Step) -> some View {
-    Menu("More", systemImage: "ellipsis") {
+    Menu(localized("More"), systemImage: "ellipsis") {
       if step.isDone {
-        Button("Mark as not done", systemImage: "arrow.uturn.backward") { setCompleted(false, step) }
+        Button(localized("Mark as not done"), systemImage: "arrow.uturn.backward") { setCompleted(false, step) }
       } else if !checklist.missing(for: step.id).isEmpty {
-        Button("Mark as done anyway", systemImage: "checkmark") { finish(step) }
+        Button(localized("Mark as done anyway"), systemImage: "checkmark") { finish(step) }
       }
-      Button("Edit step", systemImage: "pencil") { isEditing = true }
+      Button(localized("Edit step"), systemImage: "pencil") { isEditing = true }
       Divider()
-      Button("Delete step", systemImage: "trash", role: .destructive) { deleting = step }
+      Button(localized("Delete step"), systemImage: "trash", role: .destructive) { deleting = step }
     }
   }
 
@@ -231,10 +231,10 @@ private struct StepNotes: View {
 
   var body: some View {
     VStack(alignment: .leading, spacing: Space.s) {
-      Text("Notes")
+      Text(localized("Notes"))
         .font(.headline)
         .foregroundStyle(.ink)
-      TextField("Notes", text: $text, prompt: Text("Batch number, paint colour, what went wrong"), axis: .vertical)
+      TextField(localized("Notes"), text: $text, prompt: Text(localized("Batch number, paint colour, what went wrong")), axis: .vertical)
         .lineLimit(3...)
         .foregroundStyle(.ink)
         .card()
@@ -271,18 +271,18 @@ private struct DeleteStep: ViewModifier {
 
   func body(content: Content) -> some View {
     content.alert(
-      "Delete “\(step?.title ?? "")”?",
+      localized("Delete “\(step?.title ?? "")”?"),
       isPresented: Binding { step != nil } set: { if !$0 { step = nil } },
       presenting: step
     ) { step in
-      Button("Delete step", role: .destructive) {
+      Button(localized("Delete step"), role: .destructive) {
         withErrorReporting {
           try database.write { try Step.delete(id: step.id, in: $0) }
         }
       }
-      Button("Cancel", role: .cancel) {}
+      Button(localized("Cancel"), role: .cancel) {}
     } message: { _ in
-      Text("Its notes and photos are deleted too. Measurements stay in the project.")
+      Text(localized("Its notes and photos are deleted too. Measurements stay in the project."))
     }
   }
 }

@@ -25,30 +25,30 @@ struct PhotoGrid: View {
         .buttonStyle(.plain)
         .contextMenu {
           Button(resultTitle(of: photo), systemImage: photo.showsResult ? "star.slash" : "star") { toggleResult(photo) }
-          Button("Delete photo", systemImage: "trash", role: .destructive) { deleting = photo }
+          Button(localized("Delete photo"), systemImage: "trash", role: .destructive) { deleting = photo }
         }
-        .accessibilityLabel("Photo from \(photo.takenAt.formatted(date: .long, time: .shortened))")
+        .accessibilityLabel(localized("Photo from \(photo.takenAt.formatted(date: .long, time: .shortened))"))
         .accessibilityAction(named: resultTitle(of: photo)) { toggleResult(photo) }
-        .accessibilityAction(named: "Delete photo") { deleting = photo }
+        .accessibilityAction(named: localized("Delete photo")) { deleting = photo }
       }
     }
     .quickLookPreview($preview, in: previews)
     .alert(
-      "Delete this photo?",
+      localized("Delete this photo?"),
       isPresented: Binding { deleting != nil } set: { if !$0 { deleting = nil } },
       presenting: deleting
     ) { photo in
-      Button("Delete photo", role: .destructive) {
+      Button(localized("Delete photo"), role: .destructive) {
         withErrorReporting {
           try database.write { try Photo.find(photo.id).delete().execute($0) }
         }
       }
-      Button("Cancel", role: .cancel) {}
+      Button(localized("Cancel"), role: .cancel) {}
     }
   }
 
   private func resultTitle(of photo: Photo) -> String {
-    photo.showsResult ? "Remove from finished work" : "Show as finished work"
+    photo.showsResult ? localized("Remove from finished work") : localized("Show as finished work")
   }
 
   private func toggleResult(_ photo: Photo) {

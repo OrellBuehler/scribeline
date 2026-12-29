@@ -134,6 +134,13 @@ jobs:
           sleep 10
           xcrun simctl io "$udid" screenshot screenshots/empty.png
           kill -0 "$(cat pid)"
+          german=(-sampleData -AppleLanguages "(de)" -AppleLocale de_CH)
+          xcrun simctl launch --terminate-running-process "$udid" ch.orellbuehler.scribeline "${german[@]}"
+          sleep 10
+          xcrun simctl io "$udid" screenshot screenshots/german.png
+          xcrun simctl launch --terminate-running-process "$udid" ch.orellbuehler.scribeline "${german[@]}" -settings
+          sleep 5
+          xcrun simctl io "$udid" screenshot screenshots/settings-german.png
       - uses: actions/upload-artifact@v7
         if: always()
         with:

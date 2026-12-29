@@ -15,9 +15,9 @@ struct ArchiveView: View {
         NavigationLink(value: overview.project) { ProjectRow(overview: overview) }
           .listRowBackground(Color.surface)
           .swipeActions {
-            Button("Delete", systemImage: "trash") { deleting = overview.project }
+            Button(localized("Delete"), systemImage: "trash") { deleting = overview.project }
               .tint(.red)
-            Button("Bring back", systemImage: "tray.and.arrow.up") { bringBack(overview.project) }
+            Button(localized("Bring back"), systemImage: "tray.and.arrow.up") { bringBack(overview.project) }
           }
       }
     }
@@ -26,13 +26,13 @@ struct ArchiveView: View {
     .overlay {
       if archived.isEmpty, !$overviews.isLoading {
         ContentUnavailableView(
-          "The archive is empty",
+          localized("The archive is empty"),
           systemImage: "archivebox",
-          description: Text("Archived projects keep their photos, measurements and plans.")
+          description: Text(localized("Archived projects keep their photos, measurements and plans."))
         )
       }
     }
-    .navigationTitle("Archive")
+    .navigationTitle(localized("Archive"))
     .deletesProject($deleting)
   }
 

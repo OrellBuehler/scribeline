@@ -12,7 +12,7 @@ enum ProjectSummary {
   static func write(_ contents: ProjectContents.Value, images: [Photo.ID: UIImage]) throws -> URL {
     let folder = FileManager.default.temporaryDirectory.appending(path: "Summaries")
     try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-    let name = (contents.project?.name ?? "Project").replacing("/", with: "-")
+    let name = (contents.project?.name ?? localized("Project")).replacing("/", with: "-")
     let url = folder.appending(path: "\(name).pdf")
     try pdf(contents, images: images).write(to: url, options: .atomic)
     return url

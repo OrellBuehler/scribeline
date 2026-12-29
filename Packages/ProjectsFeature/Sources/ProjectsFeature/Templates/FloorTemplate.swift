@@ -19,13 +19,13 @@ extension ProjectTemplate {
       TemplateStep(
         "material",
         "Choose and buy the floor",
-        "Add 5 to 10 % for cutting waste, more for angled rooms. Buy all packs from the same batch. Buy underlay, spacers, skirting and door bars at the same time. With underfloor heating, check that floor and underlay are approved for it.",
+        "Add 5 to 10 percent for cutting waste, more for angled rooms. Buy all packs from the same batch. Buy underlay, spacers, skirting and door bars at the same time. With underfloor heating, check that floor and underlay are approved for it.",
         requires: ["measure"]
       ),
       TemplateStep(
         "acclimatise",
         "Let the packs rest for 48 hours",
-        "Lay the closed packs flat in the room where the floor goes. Keep the room at 18 to 22 °C and 40 to 60 % humidity, or at what the maker asks for. Do not open the packs yet.",
+        "Lay the closed packs flat in the room where the floor goes. Keep the room at 18 to 22 °C and 40 to 60 percent humidity, or at what the maker asks for. Do not open the packs yet.",
         requires: ["material"]
       ),
       TemplateStep(
@@ -38,7 +38,7 @@ extension ProjectTemplate {
       TemplateStep(
         "subfloor",
         "Check that the subfloor is flat, dry and firm",
-        "Lay a long straightedge on the floor in several directions. Most makers allow 2 to 3 mm per metre. Have the moisture of a new screed measured with the CM method. The limit is 2.0 % for cement screed and 0.5 % for calcium sulphate screed, or 1.8 % and 0.3 % with underfloor heating. For real wood on cement screed, stay 0.2 % lower. A wooden subfloor may hold 10 % at most. A new heated screed also needs its heat-up run first: ask the installer for the record.",
+        "Lay a long straightedge on the floor in several directions. Most makers allow 2 to 3 mm per metre. Have the moisture of a new screed measured with the CM method. The limit is 2.0 percent for cement screed and 0.5 percent for calcium sulphate screed, or 1.8 and 0.3 percent with underfloor heating. For real wood on cement screed, stay 0.2 percent lower. A wooden subfloor may hold 10 percent at most. A new heated screed also needs its heat-up run first: ask the installer for the record.",
         warning: "Never drill, chisel or screw into a floor with underfloor heating or unknown pipes. Screed samples may only be taken at the marked points. If boards give way or beams are soft, have a carpenter look at the structure.",
         measurements: ["Largest dip under the straightedge"],
         requires: ["strip"]

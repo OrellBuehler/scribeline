@@ -16,8 +16,8 @@ struct PhotosView: View {
   var body: some View {
     ScrollView {
       LazyVStack(alignment: .leading, spacing: Space.xl) {
-        section("Finished work", photos: contents.resultPhotos)
-        section("Project photos", photos: contents.otherPhotos.filter { !$0.showsResult })
+        section(localized("Finished work"), photos: contents.resultPhotos)
+        section(localized("Project photos"), photos: contents.otherPhotos.filter { !$0.showsResult })
         ForEach(contents.checklist.steps) { step in
           section(step.title, photos: (contents.photos[step.id] ?? []).filter { !$0.showsResult })
         }
@@ -28,17 +28,17 @@ struct PhotosView: View {
     .overlay {
       if contents.project != nil, contents.allPhotos.isEmpty {
         ContentUnavailableView(
-          "No photos yet",
+          localized("No photos yet"),
           systemImage: "camera",
-          description: Text("Photos you add here or in a step are kept with the project.")
+          description: Text(localized("Photos you add here or in a step are kept with the project."))
         )
       }
     }
-    .navigationTitle("Photos")
+    .navigationTitle(localized("Photos"))
     .mainActionBar {
       if let project = contents.project {
         AddPhotoButton(
-          title: contents.checklist.isComplete ? "Add photos of the finished work" : "Add photos",
+          title: contents.checklist.isComplete ? localized("Add photos of the finished work") : localized("Add photos"),
           place: PhotoPlace(projectID: project.id, showsResult: contents.checklist.isComplete)
         )
       }
