@@ -1,3 +1,4 @@
+#if !targetEnvironment(simulator)
 import ARKit
 import RealityKit
 import ScribelineUI
@@ -90,3 +91,4 @@ private struct RoomCamera: UIViewRepresentable {
     view.session.pause()
   }
 }
+#endif

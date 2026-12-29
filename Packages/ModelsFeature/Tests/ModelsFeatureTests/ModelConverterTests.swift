@@ -1,6 +1,7 @@
 import Foundation
 import RealityKit
 import ScribelineStore
+import simd
 import Testing
 import UIKit
 @testable import ModelsFeature
@@ -27,11 +28,22 @@ struct ModelConverterTests {
     #expect(size.formatted == "100 × 200 × 300\u{00A0}mm")
   }
 
+  @Test(arguments: sources.indices)
+  func givesEverySurfaceANormal(source: Int) async throws {
+    let folder = try BoxFiles.folder()
+    let output = folder.appending(path: "out.usdz")
+    _ = try await ModelConverter.convert(Self.sources[source](folder), unit: .millimeters, upAxis: .y, to: output)
+    let parts = try await components(in: Entity(contentsOf: output)).flatMap { $0.mesh.contents.models.flatMap { Array($0.parts) } }
+    let normals = parts.flatMap { $0.normals?.elements ?? [] }
+    #expect(!normals.isEmpty)
+    #expect(normals.allSatisfy { abs(simd_length($0) - 1) < 0.01 })
+  }
+
   @Test func keepsOBJColours() async throws {
     let folder = try BoxFiles.folder()
     let output = folder.appending(path: "out.usdz")
     _ = try await ModelConverter.convert(BoxFiles.obj(in: folder), unit: .millimeters, upAxis: .y, to: output)
-    let colours = try await materials(in: Entity(contentsOf: output)).compactMap { material -> [Int]? in
+    let colours = try await components(in: Entity(contentsOf: output)).flatMap(\.materials).compactMap { material -> [Int]? in
       guard let tint = (material as? PhysicallyBasedMaterial)?.baseColor.tint else { return nil }
       var red: CGFloat = 0, green: CGFloat = 0, blue: CGFloat = 0
       tint.getRed(&red, green: &green, blue: &blue, alpha: nil)
@@ -59,7 +71,7 @@ struct ModelConverterTests {
     let output = folder.appending(path: "out.usdz")
     _ = try await ModelConverter.convert(picked.source, unit: .meters, upAxis: .y, to: output)
     picked.discard()
-    let material = try await materials(in: Entity(contentsOf: output)).first as? PhysicallyBasedMaterial
+    let material = try await components(in: Entity(contentsOf: output)).first?.materials.first as? PhysicallyBasedMaterial
     #expect(material?.baseColor.texture != nil)
   }
 
@@ -72,7 +84,7 @@ struct ModelConverterTests {
     }
   }
 
-  private func materials(in entity: Entity) -> [any RealityKit.Material] {
-    (entity.components[ModelComponent.self]?.materials ?? []) + entity.children.flatMap { materials(in: $0) }
+  private func components(in entity: Entity) -> [ModelComponent] {
+    [entity.components[ModelComponent.self]].compactMap { $0 } + entity.children.flatMap { components(in: $0) }
   }
 }

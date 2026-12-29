@@ -99,14 +99,6 @@ struct ModelDetailView: View {
         Label { Text("More", bundle: .module) } icon: { Image(systemName: "ellipsis") }
       }
     }
-    .mainActionBar {
-      if RoomPlacementView.isSupported {
-        Button { isPlacing = true } label: {
-          Text("Place it in the room", bundle: .module)
-        }
-        .disabled(preview == nil)
-      }
-    }
     .alert(Text("Rename", bundle: .module), isPresented: $isRenaming) {
       TextField(text: $name) { Text("Name", bundle: .module) }
       Button { rename() } label: { Text("Save", bundle: .module) }
@@ -119,11 +111,21 @@ struct ModelDetailView: View {
     ) {
       Button(role: .destructive) { delete() } label: { Text("Delete", bundle: .module) }
     }
+    #if !targetEnvironment(simulator)
+    .mainActionBar {
+      if RoomPlacementView.isSupported {
+        Button { isPlacing = true } label: {
+          Text("Place it in the room", bundle: .module)
+        }
+        .disabled(preview == nil)
+      }
+    }
     .fullScreenCover(isPresented: $isPlacing) {
       if let file {
         RoomPlacementView(name: model.name, size: ModelSize(model), file: file)
       }
     }
+    #endif
     .sheet(item: $draft) { draft in
       ModelImportView(draft: draft) { try await $0.replace(model, in: database) }
         .onDisappear { draft.picked.discard() }
