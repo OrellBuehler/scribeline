@@ -29,7 +29,7 @@ jobs:
       - id: changes
         env:
           BASE: ${{ github.base_ref }}
-          LINUX: ScribelineCore ScribelineStore FloorPlanner MeasurementsFeature PlansFeature
+          LINUX: ScribelineCore ScribelineStore FloorPlanner MeasurementsFeature PlansFeature ProjectExport
         run: |
           all=$(ls -d Packages/*/ | cut -d/ -f2)
           if [ -n "$BASE" ]; then
@@ -50,7 +50,7 @@ jobs:
         package: ${{ fromJSON(needs.changes.outputs.linux) }}
     steps:
       - uses: actions/checkout@v7
-      - run: sudo apt-get update && sudo apt-get install -y libsqlite3-dev
+      - run: sudo apt-get update && sudo apt-get install -y libsqlite3-dev zlib1g-dev
       - run: swift test --package-path Packages/${{ matrix.package }}
 
   ios:

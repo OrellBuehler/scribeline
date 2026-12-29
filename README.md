@@ -17,6 +17,7 @@ Requires iOS 26. Scanning needs a device with a LiDAR sensor.
 | `Packages/PlansFeature` | Architectural plans |
 | `Packages/ModelsFeature` | 3D models |
 | `Packages/FloorPlanner` | Floor area, cutting waste and packs |
+| `Packages/ProjectExport` | Export of a project as a ZIP |
 
 `App` holds the app target and `Config` its settings. The app only wires the packages together. Feature packages depend on Core, Store and UI, never on each other.
 
