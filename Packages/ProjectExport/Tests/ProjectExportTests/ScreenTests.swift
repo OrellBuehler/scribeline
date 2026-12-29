@@ -19,7 +19,7 @@ struct ScreenTests {
         try Photo.insert { Photo(projectID: SampleData.floor.id, fileID: file.id) }.execute(db)
       }
     }
-    try await render("export", in: database)
+    try await render("export", in: database) { ExportView(project: SampleData.floor) }
   }
 
   @Test func showsMissingFiles() async throws {
@@ -28,18 +28,38 @@ struct ScreenTests {
       try SampleData.insert(in: db)
       try StoredFile.insert { StoredFile(projectID: SampleData.floor.id, name: "Plan.pdf", byteCount: 9) }.execute(db)
     }
-    try await render("export-missing-files", in: database)
+    try await render("export-missing-files", in: database) { ExportView(project: SampleData.floor) }
   }
 
   @Test func showsAFailure() async throws {
-    try await render("export-failure", in: try appDatabase())
+    try await render("export-failure", in: try appDatabase()) { ExportView(project: SampleData.floor) }
   }
 
-  private func render(_ name: String, in database: any DatabaseWriter) async throws {
+  @Test func showsWhatIsImported() async throws {
+    let database = try appDatabase()
+    try await database.write { db in
+      try SampleData.insert(in: db)
+      try StoredFile.insert { StoredFile(projectID: SampleData.floor.id, name: "Plan.pdf", byteCount: 9) }.execute(db)
+    }
+    let export = try await database.exportProject(SampleData.floor.id)
+    try await render("import", in: try appDatabase()) { ImportView(source: export.url) { _ in } }
+  }
+
+  @Test func saysWhyAZIPIsRefused() async throws {
+    let url = URL.temporaryDirectory.appending(path: "photos.zip")
+    try Data("photos".utf8).write(to: url)
+    try await render("import-refused", in: try appDatabase()) { ImportView(source: url) { _ in } }
+  }
+
+  private func render(
+    _ name: String,
+    in database: any DatabaseWriter,
+    @ViewBuilder _ content: () -> some View
+  ) async throws {
     let view = withDependencies {
       $0.defaultDatabase = database
     } operation: {
-      ExportView(project: SampleData.floor)
+      content()
     }
     let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 402, height: 874))
     window.rootViewController = UIHostingController(rootView: view.tint(.ink))

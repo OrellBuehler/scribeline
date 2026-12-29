@@ -1,6 +1,6 @@
 # ProjectExport
 
-Exports one project as a ZIP with all of its data and files.
+Exports one project as a ZIP with all of its data and files, and imports such a ZIP on another phone.
 
 ## In the app
 
@@ -9,6 +9,12 @@ Exports one project as a ZIP with all of its data and files.
 ```
 
 `ExportView` packs the project, shows what is inside and offers the share sheet. The ZIP stays in the temporary folder until the next export.
+
+```swift
+.importsProjects(isPicking: $isPickingZIP) { path = NavigationPath([$0]) }
+```
+
+Goes on the root view once. It lets the person pick a ZIP, takes ZIPs that are opened from AirDrop, Mail or Files, shows what is inside and imports it. While another sheet is open it waits until that one is closed. `Info.plist` has to name `public.zip-archive` as a document type.
 
 ## The ZIP
 
@@ -33,14 +39,24 @@ Exports one project as a ZIP with all of its data and files.
 - `files` lists every stored file with its original name and its `path` in the ZIP. Records link to these by ID. A file without a `path` was not downloaded from iCloud yet.
 - Dates are ISO 8601 in UTC with milliseconds.
 
-There is no import yet. IDs, original names and relative paths are kept so that one can be added.
+## The import
+
+The ZIP can come from anyone, so nothing in it is trusted:
+
+- Everything gets a new ID and becomes a new project. An import can't change or replace a record that is already there. A name that is taken gets a number.
+- It all happens in one transaction. If anything is wrong with the ZIP, nothing is imported.
+- Files are found through `project.json` and go straight into the database. Paths in the ZIP are never used on disk. A file has to have the size and checksum the ZIP states, and one over 300 MB is left out, because the app would run out of memory.
+- Numbers beyond ±1,000,000,000 (100 km) are refused, because lengths that overflow would crash the app each time it shows them. So are lists with more than 5,000 records (20,000 photos and files), which would make the project list hang.
+- Names, titles and labels end after 500 characters, other texts after 100,000.
+- What a screen can't show is left out: photos and plans without a file, room shapes with fewer than 3 or more than 500 walls, links that aren't `http` or `https`.
 
 ## Rules
 
 - A new table needs a line in `ProjectManifest`. A test compares the export with the database schema and fails until it is there. A new column that links to a `StoredFile` needs a line in `ExportPaths` and in `missingFileCount`.
+- A new column that isn't optional, and a new table, need a default in `fieldsAddedLater`, so that older ZIPs can still be imported. The test with `Fixtures/format-1.json` fails until it is there. Don't change that file.
 - File names are cleaned for Windows, and names that differ only in case get a number. Models and rooms with the same name get their own folder, so the textures of an OBJ stay next to it.
 - All reads happen in one transaction, so the ZIP shows the project at one moment. Files are read one at a time to keep memory low.
 
 ## Tests
 
-`swift test` runs the tests of `ExportData` on Linux, which needs `libsqlite3-dev` and `zlib1g-dev`. The screen needs an iPhone simulator.
+`swift test` runs the tests of `ExportData`, which holds the export and the import, on Linux, which needs `libsqlite3-dev` and `zlib1g-dev`. The screen needs an iPhone simulator.

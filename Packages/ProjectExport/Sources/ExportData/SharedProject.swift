@@ -3,7 +3,7 @@ import ScribelineStore
 import ZIPFoundation
 
 package enum ImportError: Error {
-  case notAProject, madeByNewerVersion, damaged
+  case notAProject, madeByNewerVersion, damaged, notEnoughSpace
 }
 
 package struct SharedProject: Sendable {
@@ -41,6 +41,10 @@ extension DatabaseWriter {
     let result: Result<Project, any Error>
     do {
       result = .success(try await write { try insert(shared, in: $0, progress: progress) })
+    } catch let error as DatabaseError where error.resultCode == .SQLITE_CONSTRAINT {
+      result = .failure(ImportError.damaged)
+    } catch let error as DatabaseError where error.resultCode == .SQLITE_FULL {
+      result = .failure(ImportError.notEnoughSpace)
     } catch {
       result = .failure(error)
     }

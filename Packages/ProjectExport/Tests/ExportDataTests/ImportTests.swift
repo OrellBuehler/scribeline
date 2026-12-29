@@ -242,9 +242,9 @@ import ZIPFoundation
 
   @Test func refusesRecordsThatDoNotBelongTogether() async throws {
     let other = SampleData.wardrobe.id.uuidString
-    try await refuses(changed { records in records.edit("steps") { $0["projectID"] = other } })
-    try await refuses(changed { records in records.edit("floorCoverings") { $0["roomID"] = other } })
-    try await refuses(changed { records in records.edit("stepMeasurements") { $0["stepID"] = other } })
+    try await refuses(changed { records in records.edit("steps") { $0["projectID"] = other } }, with: .damaged)
+    try await refuses(changed { records in records.edit("floorCoverings") { $0["roomID"] = other } }, with: .damaged)
+    try await refuses(changed { records in records.edit("stepMeasurements") { $0["stepID"] = other } }, with: .damaged)
     try await refuses(changed { records in
       let steps = records["steps"] as? [Any] ?? []
       records["steps"] = steps + steps.prefix(1)
@@ -339,6 +339,16 @@ import ZIPFoundation
     _ = try await phone.importProject(shared)
     let log = try FileManager.default.attributesOfItem(atPath: path + "-wal")[.size] as? Int
     #expect(try #require(log) < 100_000)
+  }
+
+  @Test func saysWhenThereIsNoSpace() async throws {
+    let large = Data((0..<4_000_000).map { _ in UInt8.random(in: 0...255) })
+    let url = try await changed(files: { $0["files/Offer.txt"] = large })
+    try await database.write { db in
+      let pages = try Int.fetchOne(db, sql: "PRAGMA page_count") ?? 0
+      try db.execute(sql: "PRAGMA max_page_count = \(pages + 100)")
+    }
+    try await refuses(url, with: .notEnoughSpace)
   }
 
   @Test func leavesNothingBehindWhenCancelled() async throws {
