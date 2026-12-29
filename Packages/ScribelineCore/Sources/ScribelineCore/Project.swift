@@ -9,6 +9,7 @@ public struct Project: Identifiable, Hashable, Codable, Sendable {
   public var status: ProjectStatus
   public var notes: String
   public var createdAt: Date
+  public var archivedAt: Date?
 
   public init(
     id: UUID = UUID(),
@@ -16,7 +17,8 @@ public struct Project: Identifiable, Hashable, Codable, Sendable {
     kind: ProjectKind = .other,
     status: ProjectStatus = .planned,
     notes: String = "",
-    createdAt: Date = Date()
+    createdAt: Date = Date(),
+    archivedAt: Date? = nil
   ) {
     self.id = id
     self.name = name
@@ -24,6 +26,7 @@ public struct Project: Identifiable, Hashable, Codable, Sendable {
     self.status = status
     self.notes = notes
     self.createdAt = createdAt
+    self.archivedAt = archivedAt
   }
 }
 
