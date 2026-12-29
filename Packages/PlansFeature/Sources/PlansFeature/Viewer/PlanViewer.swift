@@ -55,7 +55,9 @@ public struct PlanViewer: View {
   }
 
   @ViewBuilder private var content: some View {
-    if model.contents.isMissing, !model.hasDeletedPlan {
+    if model.hasDeletedPlan {
+      Color.clear
+    } else if model.contents.isMissing {
       ContentUnavailableView {
         Label {
           Text("This plan was deleted", bundle: .module)
