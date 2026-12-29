@@ -231,6 +231,16 @@
         }
       }
     },
+    "Import project" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Projekt importieren"
+          }
+        }
+      }
+    },
     "Keep projects" : {
       "localizations" : {
         "de" : {
