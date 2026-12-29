@@ -44,6 +44,14 @@ public struct Purchase: Identifiable, Hashable, Codable, Sendable {
   public var priceInCents: Int?
   public var shop: String
   public var purchasedAt: Date?
+  public var purchasedQuantity: Double
+  public var link: URL?
+  public var barcode: String?
+  public var brand: String
+  public var articleNumber: String
+  public var details: String
+  public var currency: String?
+  public var imageFileID: StoredFile.ID?
 
   public init(
     id: UUID = UUID(),
@@ -54,7 +62,15 @@ public struct Purchase: Identifiable, Hashable, Codable, Sendable {
     unit: String = "",
     priceInCents: Int? = nil,
     shop: String = "",
-    purchasedAt: Date? = nil
+    purchasedAt: Date? = nil,
+    purchasedQuantity: Double = 0,
+    link: URL? = nil,
+    barcode: String? = nil,
+    brand: String = "",
+    articleNumber: String = "",
+    details: String = "",
+    currency: String? = nil,
+    imageFileID: StoredFile.ID? = nil
   ) {
     self.id = id
     self.projectID = projectID
@@ -65,7 +81,17 @@ public struct Purchase: Identifiable, Hashable, Codable, Sendable {
     self.priceInCents = priceInCents
     self.shop = shop
     self.purchasedAt = purchasedAt
+    self.purchasedQuantity = purchasedQuantity
+    self.link = link
+    self.barcode = barcode
+    self.brand = brand
+    self.articleNumber = articleNumber
+    self.details = details
+    self.currency = currency
+    self.imageFileID = imageFileID
   }
 
   public var isPurchased: Bool { purchasedAt != nil }
+
+  public var remainingQuantity: Double { isPurchased ? 0 : max(quantity - purchasedQuantity, 0) }
 }
