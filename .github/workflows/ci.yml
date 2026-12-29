@@ -53,44 +53,38 @@ jobs:
       - run: sudo apt-get update && sudo apt-get install -y libsqlite3-dev zlib1g-dev
       - run: swift test --package-path Packages/${{ matrix.package }}
 
-  ios:
+  macos:
     needs: changes
-    if: needs.changes.outputs.packages != '[]'
     runs-on: xcode-27
-    strategy:
-      fail-fast: false
-      matrix:
-        package: ${{ fromJSON(needs.changes.outputs.packages) }}
-    env:
-      DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
-      PACKAGE: ${{ matrix.package }}
-    steps:
-      - uses: actions/checkout@v7
-      - working-directory: Packages/${{ matrix.package }}
-        run: |
-          mkdir "$RUNNER_TEMP/screens"
-          export TEST_RUNNER_GALLERY_DIR="$RUNNER_TEMP/screens"
-          scheme=$(xcodebuild -list -json | jq -r '.workspace.schemes as $all | env.PACKAGE + "-Package" | if IN($all[]) then . else env.PACKAGE end')
-          xcodebuild test \
-            -scheme "$scheme" \
-            -destination 'platform=iOS Simulator,name=iPhone 17,OS=latest' \
-            -skipMacroValidation \
-            | xcbeautify --renderer github-actions
-      - uses: actions/upload-artifact@v7
-        if: always()
-        with:
-          name: ${{ matrix.package }}
-          path: ${{ runner.temp }}/screens
-          if-no-files-found: ignore
-
-  app:
-    runs-on: xcode-27
+    timeout-minutes: 60
     env:
       DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
       DEVICE: iPhone 17
+      PACKAGES: ${{ join(fromJSON(needs.changes.outputs.packages), ' ') }}
     steps:
       - uses: actions/checkout@v7
-      - name: Build
+      - name: Test packages
+        run: |
+          failed=()
+          for package in $PACKAGES; do
+            echo "::group::$package"
+            cd "$GITHUB_WORKSPACE/Packages/$package"
+            export TEST_RUNNER_GALLERY_DIR="$GITHUB_WORKSPACE/screenshots/$package"
+            mkdir -p "$TEST_RUNNER_GALLERY_DIR"
+            scheme=$(xcodebuild -list -json | jq -r --arg name "$package" '.workspace.schemes as $all | $name + "-Package" | if IN($all[]) then . else $name end')
+            xcodebuild test \
+              -scheme "$scheme" \
+              -destination "platform=iOS Simulator,name=$DEVICE,OS=latest" \
+              -derivedDataPath "$GITHUB_WORKSPACE/build" \
+              -skipMacroValidation \
+              | xcbeautify --renderer github-actions || failed+=("$package")
+            echo "::endgroup::"
+          done
+          echo "Failed: ${failed[*]:-none}"
+          [ ${#failed[@]} -eq 0 ]
+      - name: Build the app
+        id: app
+        if: ${{ !cancelled() }}
         run: |
           xcodebuild build \
             -project Scribeline.xcodeproj \
@@ -111,11 +105,12 @@ jobs:
             CODE_SIGNING_ALLOWED=NO \
             | xcbeautify --renderer github-actions
       - name: Launch and take screenshots
+        if: ${{ !cancelled() && steps.app.outcome == 'success' }}
         run: |
           udid=$(xcrun simctl list devices available --json | jq -r '[.devices | to_entries | sort_by(.key) | .[].value[] | select(.name == env.DEVICE)] | last.udid')
           xcrun simctl bootstatus "$udid" -b
           xcrun simctl install "$udid" build/Build/Products/Debug-iphonesimulator/Scribeline.app
-          mkdir screenshots
+          mkdir -p screenshots
           for style in light dark; do
             xcrun simctl ui "$udid" appearance "$style"
             pid=$(xcrun simctl launch --terminate-running-process "$udid" ch.orellbuehler.scribeline -sampleData | awk '{print $2}')
