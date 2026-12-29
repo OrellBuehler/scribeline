@@ -16,7 +16,8 @@ extension PlanContents.Value {
   }
 
   var markers: [PlanPinMarker] {
-    pins.compactMap { pin in
+    let current = steps.firstIndex { !$0.isDone }
+    return pins.compactMap { pin in
       guard let index = steps.firstIndex(where: { $0.id == pin.stepID }) else { return nil }
       return PlanPinMarker(
         id: pin.id,
@@ -24,7 +25,7 @@ extension PlanContents.Value {
         point: pin.point,
         title: steps[index].title,
         number: index + 1,
-        isDone: steps[index].isDone
+        state: steps[index].isDone ? .done : index == current ? .current : .upcoming
       )
     }
   }

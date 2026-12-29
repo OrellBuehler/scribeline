@@ -8,8 +8,12 @@ public struct PlanViewer: View {
   @State private var model: PlanViewerModel
   @State private var loaded: LoadedPage?
   @State private var loadError: PlanFileError?
+  @State private var isWaitingForFile = false
   @State private var isRenaming = false
   @State private var isConfirmingDelete = false
+  @State private var showsMeasurements = true
+  @State private var showsPins = true
+  @State private var showsMarkup = true
   @Dependency(\.defaultDatabase) private var database
   @Environment(\.scenePhase) private var scenePhase
   private let focusedStepID: Step.ID?
@@ -57,8 +61,10 @@ public struct PlanViewer: View {
         Text(verbatim: loadError.message)
       }
     } else {
-      ProgressView()
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
+      ProgressView {
+        if isWaitingForFile { Text("Waiting for the plan from iCloud", bundle: .module) }
+      }
+      .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
   }
 
@@ -76,7 +82,7 @@ public struct PlanViewer: View {
         PlanCanvas(
           page: loaded.page,
           preview: loaded.preview,
-          markup: model.renderedMarkup,
+          markup: showsMarkup ? model.renderedMarkup : nil,
           camera: model.camera,
           focus: focus
         )
@@ -84,6 +90,9 @@ public struct PlanViewer: View {
       }
     }
     .ignoresSafeArea()
+    .safeAreaInset(edge: .top) {
+      if model.mode == .browse, model.contents.scale != nil { scaleChip }
+    }
     .mainActionBar {
       switch model.mode {
       case .browse: browseBar(loaded.page)
@@ -98,8 +107,8 @@ public struct PlanViewer: View {
   private var overlay: some View {
     PlanOverlay(
       camera: model.camera,
-      distances: model.mode == .scale ? [] : model.contents.distances,
-      pins: model.mode == .scale ? [] : model.contents.markers,
+      distances: showsMeasurements && model.mode != .scale ? model.contents.distances : [],
+      pins: showsPins && model.mode != .scale ? model.contents.markers : [],
       references: model.references,
       draft: model.overlayDraft,
       showsCrosshair: model.mode.usesCrosshair,
@@ -130,28 +139,42 @@ public struct PlanViewer: View {
     }
   }
 
-  private func browseBar(_ page: PlanPage) -> some View {
-    HStack(spacing: Space.m) {
-      RoundTool(symbol: "pencil.tip.crop.circle", label: Text("Mark up", bundle: .module)) {
+  @ViewBuilder private func browseBar(_ page: PlanPage) -> some View {
+    if model.contents.scale == nil {
+      Button {
+        model.start(.scale)
+      } label: {
+        Text("Set scale", bundle: .module)
+      }
+    }
+    HStack(spacing: Space.xs) {
+      ToolButton(symbol: "ruler", title: Text("Measure", bundle: .module)) {
+        model.start(model.contents.scale == nil ? .scale : .measure)
+      }
+      ToolButton(symbol: "pencil.tip", title: Text("Mark up", bundle: .module)) {
         model.startMarkup(on: page)
       }
-      if model.contents.scale == nil {
-        Button {
-          model.start(.scale)
-        } label: {
-          Text("Set scale", bundle: .module)
-        }
-      } else {
-        Button {
-          model.start(.measure)
-        } label: {
-          Text("Measure", bundle: .module)
-        }
-      }
-      RoundTool(symbol: "mappin.and.ellipse", label: Text("Pin a step", bundle: .module)) {
+      ToolButton(symbol: "mappin.and.ellipse", title: Text("Pin a step", bundle: .module)) {
         model.start(.pin)
       }
     }
+    .padding(6)
+    .frame(maxWidth: 520)
+    .glassEffect(in: .capsule)
+  }
+
+  private var scaleChip: some View {
+    Label {
+      Text("Scale confirmed", bundle: .module)
+    } icon: {
+      Image(systemName: "checkmark")
+    }
+    .font(.subheadline.weight(.semibold))
+    .foregroundStyle(.ink)
+    .padding(.horizontal, Space.m)
+    .padding(.vertical, Space.s)
+    .background(.sunken, in: .capsule)
+    .padding(.top, Space.xs)
   }
 
   @ToolbarContentBuilder private var toolbar: some ToolbarContent {
@@ -159,6 +182,11 @@ public struct PlanViewer: View {
     case .browse:
       ToolbarItem(placement: .topBarTrailing) {
         Menu {
+          Section {
+            Toggle(isOn: $showsMeasurements) { Text("Show measurements", bundle: .module) }
+            Toggle(isOn: $showsPins) { Text("Show pins", bundle: .module) }
+            Toggle(isOn: $showsMarkup) { Text("Show markup", bundle: .module) }
+          }
           Button {
             isRenaming = true
           } label: {
@@ -219,31 +247,40 @@ public struct PlanViewer: View {
   private func load() async {
     guard loaded == nil, let plan = model.contents.plan, let file = model.contents.file else { return }
     do {
-      let page = try await PlanPage.load(from: database.fileURL(for: file.id), pageIndex: plan.pageIndex)
+      isWaitingForFile = try await database.fileURL(for: file.id) == nil
+      let page = try await PlanPage.load(from: database.waitForFile(file.id), pageIndex: plan.pageIndex)
       let preview = await page.preview(maxPixel: 1600)
       loaded = LoadedPage(page: page, preview: preview)
       loadError = nil
     } catch {
+      guard !Task.isCancelled else { return }
       loadError = error as? PlanFileError ?? .unreadable
     }
   }
 }
 
-private struct RoundTool: View {
+private struct ToolButton: View {
   let symbol: String
-  let label: Text
+  let title: Text
   let action: () -> Void
 
   var body: some View {
     Button(action: action) {
-      Image(systemName: symbol)
-        .font(.title2)
-        .foregroundStyle(.ink)
-        .frame(width: TouchTarget.minimum, height: TouchTarget.minimum)
+      VStack(spacing: Space.xs) {
+        Image(systemName: symbol)
+          .font(.title2)
+        title
+          .font(.footnote.weight(.semibold))
+          .lineLimit(1)
+          .minimumScaleFactor(0.7)
+      }
+      .foregroundStyle(.ink)
+      .frame(maxWidth: .infinity, minHeight: TouchTarget.main)
+      .contentShape(.capsule)
     }
-    .buttonStyle(.glass)
-    .buttonBorderShape(.circle)
-    .accessibilityLabel(label)
+    .buttonStyle(.plain)
+    .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+    .accessibilityElement(children: .combine)
   }
 }
 

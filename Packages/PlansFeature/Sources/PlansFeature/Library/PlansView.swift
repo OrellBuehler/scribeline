@@ -232,7 +232,7 @@ private struct PlanCard: View {
     .task(id: plan.fileID) {
       thumbnail =
         try? await PlanPage
-        .load(from: database.fileURL(for: plan.fileID), pageIndex: plan.pageIndex)
+        .load(from: database.waitForFile(plan.fileID), pageIndex: plan.pageIndex)
         .preview(maxPixel: 640)
     }
   }

@@ -38,7 +38,7 @@ struct PlanLibraryTests {
     #expect(plans.map(\.title) == ["House, page 1", "House, page 3"])
     #expect(plans.map(\.pageHeight) == [595, 842])
     #expect(Set(plans.map(\.fileID)).count == 1)
-    let url = try await database.fileURL(for: plans[0].fileID)
+    let url = try await database.waitForFile(plans[0].fileID)
     #expect(url.lastPathComponent == "house.pdf")
     #expect(try Data(contentsOf: url) == Data("pdf".utf8))
 
@@ -46,6 +46,28 @@ struct PlanLibraryTests {
     #expect(try await database.read { try StoredFile.fetchCount($0) } == 1)
     try PlanEdits(planID: ids[1], database: database).deletePlan()
     #expect(try await database.read { try StoredFile.fetchCount($0) } == 0)
+  }
+
+  @Test func planOpensOnceICloudHasDeliveredTheFile() async throws {
+    let ids = try await library.add(
+      NewPlanFile(
+        url: TestFile.make(),
+        kind: .pdf,
+        pages: [NewPlanFile.Page(index: 0, size: PlanSize(width: 842, height: 595), title: "House")]
+      ))
+    let plan = try #require(try await database.read { try Plan.find(ids[0]).fetchOne($0) })
+    try await database.write { db in
+      try db.execute(sql: "CREATE TEMP TABLE waiting AS SELECT * FROM fileContents")
+      try db.execute(sql: "DELETE FROM fileContents")
+    }
+    #expect(try await database.fileURL(for: plan.fileID) == nil)
+
+    async let url = database.waitForFile(plan.fileID, checkingEvery: .milliseconds(20))
+    try await Task.sleep(for: .milliseconds(60))
+    try await database.write { db in
+      try db.execute(sql: "INSERT INTO fileContents SELECT * FROM waiting")
+    }
+    #expect(try await Data(contentsOf: url) == Data("pdf".utf8))
   }
 
   @Test func fileWithoutPagesIsNotStored() async throws {

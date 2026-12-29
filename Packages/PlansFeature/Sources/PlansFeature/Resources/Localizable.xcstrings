@@ -1,6 +1,16 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "%@, page %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@, page %2$lld"
+          }
+        }
+      }
+    },
     "Add %lld plans" : {
       "localizations" : {
         "en" : {
@@ -46,6 +56,7 @@
     "Choose step" : {},
     "Confirm with another known distance. Best is one that runs the other way." : {},
     "Continue" : {},
+    "Current step" : {},
     "Delete measurement" : {},
     "Delete plan" : {},
     "Delete this plan?" : {},
@@ -90,6 +101,9 @@
     "Set scale" : {},
     "Set scale again" : {},
     "Set second point" : {},
+    "Show markup" : {},
+    "Show measurements" : {},
+    "Show pins" : {},
     "Something went wrong" : {},
     "Start over" : {},
     "Step %lld, %@" : {
@@ -102,8 +116,8 @@
         }
       }
     },
-    "The PDF is protected with a password. Save a copy without one and add it again." : {},
     "The file is not a PDF or an image that can be read." : {},
+    "The PDF is protected with a password. Save a copy without one and add it again." : {},
     "The two distances do not match" : {},
     "This is the first distance again. Pick a different one, so it can confirm the scale." : {},
     "This markup cannot be opened here. It may come from a newer iOS version. It stays saved." : {},
@@ -111,17 +125,8 @@
     "Undo first point" : {},
     "Undo second point" : {},
     "Unit" : {},
-    "What did you measure?" : {},
-    "%@, page %lld" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@, page %2$lld"
-          }
-        }
-      }
-    }
+    "Waiting for the plan from iCloud" : {},
+    "What did you measure?" : {}
   },
   "version" : "1.0"
 }

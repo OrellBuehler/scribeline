@@ -16,7 +16,7 @@ struct PlanPinMarker: Identifiable, Equatable {
   let point: PagePoint
   let title: String
   let number: Int
-  let isDone: Bool
+  let state: StepState
 }
 
 struct PlanOverlay<DistanceMenu: View, PinMenu: View>: View {
@@ -39,7 +39,7 @@ struct PlanOverlay<DistanceMenu: View, PinMenu: View>: View {
           context.strokeDimension(
             distance.line,
             in: viewport,
-            color: isConfirmed ? .action : .mark,
+            color: isConfirmed ? .action : .inkSecondary,
             isDashed: !isConfirmed
           )
         }
@@ -97,7 +97,7 @@ private struct DistanceLabel<MenuContent: View>: View {
   let distance: PlanDistance
   @ViewBuilder let menu: () -> MenuContent
 
-  private var spokenValue: String {
+  private var text: String {
     "\(distance.value.isConfirmed ? "" : "≈ ")\(distance.value.number) \(distance.value.unit)"
   }
 
@@ -105,16 +105,19 @@ private struct DistanceLabel<MenuContent: View>: View {
     Menu {
       Section(distance.name) { menu() }
     } label: {
-      DimensionText(distance.value, size: .regular)
+      Text(verbatim: text)
+        .font(.subheadline.weight(.semibold))
+        .monospacedDigit()
+        .foregroundStyle(distance.value.isConfirmed ? .ink : .inkSecondary)
         .fixedSize()
-        .scaleEffect(0.8)
-        .padding(.horizontal, Space.xs)
-        .background(.surface.opacity(0.92), in: .capsule)
+        .padding(.horizontal, 10)
+        .padding(.vertical, 5)
+        .background(.surface, in: .capsule)
         .frame(minWidth: TouchTarget.minimum, minHeight: TouchTarget.minimum)
         .contentShape(.rect)
     }
     .dynamicTypeSize(...DynamicTypeSize.xxLarge)
-    .accessibilityLabel(Text(verbatim: "\(distance.name), \(spokenValue)"))
+    .accessibilityLabel(Text(verbatim: "\(distance.name), \(text)"))
   }
 }
 
@@ -123,40 +126,72 @@ private struct PinMarker<MenuContent: View>: View {
   @ViewBuilder let menu: () -> MenuContent
 
   private static var diameter: CGFloat { 32 }
-  private static var stem: CGFloat { 12 }
+  private static var tip: CGFloat { 10 }
+
+  private var fill: Color {
+    switch pin.state {
+    case .done: .action
+    case .current: .laserText
+    case .upcoming, .blocked: .surface
+    }
+  }
+
+  private var stateName: Text {
+    switch pin.state {
+    case .done: Text("Done", bundle: .module)
+    case .current: Text("Current step", bundle: .module)
+    case .upcoming, .blocked: Text("Open", bundle: .module)
+    }
+  }
 
   var body: some View {
     Menu {
       Section(pin.title) { menu() }
     } label: {
-      VStack(spacing: 0) {
+      VStack(spacing: -3) {
         Circle()
-          .fill(pin.isDone ? .action : .surface)
-          .strokeBorder(.action, lineWidth: 2)
+          .fill(fill)
+          .overlay {
+            if pin.state == .upcoming || pin.state == .blocked {
+              Circle().strokeBorder(.inkSecondary, style: StrokeStyle(lineWidth: 2, dash: [6, 4]))
+            }
+          }
           .overlay { symbol }
           .frame(width: Self.diameter, height: Self.diameter)
-        Rectangle()
-          .fill(.action)
-          .frame(width: 2, height: Self.stem)
+          .zIndex(1)
+        PinTip()
+          .fill(pin.state == .upcoming || pin.state == .blocked ? .inkSecondary : fill)
+          .frame(width: 14, height: Self.tip)
       }
-      .frame(minWidth: TouchTarget.minimum)
+      .frame(minWidth: TouchTarget.minimum, minHeight: TouchTarget.minimum, alignment: .bottom)
       .contentShape(.rect)
     }
-    .offset(y: -(Self.diameter + Self.stem) / 2)
+    .alignmentGuide(VerticalAlignment.center) { $0[.bottom] }
     .accessibilityLabel(Text("Step \(pin.number), \(pin.title)", bundle: .module))
-    .accessibilityValue(pin.isDone ? Text("Done", bundle: .module) : Text("Open", bundle: .module))
+    .accessibilityValue(stateName)
   }
 
   @ViewBuilder private var symbol: some View {
-    if pin.isDone {
+    if pin.state == .done {
       Image(systemName: "checkmark")
         .font(.system(size: 14, weight: .bold))
         .foregroundStyle(.onAction)
     } else {
       Text(pin.number, format: .number)
-        .font(.system(size: 15, weight: .semibold))
+        .font(.system(size: 16, weight: .bold))
         .monospacedDigit()
-        .foregroundStyle(.ink)
+        .foregroundStyle(pin.state == .current ? .onAction : .ink)
+    }
+  }
+}
+
+private struct PinTip: Shape {
+  func path(in rect: CGRect) -> Path {
+    Path { path in
+      path.move(to: CGPoint(x: rect.minX, y: rect.minY))
+      path.addLine(to: CGPoint(x: rect.maxX, y: rect.minY))
+      path.addLine(to: CGPoint(x: rect.midX, y: rect.maxY))
+      path.closeSubpath()
     }
   }
 }

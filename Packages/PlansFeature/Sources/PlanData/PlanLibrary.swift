@@ -56,3 +56,12 @@ package struct PlanLibrary: Sendable {
     }
   }
 }
+
+extension DatabaseReader {
+  package func waitForFile(_ id: StoredFile.ID, checkingEvery interval: Duration = .seconds(2)) async throws -> URL {
+    while true {
+      if let url = try await fileURL(for: id) { return url }
+      try await Task.sleep(for: interval)
+    }
+  }
+}
