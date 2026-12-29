@@ -6,21 +6,24 @@ let package = Package(
   name: "MeasurementsFeature",
   defaultLocalization: "en",
   platforms: [.iOS(.v26)],
-  products: [
-    .library(name: "MeasurementsFeature", targets: ["MeasurementsFeature"])
-  ],
   dependencies: [
-    .package(path: "../ScribelineStore"),
-    .package(path: "../ScribelineUI"),
+    .package(path: "../ScribelineStore")
   ],
   targets: [
     .target(name: "MeasurementInput", dependencies: ["ScribelineStore"]),
+    .testTarget(name: "MeasurementInputTests", dependencies: ["MeasurementInput"]),
+  ]
+)
+
+#if !os(Linux)
+  package.products.append(.library(name: "MeasurementsFeature", targets: ["MeasurementsFeature"]))
+  package.dependencies.append(.package(path: "../ScribelineUI"))
+  package.targets += [
     .target(
       name: "MeasurementsFeature",
       dependencies: ["MeasurementInput", "ScribelineStore", "ScribelineUI"],
       resources: [.process("Resources")]
     ),
-    .testTarget(name: "MeasurementInputTests", dependencies: ["MeasurementInput"]),
     .testTarget(name: "MeasurementsFeatureTests", dependencies: ["MeasurementsFeature"]),
   ]
-)
+#endif
