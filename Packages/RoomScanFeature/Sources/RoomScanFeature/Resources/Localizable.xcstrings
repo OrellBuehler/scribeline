@@ -1115,6 +1115,16 @@
         }
       }
     },
+    "This is too long" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das ist zu lang"
+          }
+        }
+      }
+    },
     "This is too small" : {
       "localizations" : {
         "de" : {

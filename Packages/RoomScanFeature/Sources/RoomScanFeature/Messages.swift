@@ -36,6 +36,8 @@ extension RoomEditError {
       )
     case .tooSmall:
       Message(title: text("This is too small"), details: text("Check the length and its unit."))
+    case .tooLarge:
+      Message(title: text("This is too long"), details: text("Check the length and its unit."))
     case .tooFewCorners:
       Message(title: text("A room needs three corners"), details: text("Move this corner instead of deleting it."))
     }
