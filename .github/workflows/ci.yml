@@ -17,20 +17,11 @@ defaults:
     shell: bash
 
 jobs:
-  linux:
-    runs-on: ubuntu-24.04
-    strategy:
-      fail-fast: false
-      matrix:
-        package: [ScribelineCore]
-    steps:
-      - uses: actions/checkout@v5
-      - run: swift test --package-path Packages/${{ matrix.package }}
-
   changes:
     runs-on: ubuntu-24.04
     outputs:
       packages: ${{ steps.changes.outputs.packages }}
+      linux: ${{ steps.changes.outputs.linux }}
     steps:
       - uses: actions/checkout@v5
         with:
@@ -38,6 +29,7 @@ jobs:
       - id: changes
         env:
           BASE: ${{ github.base_ref }}
+          LINUX: ScribelineCore ScribelineStore FloorPlanner
         run: |
           all=$(ls -d Packages/*/ | cut -d/ -f2)
           if [ -n "$BASE" ]; then
@@ -46,7 +38,22 @@ jobs:
               all=$(comm -12 <(sort <<< "$all") <({ grep '^Packages/' <<< "$files" || true; } | cut -d/ -f2 | sort -u))
             fi
           fi
-          echo "packages=$(jq -Rnc '[inputs | select(. != "")]' <<< "$all")" >> "$GITHUB_OUTPUT"
+          packages=$(jq -Rnc '[inputs | select(. != "")]' <<< "$all")
+          echo "packages=$packages" >> "$GITHUB_OUTPUT"
+          echo "linux=$(jq -c 'map(select(IN(env.LINUX | split(" ")[])))' <<< "$packages")" >> "$GITHUB_OUTPUT"
+
+  linux:
+    needs: changes
+    if: needs.changes.outputs.linux != '[]'
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        package: ${{ fromJSON(needs.changes.outputs.linux) }}
+    steps:
+      - uses: actions/checkout@v5
+      - run: sudo apt-get update && sudo apt-get install -y libsqlite3-dev
+      - run: swift test --package-path Packages/${{ matrix.package }}
 
   ios:
     needs: changes
