@@ -25,7 +25,7 @@ Requires iOS 26. Scanning needs a device with a LiDAR sensor.
 ## Conventions
 
 - Packages use `swift-tools-version: 6.2` and `platforms: [.iOS(.v26)]`, and name their library after the folder.
-- Every package has at least one test. CI finds each folder in `Packages` by itself and tests it on an iPhone simulator, in a pull request only if it changed. Pictures that a test saves to the folder in `GALLERY_DIR` are attached to the CI run.
+- Every package has at least one test. CI finds each folder in `Packages` by itself and tests it on an iPhone simulator. A pull request tests only what it changed, and everything if it touches a shared package or the project file. Pictures that a test saves to the folder in `GALLERY_DIR` are attached to the CI run.
 - The simulator has no LiDAR and no Bluetooth, so logic that can be tested stays out of the capture and device code.
 - No scans, plans or photos of private homes as test data. This repository is public.
 

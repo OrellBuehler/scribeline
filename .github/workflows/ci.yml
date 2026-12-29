@@ -33,8 +33,11 @@ jobs:
         run: |
           all=$(ls -d Packages/*/ | cut -d/ -f2)
           if [ -n "$BASE" ]; then
-            changed=$(git diff --name-only "origin/$BASE...HEAD" | sed -n 's|^Packages/\([^/]*\)/.*|\1|p' | sort -u)
-            all=$(comm -12 <(sort <<< "$all") <(echo "$changed"))
+            files=$(git diff --name-only "origin/$BASE...HEAD")
+            if ! grep -qE '^(Packages/Scribeline|\.github/|Scribeline\.xcodeproj/)' <<< "$files"; then
+              changed=$(sed -n 's|^Packages/\([^/]*\)/.*|\1|p' <<< "$files" | sort -u)
+              all=$(comm -12 <(sort <<< "$all") <(echo "$changed"))
+            fi
           fi
           packages=$(jq -Rnc '[inputs | select(. != "")]' <<< "$all")
           echo "packages=$packages" >> "$GITHUB_OUTPUT"
@@ -71,7 +74,11 @@ jobs:
             cd "$GITHUB_WORKSPACE/Packages/$package"
             export TEST_RUNNER_GALLERY_DIR="$GITHUB_WORKSPACE/screenshots/$package"
             mkdir -p "$TEST_RUNNER_GALLERY_DIR"
-            scheme=$(xcodebuild -list -json | jq -r --arg name "$package" '.workspace.schemes as $all | $name + "-Package" | if IN($all[]) then . else $name end')
+            scheme=$(xcodebuild -list -json | jq -r --arg name "$package" '.workspace.schemes as $all | $name + "-Package" | if IN($all[]) then . else $name end') || {
+              failed+=("$package")
+              echo "::endgroup::"
+              continue
+            }
             xcodebuild test \
               -scheme "$scheme" \
               -destination "platform=iOS Simulator,name=$DEVICE,OS=latest" \
@@ -118,9 +125,10 @@ jobs:
             sleep 10
             xcrun simctl io "$udid" screenshot "screenshots/$style.png"
             kill -0 "$pid"
-            xcrun simctl launch --terminate-running-process "$udid" ch.orellbuehler.scribeline -sampleData -settings
+            pid=$(xcrun simctl launch --terminate-running-process "$udid" ch.orellbuehler.scribeline -sampleData -settings | awk '{print $2}')
             sleep 5
             xcrun simctl io "$udid" screenshot "screenshots/settings-$style.png"
+            kill -0 "$pid"
           done
           xcrun simctl launch --terminate-running-process "$udid" ch.orellbuehler.scribeline | awk '{print $2}' > pid
           sleep 10
