@@ -60,8 +60,9 @@ struct PlanOverlay<DistanceMenu: View, PinMenu: View>: View {
         }
       }
       ForEach(pins) { pin in
+        let tip = viewport.viewPoint(for: pin.point)
         PinMarker(pin: pin) { pinMenu(pin) }
-          .position(viewport.viewPoint(for: pin.point))
+          .position(x: tip.x, y: tip.y - TouchTarget.minimum / 2)
       }
       if showsCrosshair {
         Crosshair()
@@ -117,7 +118,11 @@ private struct DistanceLabel<MenuContent: View>: View {
         .contentShape(.rect)
     }
     .dynamicTypeSize(...DynamicTypeSize.xxLarge)
-    .accessibilityLabel(Text(verbatim: "\(distance.name), \(text)"))
+    .accessibilityLabel(
+      distance.value.isConfirmed
+        ? Text(verbatim: "\(distance.name), \(text)")
+        : Text("\(distance.name), about \(distance.value.number) \(distance.value.unit), estimated", bundle: .module)
+    )
   }
 }
 
@@ -163,10 +168,9 @@ private struct PinMarker<MenuContent: View>: View {
           .fill(pin.state == .upcoming || pin.state == .blocked ? .inkSecondary : fill)
           .frame(width: 14, height: Self.tip)
       }
-      .frame(minWidth: TouchTarget.minimum, minHeight: TouchTarget.minimum, alignment: .bottom)
+      .frame(width: TouchTarget.minimum, height: TouchTarget.minimum, alignment: .bottom)
       .contentShape(.rect)
     }
-    .alignmentGuide(VerticalAlignment.center) { $0[.bottom] }
     .accessibilityLabel(Text("Step \(pin.number), \(pin.title)", bundle: .module))
     .accessibilityValue(stateName)
   }

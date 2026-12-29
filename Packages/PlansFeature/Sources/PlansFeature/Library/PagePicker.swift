@@ -1,4 +1,3 @@
-import PDFKit
 import ScribelineUI
 import SwiftUI
 
@@ -6,7 +5,6 @@ struct PagePicker: View {
   let file: PlanFile
   let onChoose: ([Int]) -> Void
   @State private var chosen: Set<Int> = []
-  @State private var document: PDFDocument?
   @Environment(\.dismiss) private var dismiss
 
   var body: some View {
@@ -17,7 +15,7 @@ struct PagePicker: View {
             Button {
               chosen.formSymmetricDifference([page])
             } label: {
-              PageCell(document: document, page: page, isChosen: chosen.contains(page))
+              PageCell(url: file.url, page: page, isChosen: chosen.contains(page))
             }
             .buttonStyle(.plain)
           }
@@ -41,16 +39,15 @@ struct PagePicker: View {
         .disabled(chosen.isEmpty)
       }
     }
-    .onAppear { document = PDFDocument(url: file.url) }
     .interactiveDismissDisabled(!chosen.isEmpty)
   }
 }
 
 private struct PageCell: View {
-  let document: PDFDocument?
+  let url: URL
   let page: Int
   let isChosen: Bool
-  @State private var thumbnail: UIImage?
+  @State private var thumbnail: CGImage?
 
   var body: some View {
     VStack(spacing: Space.s) {
@@ -59,7 +56,7 @@ private struct PageCell: View {
         .aspectRatio(1, contentMode: .fit)
         .overlay {
           if let thumbnail {
-            Image(uiImage: thumbnail)
+            Image(decorative: thumbnail, scale: 1)
               .resizable()
               .scaledToFit()
           }
@@ -74,6 +71,7 @@ private struct PageCell: View {
             .font(.title2)
             .foregroundStyle(isChosen ? .action : .mark)
             .padding(Space.s)
+            .accessibilityHidden(true)
         }
       Text("Page \(page + 1)", bundle: .module)
         .font(.subheadline)
@@ -81,9 +79,9 @@ private struct PageCell: View {
     }
     .contentShape(.rect)
     .accessibilityElement(children: .combine)
-    .accessibilityAddTraits(isChosen ? [.isButton, .isSelected] : .isButton)
-    .task(id: document) {
-      thumbnail = document?.page(at: page)?.thumbnail(of: CGSize(width: 480, height: 480), for: .cropBox)
+    .accessibilityAddTraits(isChosen ? .isSelected : [])
+    .task {
+      thumbnail = try? await PlanPage.load(from: url, pageIndex: page).preview(maxPixel: 480)
     }
   }
 }

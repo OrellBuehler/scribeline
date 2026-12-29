@@ -203,6 +203,7 @@ struct StepPicker: View {
         }
       }
     }
+    .buttonStyle(.automatic)
     .presentationDetents([.medium, .large])
   }
 }

@@ -39,10 +39,6 @@ import SwiftUI
     _contents = Fetch(wrappedValue: PlanContents.Value(), PlanContents(planID: planID))
   }
 
-  var pageSize: PlanSize {
-    PlanSize(width: contents.plan?.pageWidth ?? 0, height: contents.plan?.pageHeight ?? 0)
-  }
-
   var references: [PlanLine] {
     guard mode == .scale, let scale = setup.scale else { return [] }
     return [scale.reference.line] + (scale.check.map { [$0.line] } ?? [])
@@ -75,7 +71,9 @@ import SwiftUI
   func placeScalePoint() {
     if setup.place(camera.center) {
       placedPoints += 1
-    } else if setup.draft.start != nil, setup.scale != nil {
+    } else if let scale = setup.scale, let start = setup.draft.start,
+      !scale.isSeparateDistance(PlanLine(start: start, end: camera.center))
+    {
       problem = String(
         localized: "This is the first distance again. Pick a different one, so it can confirm the scale.",
         bundle: .module
@@ -84,9 +82,12 @@ import SwiftUI
   }
 
   func enterScaleLength(_ length: Length) {
-    setup.enter(length)
-    guard setup.step == .confirmed, let scale = setup.scale else { return }
-    attempt { try edits.setScale(scale) }
+    var entered = setup
+    entered.enter(length)
+    attempt {
+      if entered.step == .confirmed, let scale = entered.scale { try edits.setScale(scale) }
+      setup = entered
+    }
   }
 
   func undoScalePoint() {
@@ -161,7 +162,7 @@ import SwiftUI
   func startMarkup(on page: PlanPage) {
     do {
       editedMarkup =
-        try contents.markup.map { try PaperMarkup(dataRepresentation: $0.data) }
+        try edits.markup().map { try PaperMarkup(dataRepresentation: $0) }
         ?? PaperMarkup(bounds: page.bounds)
       start(.markup)
     } catch {
@@ -200,13 +201,13 @@ import SwiftUI
     saveMarkup()
     await saveTask?.value
     guard unsavedMarkup == nil else { return }
+    await renderMarkup()
     finish()
     editedMarkup = nil
   }
 
   func renderMarkup() async {
-    guard mode != .markup else { return }
-    guard let data = contents.markup?.data else {
+    guard let data = try? edits.markup() else {
       renderedMarkup = nil
       return
     }
@@ -223,6 +224,11 @@ import SwiftUI
   }
 
   private func report(_ error: any Error) {
-    problem = error.localizedDescription
+    problem =
+      if error is PlanEdits.Problem {
+        String(localized: "The scale of this plan is not confirmed. Set it again before you measure.", bundle: .module)
+      } else {
+        error.localizedDescription
+      }
   }
 }

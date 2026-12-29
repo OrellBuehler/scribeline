@@ -4,6 +4,7 @@ import ScribelineStore
 package struct PlanContents: FetchKeyRequest {
   package struct Value: Sendable {
     package var plan: Plan?
+    package var isMissing = false
     package var file: StoredFile?
     package var markup: PlanMarkup?
     package var pins: [PlanPin] = []
@@ -21,8 +22,11 @@ package struct PlanContents: FetchKeyRequest {
   }
 
   package func fetch(_ db: Database) throws -> Value {
-    guard let plan = try Plan.find(planID).fetchOne(db) else { return Value() }
     var value = Value()
+    guard let plan = try Plan.find(planID).fetchOne(db) else {
+      value.isMissing = true
+      return value
+    }
     value.plan = plan
     value.file = try StoredFile.find(plan.fileID).fetchOne(db)
     value.markup = try PlanMarkup.find(planID).fetchOne(db)

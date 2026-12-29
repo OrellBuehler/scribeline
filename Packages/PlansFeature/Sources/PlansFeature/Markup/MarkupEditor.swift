@@ -1,6 +1,7 @@
 import PaperKit
 import PencilKit
 import PlanData
+import ScribelineStore
 import SwiftUI
 
 struct MarkupEditor: UIViewControllerRepresentable {
@@ -23,7 +24,7 @@ extension FeatureSet {
   static let planMarkup = FeatureSet.version1
 }
 
-final class MarkupViewController: UIViewController, PaperMarkupViewController.Delegate {
+final class MarkupViewController: UIViewController, @MainActor PaperMarkupViewController.Delegate {
   var onChange: (PaperMarkup) -> Void
   private let paper: PaperMarkupViewController
   private let insertion = MarkupEditViewController(supportedFeatureSet: .planMarkup)
@@ -76,16 +77,14 @@ final class MarkupViewController: UIViewController, PaperMarkupViewController.De
     super.viewDidLayoutSubviews()
     guard !hasShownStartFrame, view.bounds.width > 0 else { return }
     hasShownStartFrame = true
+    paper.view.layoutIfNeeded()
     let zoom = camera.viewport.zoom
     let size = CGSize(width: view.bounds.width / zoom, height: view.bounds.height / zoom)
-    paper.setContentVisibleFrame(
-      CGRect(
-        x: camera.center.x - size.width / 2,
-        y: camera.center.y - size.height / 2,
-        width: size.width,
-        height: size.height
-      ),
-      animated: false
+    paper.contentVisibleFrame = CGRect(
+      x: camera.center.x - size.width / 2,
+      y: camera.center.y - size.height / 2,
+      width: size.width,
+      height: size.height
     )
   }
 
@@ -111,7 +110,8 @@ final class MarkupViewController: UIViewController, PaperMarkupViewController.De
 
   private func showInsertion(from sender: Any?) {
     insertion.modalPresentationStyle = .popover
-    insertion.popoverPresentationController?.sourceItem = sender as? UIBarButtonItem
+    insertion.popoverPresentationController?.sourceItem =
+      (sender as? any UIPopoverPresentationControllerSourceItem) ?? view
     present(insertion, animated: true)
   }
 }

@@ -15,7 +15,6 @@ final class PlanPage: @unchecked Sendable {
   }
 
   static let imageCanvasSide = 2000.0
-  static let imageMaxPixel = 5000
 
   let size: PlanSize
   private let content: Content
@@ -26,13 +25,17 @@ final class PlanPage: @unchecked Sendable {
     self.content = content
   }
 
-  @concurrent static func load(from url: URL, pageIndex: Int) async throws -> PlanPage {
+  @concurrent static func load(
+    from url: URL,
+    pageIndex: Int,
+    imageMaxPixel: Int = 5000
+  ) async throws -> PlanPage {
     if let document = PDFDocument(url: url) {
       guard !document.isLocked else { throw PlanFileError.passwordProtected }
       guard let page = document.page(at: pageIndex) else { throw PlanFileError.unreadable }
       return try PlanPage(page: page, document: document)
     }
-    return try PlanPage(imageAt: url)
+    return try PlanPage(imageAt: url, maxPixel: imageMaxPixel)
   }
 
   convenience init(page: PDFPage, document: PDFDocument) throws {
@@ -48,12 +51,12 @@ final class PlanPage: @unchecked Sendable {
     )
   }
 
-  convenience init(imageAt url: URL) throws {
+  convenience init(imageAt url: URL, maxPixel: Int) throws {
     let options: [CFString: Any] = [
       kCGImageSourceCreateThumbnailFromImageAlways: true,
       kCGImageSourceCreateThumbnailWithTransform: true,
       kCGImageSourceShouldCacheImmediately: true,
-      kCGImageSourceThumbnailMaxPixelSize: Self.imageMaxPixel,
+      kCGImageSourceThumbnailMaxPixelSize: maxPixel,
     ]
     guard let source = CGImageSourceCreateWithURL(url as CFURL, nil),
       let image = CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary)

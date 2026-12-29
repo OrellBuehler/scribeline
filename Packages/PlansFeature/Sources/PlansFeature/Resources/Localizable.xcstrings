@@ -1,6 +1,7 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "%@, about %@ %@, estimated" : {},
     "%@, page %lld" : {
       "localizations" : {
         "en" : {
@@ -118,9 +119,11 @@
     },
     "The file is not a PDF or an image that can be read." : {},
     "The PDF is protected with a password. Save a copy without one and add it again." : {},
+    "The scale of this plan is not confirmed. Set it again before you measure." : {},
     "The two distances do not match" : {},
     "This is the first distance again. Pick a different one, so it can confirm the scale." : {},
     "This markup cannot be opened here. It may come from a newer iOS version. It stays saved." : {},
+    "This plan was deleted" : {},
     "Title" : {},
     "Undo first point" : {},
     "Undo second point" : {},

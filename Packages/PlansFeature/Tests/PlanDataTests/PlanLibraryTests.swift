@@ -31,7 +31,7 @@ struct PlanLibraryTests {
     ]
     let ids = try await library.add(NewPlanFile(url: TestFile.make(), kind: .pdf, pages: pages))
     let plans = try await database.read { db in
-      try Plan.where { $0.projectID.eq(SampleData.floor.id) }.order(by: \.pageIndex).fetchAll(db)
+      try Plan.where { $0.projectID.eq(SampleData.floor.id) }.order { ($0.createdAt, $0.pageIndex) }.fetchAll(db)
     }
     #expect(plans.map(\.id) == ids)
     #expect(plans.map(\.pageIndex) == [0, 2])

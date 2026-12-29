@@ -20,7 +20,7 @@ public struct PlansView: View {
   public init(projectID: Project.ID, onOpen: @escaping (Plan.ID) -> Void) {
     self.projectID = projectID
     self.onOpen = onOpen
-    _plans = FetchAll(Plan.where { $0.projectID.eq(projectID) }.order(by: \.createdAt))
+    _plans = FetchAll(Plan.where { $0.projectID.eq(projectID) }.order { ($0.createdAt, $0.pageIndex) })
   }
 
   public var body: some View {
@@ -228,11 +228,10 @@ private struct PlanCard: View {
     }
     .contentShape(.rect)
     .accessibilityElement(children: .combine)
-    .accessibilityAddTraits(.isButton)
     .task(id: plan.fileID) {
       thumbnail =
         try? await PlanPage
-        .load(from: database.waitForFile(plan.fileID), pageIndex: plan.pageIndex)
+        .load(from: database.waitForFile(plan.fileID), pageIndex: plan.pageIndex, imageMaxPixel: 640)
         .preview(maxPixel: 640)
     }
   }

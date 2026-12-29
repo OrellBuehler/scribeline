@@ -38,7 +38,9 @@ public struct PlanViewer: View {
       .navigationBarBackButtonHidden(model.mode != .browse)
       .toolbar { toolbar }
       .task(id: model.contents.file) { await load() }
-      .task(id: model.contents.markup) { await model.renderMarkup() }
+      .task(id: model.mode == .markup ? nil : model.contents.markup) {
+        if model.mode != .markup { await model.renderMarkup() }
+      }
       .onChange(of: scenePhase) {
         if scenePhase != .active { model.saveMarkup() }
       }
@@ -48,7 +50,15 @@ public struct PlanViewer: View {
   }
 
   @ViewBuilder private var content: some View {
-    if let loaded {
+    if model.contents.isMissing {
+      ContentUnavailableView {
+        Label {
+          Text("This plan was deleted", bundle: .module)
+        } icon: {
+          Image(systemName: "doc.questionmark")
+        }
+      }
+    } else if let loaded {
       workspace(loaded)
     } else if let loadError {
       ContentUnavailableView {
@@ -231,10 +241,7 @@ public struct PlanViewer: View {
     case .markup:
       ToolbarItem(placement: .confirmationAction) {
         Button(role: .confirm) {
-          Task {
-            await model.finishMarkup()
-            await model.renderMarkup()
-          }
+          Task { await model.finishMarkup() }
         }
       }
     }

@@ -57,7 +57,9 @@ struct PlanEditsTests {
   }
 
   @Test func nothingIsMeasuredWithoutAConfirmedScale() throws {
-    try edits.addMeasurement(line(10, 10, 60, 10), label: "Window wall")
+    #expect(throws: PlanEdits.Problem.scaleNotConfirmed) {
+      try edits.addMeasurement(line(10, 10, 60, 10), label: "Window wall")
+    }
     #expect(try contents.estimates.isEmpty)
     #expect(try contents.estimate(for: line(10, 10, 60, 10)) == nil)
     #expect(throws: PlanEdits.Problem.scaleNotConfirmed) {
@@ -104,6 +106,7 @@ struct PlanEditsTests {
     try await edits.saveMarkup(Data([1]))
     try await edits.saveMarkup(Data([2]))
     #expect(try contents.markup?.data == Data([2]))
+    #expect(try edits.markup() == Data([2]))
   }
 
   @Test func measurementsAndPlanCanBeRenamed() throws {
@@ -123,8 +126,9 @@ struct PlanEditsTests {
     try edits.addMeasurement(line(10, 10, 60, 10), label: "Window wall")
     try edits.pin(SampleData.steps[0].id, at: PagePoint(x: 10, y: 20))
     let id = try #require(try contents.estimates.first).id
+    #expect(try !contents.isMissing)
     try edits.deletePlan()
-    #expect(try contents.plan == nil)
+    #expect(try contents.isMissing)
     try database.read { db throws in
       #expect(try MeasuredLength.find(id).fetchOne(db)?.length == .meters(2))
       #expect(try PlanPin.fetchCount(db) == 0)

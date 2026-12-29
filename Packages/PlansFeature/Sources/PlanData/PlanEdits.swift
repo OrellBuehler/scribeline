@@ -53,7 +53,7 @@ package struct PlanEdits: Sendable {
     try database.write { db in
       guard let plan = try Plan.find(planID).fetchOne(db),
         let length = PlanScale(plan)?.length(of: line)
-      else { return }
+      else { throw Problem.scaleNotConfirmed }
       try MeasuredLength.insert {
         MeasuredLength(
           projectID: plan.projectID,
@@ -103,6 +103,12 @@ package struct PlanEdits: Sendable {
   package func removePin(_ id: PlanPin.ID) throws {
     try database.write { db in
       try PlanPin.find(id).delete().execute(db)
+    }
+  }
+
+  package func markup() throws -> Data? {
+    try database.read { db in
+      try PlanMarkup.find(planID).fetchOne(db)?.data
     }
   }
 
