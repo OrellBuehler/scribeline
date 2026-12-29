@@ -69,11 +69,7 @@ extension Project {
     let checklist = Checklist(steps: try Step.where { $0.projectID.eq(id) }.fetchAll(db))
     let status = checklist.status(of: project)
     if status != project.status {
-      try Project.find(id).update {
-        $0.status = #bind(status)
-        if status != .done { $0.archivedAt = #bind(nil) }
-      }
-      .execute(db)
+      try Project.find(id).update { $0.status = #bind(status) }.execute(db)
     }
   }
 
@@ -81,12 +77,19 @@ extension Project {
     try updateStatus(of: id, in: db)
     try Project.find(id).update { $0.archivedAt = #bind(date) }.execute(db)
   }
+
+  static func bringBack(_ id: Project.ID, in db: Database) throws {
+    try Project.where { $0.id.eq(id) && $0.archivedAt.isNot(nil) }
+      .update { $0.archivedAt = #bind(nil) }
+      .execute(db)
+  }
 }
 
 extension Step {
   static func setCompleted(_ date: Date?, id: Step.ID, in db: Database) throws {
     guard let step = try Step.find(id).fetchOne(db) else { return }
     try Step.find(id).update { $0.completedAt = #bind(date) }.execute(db)
+    try Project.bringBack(step.projectID, in: db)
     try Project.updateStatus(of: step.projectID, in: db)
   }
 
@@ -134,6 +137,7 @@ extension Step {
       )
       stepID = step.id
       try Step.insert { step }.execute(db)
+      try Project.bringBack(projectID, in: db)
     }
 
     let dependencies = try StepDependency.where { $0.stepID.eq(stepID) }.fetchAll(db)

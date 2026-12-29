@@ -136,6 +136,10 @@ struct DataTests {
     saved = try contents(project)
     #expect(saved.resultPhotos.map(\.id) == [stepPhoto.id, saved.otherPhotos[2].id])
     #expect(try database.read { try ProjectOverviews().fetch($0) }.first?.coverID == stepPhoto.fileID)
+
+    try database.write { try Photo.setShowsResult(false, id: stepPhoto.id, in: $0) }
+    saved = try contents(project)
+    #expect(saved.resultPhotos.map(\.id) == [saved.otherPhotos[2].id])
   }
 
   @Test func archivingHidesAProjectAndKeepsItsStatus() throws {
@@ -156,17 +160,29 @@ struct DataTests {
     #expect(try contents(project).project?.status == .done)
   }
 
-  @Test func reopeningAStepBringsAProjectBackFromTheArchive() throws {
+  @Test(arguments: [ProjectStatus.planned, .active, .done])
+  func workingOnStepsBringsAProjectBackFromTheArchive(status: ProjectStatus) throws {
     let project = try create(.floor)
     let steps = try contents(project).checklist.steps
     try database.write { db in
-      try Step.where { $0.projectID.eq(project.id) }.update { $0.completedAt = #bind(Date()) }.execute(db)
-      try Project.setArchived(Date(), id: project.id, in: db)
-      try Step.setNotes("Pack left in the cellar", id: steps[0].id, in: db)
+      let finished = switch status {
+      case .planned: 0
+      case .active: 3
+      case .done: steps.count
+      }
+      for step in steps.prefix(finished) { try Step.setCompleted(Date(), id: step.id, in: db) }
     }
-    #expect(try contents(project).project?.archivedAt != nil)
-    try database.write { try Step.setCompleted(nil, id: steps[0].id, in: $0) }
-    #expect(try contents(project).project?.archivedAt == nil)
+    func comesBack(after change: (Database) throws -> Void) throws -> Bool {
+      try database.write { db in
+        try Project.setArchived(Date(), id: project.id, in: db)
+        try change(db)
+        return try Project.find(project.id).fetchOne(db)?.archivedAt == nil
+      }
+    }
+    #expect(try !comesBack { try Step.setNotes("Pack left in the cellar", id: steps[0].id, in: $0) })
+    #expect(try comesBack { try Step.setCompleted(nil, id: steps[0].id, in: $0) })
+    #expect(try comesBack { try Step.setCompleted(Date(), id: steps[0].id, in: $0) })
+    #expect(try comesBack { _ = try Step.save(StepDraft(title: "Paint"), id: nil, projectID: project.id, in: $0) })
   }
 
   @Test func deletingARoomKeepsItsSteps() throws {

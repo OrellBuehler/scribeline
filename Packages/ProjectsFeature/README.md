@@ -34,6 +34,6 @@ Creating a project copies the template into its steps. Later changes to a templa
 - A project becomes active with its first finished step and done with its last. Reopening a step or adding one makes it active again. Screens derive the status from the steps, because iCloud can merge steps without updating the stored one.
 - Steps that waited for a deleted step wait for what that step waited for.
 - A step shows the newest measurement that replaces its linked one.
-- An archived project only leaves the list. It keeps its status and everything in it, and reopening a step brings it back.
+- An archived project only leaves the list. It keeps its status and everything in it. Adding, finishing or reopening a step brings it back.
 - Every photo of a project is in its gallery. `Photo.showsResult` marks the finished work, which comes first in the gallery and in the summary. The newest one is the picture of the project. Photos added to the gallery of a finished project get the mark by themselves.
 - Photos are scaled down to 2400 pixels and lose their location data.

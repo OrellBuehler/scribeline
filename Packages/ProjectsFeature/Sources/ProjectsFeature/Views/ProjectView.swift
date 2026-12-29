@@ -141,8 +141,8 @@ struct ProjectView<Links: View, MenuItems: View>: View {
         NavigationLink(value: PhotoList(projectID: project.id)) {
           StoredImage(id: cover.fileID, maximumPixelSize: 1200)
             .frame(height: 220)
-            .accessibilityLabel("Photo of the finished work")
         }
+        .accessibilityLabel("Photos of the finished work")
         .navigationLinkIndicatorVisibility(.hidden)
       }
       .listRowInsets(EdgeInsets())
