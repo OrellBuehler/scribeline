@@ -60,35 +60,40 @@ private func writeASCIISTL(in dir: URL) throws -> URL {
     return url
 }
 
+@MainActor private var lines: [String] = []
+@MainActor private func log(_ line: String) { lines.append(line) }
+
 @MainActor
 private func describe(_ entity: Entity, _ depth: Int = 0) {
     let pad = String(repeating: "  ", count: depth)
-    print("SPIKE \(pad)\(entity.name) scale=\(entity.scale) rot=\(entity.orientation)")
+    log("\(pad)\(entity.name) scale=\(entity.scale) rot=\(entity.orientation)")
     if let model = entity.components[ModelComponent.self] {
-        print("SPIKE \(pad)  bounds=\(model.mesh.bounds.extents) materials=\(model.materials.map { "\(type(of: $0)) \(($0 as? PhysicallyBasedMaterial)?.baseColor.tint as Any)" })")
-        for m in model.mesh.contents.models { for p in m.parts { print("SPIKE \(pad)  part pos=\(p.positions.count) normals=\(p.normals?.count ?? -1) tris=\((p.triangleIndices?.count ?? 0) / 3) first normals=\(p.normals?.elements.prefix(4).map { "\($0)" } ?? [])") } }
+        log("\(pad)  bounds=\(model.mesh.bounds.extents) materials=\(model.materials.map { "\(type(of: $0)) \(($0 as? PhysicallyBasedMaterial)?.baseColor.tint as Any)" })")
+        for m in model.mesh.contents.models { for p in m.parts { log("\(pad)  part pos=\(p.positions.count) normals=\(p.normals?.count ?? -1) tris=\((p.triangleIndices?.count ?? 0) / 3) first normals=\(p.normals?.elements.prefix(4).map { "\($0)" } ?? [])") } }
     }
     for c in entity.children { describe(c, depth + 1) }
 }
 
 @MainActor
+@Suite(.serialized)
+struct SpikeTests {
 @Test(arguments: ["obj", "stl", "ascii"])
 func spike(kind: String) async throws {
     let dir = try folder()
     let source = kind == "obj" ? try writeOBJ(in: dir) : kind == "stl" ? try writeBinarySTL(in: dir) : try writeASCIISTL(in: dir)
-    print("SPIKE ===== \(kind) canExport usdz=\(MDLAsset.canExportFileExtension("usdz")) usdc=\(MDLAsset.canExportFileExtension("usdc")) usda=\(MDLAsset.canExportFileExtension("usda"))")
+    log("===== \(kind) canExport usdz=\(MDLAsset.canExportFileExtension("usdz")) usdc=\(MDLAsset.canExportFileExtension("usdc")) usda=\(MDLAsset.canExportFileExtension("usda"))")
 
     let asset = MDLAsset(url: source)
     asset.loadTextures()
-    print("SPIKE count=\(asset.count) up=\(asset.upAxis) box=\(asset.boundingBox.minBounds) \(asset.boundingBox.maxBounds)")
+    log("count=\(asset.count) up=\(asset.upAxis) box=\(asset.boundingBox.minBounds) \(asset.boundingBox.maxBounds)")
     let meshes = asset.childObjects(of: MDLMesh.self).compactMap { $0 as? MDLMesh }
     for mesh in meshes {
-        print("SPIKE mesh \(mesh.name) vertices=\(mesh.vertexCount) submeshes=\(mesh.submeshes?.count ?? 0) attrs=\(mesh.vertexDescriptor.attributes.compactMap { ($0 as? MDLVertexAttribute)?.name }.filter { !$0.isEmpty })")
+        log("mesh \(mesh.name) vertices=\(mesh.vertexCount) submeshes=\(mesh.submeshes?.count ?? 0) attrs=\(mesh.vertexDescriptor.attributes.compactMap { ($0 as? MDLVertexAttribute)?.name }.filter { !$0.isEmpty })")
     }
 
     let plain = dir.appending(path: "plain.usda")
     try asset.export(to: plain)
-    print("SPIKE ---- plain usda\n" + String(try String(contentsOf: plain, encoding: .utf8).prefix(5000)))
+    log("---- plain usda\n" + String(try String(contentsOf: plain, encoding: .utf8).prefix(5000)))
 
     let scale: Float = 0.001
     let matrix = float4x4(columns: ([scale, 0, 0, 0], [0, 0, -scale, 0], [0, scale, 0, 0], [0, 0, 0, 1]))
@@ -102,7 +107,7 @@ func spike(kind: String) async throws {
     output.upAxis = [0, 1, 0]
     let baked = dir.appending(path: "baked.usda")
     try output.export(to: baked)
-    print("SPIKE ---- baked usda\n" + String(try String(contentsOf: baked, encoding: .utf8).prefix(1500)))
+    log("---- baked usda\n" + String(try String(contentsOf: baked, encoding: .utf8).prefix(1500)))
     let usdc = dir.appending(path: "baked.usdc")
     try output.export(to: usdc)
     let usdz = dir.appending(path: "baked.usdz")
@@ -112,10 +117,14 @@ func spike(kind: String) async throws {
     for url in [plain, baked, usdz, direct] {
         do {
             let entity = try await Entity(contentsOf: url)
-            print("SPIKE ---- \(url.lastPathComponent) visualBounds=\(entity.visualBounds(relativeTo: nil).extents) min=\(entity.visualBounds(relativeTo: nil).min)")
+            log("---- \(url.lastPathComponent) visualBounds=\(entity.visualBounds(relativeTo: nil).extents) min=\(entity.visualBounds(relativeTo: nil).min)")
             describe(entity)
         } catch {
-            print("SPIKE ---- \(url.lastPathComponent) FAILED \(error) exists=\(FileManager.default.fileExists(atPath: url.path))")
+            log("---- \(url.lastPathComponent) FAILED \(error) exists=\(FileManager.default.fileExists(atPath: url.path))")
         }
     }
+    guard let folder = ProcessInfo.processInfo.environment["GALLERY_DIR"] else { return }
+    try lines.joined(separator: "\n").write(to: URL(filePath: folder).appending(path: "conversion-\(kind).txt"), atomically: true, encoding: .utf8)
+    lines = []
+}
 }

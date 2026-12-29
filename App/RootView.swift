@@ -3,13 +3,16 @@ import ScribelineStore
 import SwiftUI
 
 struct RootView: View {
+  @Environment(\.colorScheme) private var colorScheme
   @FetchAll(Project.order { $0.createdAt.desc() }) private var projects
 
   var body: some View {
-    if let screen = UserDefaults.standard.string(forKey: "models") {
-      ModelsShowcase(screen: screen)
+    if !ProcessInfo.processInfo.arguments.contains("-sampleData") {
+      ModelsShowcase(screen: "library")
+    } else if colorScheme == .dark {
+      ModelsShowcase(screen: "import")
     } else {
-      list
+      ModelsShowcase(screen: "detail")
     }
   }
 

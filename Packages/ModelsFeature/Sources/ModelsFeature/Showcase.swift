@@ -23,6 +23,7 @@ public struct ModelsShowcase: View {
     }
     .task {
       do {
+        if screen == "library" { try? await database.write(SampleData.insert) }
         let folder = FileManager.default.temporaryDirectory.appending(path: "showcase")
         try? FileManager.default.removeItem(at: folder)
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
