@@ -85,7 +85,9 @@ struct ICloudOffer: View {
           .font(.title.bold())
         VStack(alignment: .leading, spacing: Space.l) {
           Label("The same projects on all your devices", systemImage: "arrow.triangle.2.circlepath")
-          Label("A daily backup you can go back to", systemImage: "clock.arrow.circlepath")
+          if iCloud.hasDrive {
+            Label("A daily backup you can go back to", systemImage: "clock.arrow.circlepath")
+          }
         }
         Text("You can change this at any time in the settings. Without iCloud, everything stays on this iPhone.")
           .font(.subheadline)
@@ -99,7 +101,7 @@ struct ICloudOffer: View {
     .mainActionBar {
       Button("Use iCloud") {
         iCloud.syncs = true
-        iCloud.backsUp = true
+        iCloud.backsUp = iCloud.hasDrive
         dismiss()
       }
       Button("Not now") { dismiss() }

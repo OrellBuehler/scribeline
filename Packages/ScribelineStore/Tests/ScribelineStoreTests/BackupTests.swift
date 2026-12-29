@@ -140,17 +140,20 @@ import Testing
   @Test func keepsFilesOfABackupThatIsNotDownloaded() async throws {
     let now = Date(timeIntervalSince1970: 1_800_000_000)
     let file = try await database.write { db in try StoredFile.add(Data("a".utf8), name: "a", to: floor, in: db) }
-    let kept = try await database.makeBackup(in: folder, at: now.addingTimeInterval(-86_400))
+    let old = try await database.makeBackup(in: folder, at: now.addingTimeInterval(-100 * 86_400))
+    let kept = try await database.makeBackup(in: folder, at: now)
     try await database.write { db in try StoredFile.find(file.id).delete().execute(db) }
-    let removed = try await database.makeBackup(in: folder, at: now)
+    for week in 1..<8 {
+      try await database.makeBackup(in: folder, at: now.addingTimeInterval(Double(-week) * 7 * 86_400))
+    }
     let placeholder = folder.appending(path: ".\(kept.url.lastPathComponent).icloud")
     try FileManager.default.moveItem(at: kept.url, to: placeholder)
 
-    await #expect(throws: (any Error).self) { try await removed.remove() }
-    #expect(FileManager.default.fileExists(atPath: removed.url.path))
-    try FileManager.default.copyItem(at: placeholder, to: kept.url)
-    try await removed.remove()
-    #expect(!FileManager.default.fileExists(atPath: removed.url.path))
+    await #expect(throws: (any Error).self) { try await Backup.removeOld(in: folder, now: now) }
+    #expect(FileManager.default.fileExists(atPath: old.url.path))
+    try FileManager.default.moveItem(at: placeholder, to: kept.url)
+    try await Backup.removeOld(in: folder, now: now)
+    #expect(!FileManager.default.fileExists(atPath: old.url.path))
     #expect(try FileManager.default.contentsOfDirectory(atPath: folder.contentsFolder.path).count == 1)
   }
 
@@ -209,7 +212,12 @@ import Testing
       let pending = try await database.write { db in
         try Int.fetchOne(db, sql: #"SELECT count(*) FROM "sqlitedata_icloud_pendingRecordZoneChanges""#)
       }
+      let known = try await database.write { db in
+        try Int.fetchOne(
+          db, sql: #"SELECT count(*) FROM "sqlitedata_icloud_metadata" WHERE "hasLastKnownServerRecord""#)
+      }
       #expect(pending == 1)
+      #expect(known == 0)
       #expect(!syncEngine.isRunning)
     }
   #endif

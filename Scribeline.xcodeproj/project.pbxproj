@@ -15,6 +15,8 @@
 		5C81BE00000000000000010E /* ModelsFeature in Frameworks */ = {isa = PBXBuildFile; productRef = 5C81BE00000000000000010D /* ModelsFeature */; };
 		5C81BE000000000000000111 /* FloorPlanner in Frameworks */ = {isa = PBXBuildFile; productRef = 5C81BE000000000000000110 /* FloorPlanner */; };
 		5C81BE000000000000000114 /* RoomScanFeature in Frameworks */ = {isa = PBXBuildFile; productRef = 5C81BE000000000000000113 /* RoomScanFeature */; };
+		5C81BE000000000000000117 /* ProjectExport in Frameworks */ = {isa = PBXBuildFile; productRef = 5C81BE000000000000000116 /* ProjectExport */; };
+		5C81BE00000000000000011A /* ShoppingFeature in Frameworks */ = {isa = PBXBuildFile; productRef = 5C81BE000000000000000119 /* ShoppingFeature */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -39,6 +41,8 @@
 				5C81BE00000000000000010E /* ModelsFeature in Frameworks */,
 				5C81BE000000000000000111 /* FloorPlanner in Frameworks */,
 				5C81BE000000000000000114 /* RoomScanFeature in Frameworks */,
+				5C81BE000000000000000117 /* ProjectExport in Frameworks */,
+				5C81BE00000000000000011A /* ShoppingFeature in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -90,6 +94,8 @@
 				5C81BE00000000000000010D /* ModelsFeature */,
 				5C81BE000000000000000110 /* FloorPlanner */,
 				5C81BE000000000000000113 /* RoomScanFeature */,
+				5C81BE000000000000000116 /* ProjectExport */,
+				5C81BE000000000000000119 /* ShoppingFeature */,
 			);
 			productName = Scribeline;
 			productReference = 5C81BE000000000000000003 /* Scribeline.app */;
@@ -128,6 +134,8 @@
 				5C81BE00000000000000010C /* XCLocalSwiftPackageReference "Packages/ModelsFeature" */,
 				5C81BE00000000000000010F /* XCLocalSwiftPackageReference "Packages/FloorPlanner" */,
 				5C81BE000000000000000112 /* XCLocalSwiftPackageReference "Packages/RoomScanFeature" */,
+				5C81BE000000000000000115 /* XCLocalSwiftPackageReference "Packages/ProjectExport" */,
+				5C81BE000000000000000118 /* XCLocalSwiftPackageReference "Packages/ShoppingFeature" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 5C81BE000000000000000004 /* Products */;
@@ -316,6 +324,14 @@
 			isa = XCLocalSwiftPackageReference;
 			relativePath = Packages/RoomScanFeature;
 		};
+		5C81BE000000000000000115 /* XCLocalSwiftPackageReference "Packages/ProjectExport" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/ProjectExport;
+		};
+		5C81BE000000000000000118 /* XCLocalSwiftPackageReference "Packages/ShoppingFeature" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/ShoppingFeature;
+		};
 /* End XCLocalSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
@@ -350,6 +366,14 @@
 		5C81BE000000000000000113 /* RoomScanFeature */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = RoomScanFeature;
+		};
+		5C81BE000000000000000116 /* ProjectExport */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = ProjectExport;
+		};
+		5C81BE000000000000000119 /* ShoppingFeature */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = ShoppingFeature;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

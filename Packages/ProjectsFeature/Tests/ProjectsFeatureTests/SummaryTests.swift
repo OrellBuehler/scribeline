@@ -47,6 +47,29 @@ struct SummaryTests {
     #expect(document.string?.contains("Photos missing on this device") == true)
   }
 
+  @Test func startsWithTheFinishedWork() throws {
+    let photo = Photo(projectID: SampleData.floor.id, stepID: SampleData.steps[0].id, fileID: UUID(), showsResult: true)
+    let contents = try contents { try Photo.insert { photo }.execute($0) }
+    let blocks = SummaryBlock.blocks(for: contents, images: [photo.id: UIImage()])
+    guard case .heading("Finished work") = blocks[1], case .photos(let images) = blocks[2] else {
+      Issue.record("The finished work is missing")
+      return
+    }
+    #expect(images.count == 1)
+    #expect(blocks.count { if case .photos = $0 { true } else { false } } == 1)
+  }
+
+  @Test func endsWithTheProjectPhotos() throws {
+    let photo = Photo(projectID: SampleData.floor.id, fileID: UUID())
+    let contents = try contents { try Photo.insert { photo }.execute($0) }
+    let blocks = SummaryBlock.blocks(for: contents, images: [photo.id: UIImage()])
+    guard case .heading("Project photos") = blocks[blocks.count - 2], case .photos(let images) = blocks[blocks.count - 1] else {
+      Issue.record("The project photos are missing")
+      return
+    }
+    #expect(images.count == 1)
+  }
+
   @Test func usesTheProjectNameForTheFile() throws {
     let contents = try contents { try Project.find(SampleData.floor.id).update { $0.name = "Hall/Stairs" }.execute($0) }
     let url = try ProjectSummary.write(contents, images: [:])

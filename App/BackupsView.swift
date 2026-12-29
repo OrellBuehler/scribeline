@@ -5,11 +5,27 @@ import SwiftUI
 struct BackupsView: View {
   let list: BackupsInICloud
   @Environment(ICloud.self) private var iCloud
+  @State private var deleting: Backup?
+  @State private var problem: String?
+
+  private var otherDevices: [[Backup]] {
+    Dictionary(grouping: list.backups.filter { $0.device != iCloud.device }, by: \.device)
+      .values.sorted { $0[0].madeAt > $1[0].madeAt }
+  }
 
   var body: some View {
     List {
-      section("This iPhone", backups: list.backups.filter { $0.device == iCloud.device })
-      section("Other devices", backups: list.backups.filter { $0.device != iCloud.device })
+      let own = list.backups.filter { $0.device == iCloud.device }
+      if !own.isEmpty {
+        Section("This iPhone") { rows(own) }
+      }
+      ForEach(otherDevices, id: \.[0].device) { backups in
+        Section("Another device") {
+          rows(backups)
+          Button("Delete these backups", role: .destructive) { deleting = backups[0] }
+            .disabled(iCloud.isBusy)
+        }
+      }
     }
     .overlay {
       if list.backups.isEmpty {
@@ -26,19 +42,29 @@ struct BackupsView: View {
     }
     .navigationTitle("Restore projects")
     .navigationBarTitleDisplayMode(.inline)
+    .confirmationDialog(
+      "Delete all backups of this device?", isPresented: Binding { deleting != nil } set: { if !$0 { deleting = nil } },
+      titleVisibility: .visible, presenting: deleting
+    ) { backup in
+      Button("Delete backups", role: .destructive) {
+        Task {
+          do { try await iCloud.deleteBackups(ofDeviceWith: backup) } catch { problem = error.localizedDescription }
+        }
+      }
+    } message: { _ in
+      Text("Projects that are only in these backups are lost.")
+    }
+    .alert("The backups could not be deleted", isPresented: Binding { problem != nil } set: { if !$0 { problem = nil } }) {
+      Button("OK") {}
+    } message: {
+      Text(problem ?? "")
+    }
   }
 
-  @ViewBuilder private func section(_ title: LocalizedStringKey, backups: [Backup]) -> some View {
-    if !backups.isEmpty {
-      Section(title) {
-        ForEach(backups) { backup in
-          NavigationLink { BackupView(backup: backup) } label: {
-            Text(backup.madeAt, format: .dateTime.weekday(.wide).day().month(.wide).hour().minute())
-          }
-          .swipeActions {
-            Button("Delete", systemImage: "trash", role: .destructive) { Task { await iCloud.delete(backup) } }
-          }
-        }
+  private func rows(_ backups: [Backup]) -> some View {
+    ForEach(backups) { backup in
+      NavigationLink { BackupView(backup: backup) } label: {
+        Text(backup.madeAt, format: .dateTime.weekday(.wide).day().month(.wide).hour().minute())
       }
     }
   }

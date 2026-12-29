@@ -59,6 +59,7 @@ extension DependencyValues {
         try await write { db in
           try db.execute(
             sql: """
+              DELETE FROM "sqlitedata_icloud_stateSerialization";
               DELETE FROM "sqlitedata_icloud_metadata" WHERE "_isDeleted";
               UPDATE "sqlitedata_icloud_metadata"
               SET "lastKnownServerRecord" = NULL, "_lastKnownServerRecordAllFields" = NULL;

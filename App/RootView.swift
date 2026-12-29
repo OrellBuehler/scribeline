@@ -2,34 +2,44 @@ import FloorPlanner
 import MeasurementsFeature
 import ModelsFeature
 import PlansFeature
+import ProjectExport
 import ProjectsFeature
 import RoomScanFeature
 import ScribelineStore
 import ScribelineUI
+import ShoppingFeature
 import SwiftUI
 
 struct RootView: View {
   @State private var path = NavigationPath()
   @State private var isShowingSettings = false
+  @State private var exporting: Project?
   @Dependency(\.defaultDatabase) private var database
 
   var body: some View {
     NavigationStack(path: $path) {
-      ProjectsView { ProjectLinks(project: $0) } roomPlan: { PlanThumbnail($0) }
-        .toolbar {
-          ToolbarItem(placement: .topBarLeading) {
-            Button("Settings", systemImage: "gearshape") { isShowingSettings = true }
-          }
+      ProjectsView { project in
+        ProjectLinks(project: project)
+      } roomPlan: { shape in
+        PlanThumbnail(shape)
+      } menu: { project in
+        Button("Export as ZIP", systemImage: "square.and.arrow.up") { exporting = project }
+      }
+      .toolbar {
+        ToolbarItem(placement: .topBarLeading) {
+          Button("Settings", systemImage: "gearshape") { isShowingSettings = true }
         }
-        .navigationDestination(for: Destination.self, destination: view)
-        .navigationDestination(for: Room.self) { room in
-          RoomPlanScreen(roomID: room.id) { MeasureAgainView($0) }
-        }
-        .navigationDestination(for: StepMeasurement.self) { StepMeasurementView($0) }
+      }
+      .navigationDestination(for: Destination.self, destination: view)
+      .navigationDestination(for: Room.self) { room in
+        RoomPlanScreen(roomID: room.id) { MeasureAgainView($0) }
+      }
+      .navigationDestination(for: StepMeasurement.self) { StepMeasurementView($0) }
     }
     .iCloudAlerts(isActive: !isShowingSettings)
     .sheet(isPresented: $isShowingSettings) { SettingsView().iCloudAlerts().tint(.ink) }
     .keepsRoomsInStep()
+    .sheet(item: $exporting) { ExportView(project: $0) }
     .tint(.ink)
   }
 
@@ -37,6 +47,8 @@ struct RootView: View {
     switch destination {
     case .measurements(let projectID):
       MeasurementsView(projectID: projectID)
+    case .shopping(let projectID):
+      ShoppingListView(projectID: projectID)
     case .plans(let projectID):
       PlansView(projectID: projectID) { path.append(Destination.plan($0)) }
     case .plan(let planID):
@@ -65,6 +77,7 @@ struct RootView: View {
 
 enum Destination: Hashable {
   case measurements(Project.ID)
+  case shopping(Project.ID)
   case plans(Project.ID)
   case plan(Plan.ID)
   case models(Project.ID)
@@ -83,6 +96,9 @@ private struct ProjectLinks: View {
   var body: some View {
     NavigationLink(value: Destination.measurements(project.id)) {
       Label("Measurements", systemImage: "ruler")
+    }
+    NavigationLink(value: Destination.shopping(project.id)) {
+      Label("Shopping list", systemImage: "cart")
     }
     NavigationLink(value: Destination.plans(project.id)) {
       Label("Plans", systemImage: "map")

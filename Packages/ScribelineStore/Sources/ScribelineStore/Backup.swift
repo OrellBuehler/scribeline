@@ -141,11 +141,11 @@ extension DatabaseWriter {
 extension Backup {
   public static func removeOld(in folder: URL, keeping open: Backup? = nil, now: Date = Date()) async throws {
     let backups = try all(in: folder)
-    try await remove(backups.subtracting(kept(backups, now: now)).filter { $0 != open }, from: folder)
+    try await remove(backups.subtracting(kept(backups, now: now)).filter { $0.device != open?.device || $0.madeAt != open?.madeAt }, from: folder)
   }
 
-  public func remove() async throws {
-    try await Self.remove([self], from: folder)
+  public func removeAllOfItsDevice() async throws {
+    try folder.removeFromICloud()
   }
 
   private static func all(in folder: URL) throws -> Set<Backup> {
@@ -292,20 +292,32 @@ extension URL {
 
   func removeFromICloud() throws {
     let isPlaceholder = FileManager.default.fileExists(atPath: placeholder.path(percentEncoded: false))
-    try FileManager.default.removeItem(at: isPlaceholder ? placeholder : self)
+    #if canImport(Darwin)
+      try coordinated({ NSFileCoordinator().coordinate(writingItemAt: self, options: .forDeleting, error: $0, byAccessor: $1) }) {
+        try FileManager.default.removeItem(at: isPlaceholder ? placeholder : $0)
+      }
+    #else
+      try FileManager.default.removeItem(at: isPlaceholder ? placeholder : self)
+    #endif
   }
 
   func coordinatedRead(_ body: (URL) throws -> Void) throws {
     #if canImport(Darwin)
-      var coordinationError: NSError?
-      var result: Result<Void, any Error> = .success(())
-      NSFileCoordinator().coordinate(readingItemAt: self, error: &coordinationError) { url in
-        result = Result { try body(url) }
-      }
-      if let coordinationError { throw coordinationError }
-      try result.get()
+      try coordinated({ NSFileCoordinator().coordinate(readingItemAt: self, error: $0, byAccessor: $1) }, body)
     #else
       try body(self)
     #endif
   }
+
+  #if canImport(Darwin)
+    private func coordinated(
+      _ coordinate: (NSErrorPointer, (URL) -> Void) -> Void, _ body: (URL) throws -> Void
+    ) throws {
+      var coordinationError: NSError?
+      var result: Result<Void, any Error> = .success(())
+      coordinate(&coordinationError) { url in result = Result { try body(url) } }
+      if let coordinationError { throw coordinationError }
+      try result.get()
+    }
+  #endif
 }

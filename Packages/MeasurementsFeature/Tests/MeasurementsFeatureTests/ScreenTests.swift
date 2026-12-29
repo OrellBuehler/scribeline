@@ -26,7 +26,7 @@ import Testing
       for (name, screen) in screens {
         for scheme in [ColorScheme.light, .dark] {
           let image = try await render(screen, scheme: scheme)
-          if let folder = ProcessInfo.processInfo.environment["SCREENS_DIR"] {
+          if let folder = ProcessInfo.processInfo.environment["GALLERY_DIR"] {
             let file = URL(filePath: folder).appending(path: "\(name)-\(scheme == .dark ? "dark" : "light").png")
             try #require(image.pngData()).write(to: file)
           }

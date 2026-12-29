@@ -14,6 +14,12 @@ struct LengthCard: View {
   @State private var showsLaser = false
   @ScaledMetric(relativeTo: .largeTitle) private var numberSize: CGFloat = 72
 
+  init(draft: Binding<MeasurementDraft>, laser: LaserConnection, focus: FocusState<EntryField?>.Binding) {
+    _draft = draft
+    self.laser = laser
+    _focus = focus
+  }
+
   var body: some View {
     VStack(alignment: .leading, spacing: Space.m) {
       TextField(text: $draft.label, axis: .vertical) {

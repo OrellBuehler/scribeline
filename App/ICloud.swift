@@ -34,6 +34,10 @@ final class ICloud: SyncEngineDelegate {
     didSet { UserDefaults.standard.set(lastBackup, forKey: "lastBackup") }
   }
 
+  @ObservationIgnored private var account = UserDefaults.standard.string(forKey: "iCloudAccount") {
+    didSet { UserDefaults.standard.set(account, forKey: "iCloudAccount") }
+  }
+
   let device = UIDevice.current.identifierForVendor?.uuidString ?? "iPhone"
   var isBusy: Bool { work != nil }
 
@@ -50,15 +54,23 @@ final class ICloud: SyncEngineDelegate {
 
   func updateSync() {
     changeSync { [self] in
-      if syncs { try await syncEngine.start() } else { syncEngine.stop() }
+      guard syncs else { return syncEngine.stop() }
+      let current = await currentAccount()
+      if let account, let current, account != current {
+        syncEngine.stop()
+        accountChange = .switched
+      } else {
+        account = current ?? account
+        try await syncEngine.start()
+      }
     }
   }
 
   func keepProjects(after change: AccountChange) {
     guard change == .switched else { return }
     changeSync { [self] in
-      syncEngine.stop()
       try await database.sendEverythingToNewAccount()
+      account = await currentAccount()
       if syncs { try await syncEngine.start() }
     }
   }
@@ -66,6 +78,7 @@ final class ICloud: SyncEngineDelegate {
   func removeProjects() {
     changeSync { [self] in
       try await syncEngine.deleteLocalData()
+      account = await currentAccount()
       if !syncs { syncEngine.stop() }
     }
   }
@@ -97,34 +110,29 @@ final class ICloud: SyncEngineDelegate {
     }
   }
 
-  func delete(_ backup: Backup) async {
-    await withErrorReporting {
-      try await oneAtATime { try await backup.remove() }
-    }
+  func deleteBackups(ofDeviceWith backup: Backup) async throws {
+    try await oneAtATime { try await backup.removeAllOfItsDevice() }
   }
 
-  func syncEngine(
+  @MainActor func syncEngine(
     _ syncEngine: SyncEngine,
     accountChanged changeType: CKSyncEngine.Event.AccountChange.ChangeType
   ) async {
     switch changeType {
-    case .signIn(let user):
-      let previous = UserDefaults.standard.string(forKey: "iCloudUser")
-      UserDefaults.standard.set(user.recordName, forKey: "iCloudUser")
-      if let previous, previous != user.recordName { keepProjects(after: .switched) }
-    case .switchAccounts(_, let user):
-      UserDefaults.standard.set(user.recordName, forKey: "iCloudUser")
-      accountChange = .switched
-    case .signOut:
-      accountChange = .signedOut
-    @unknown default:
-      break
+    case .signIn, .switchAccounts: updateSync()
+    case .signOut: accountChange = .signedOut
+    @unknown default: break
     }
   }
 
   nonisolated func syncEngine(_ syncEngine: SyncEngine, quotaExceeded: Bool, scope: CKDatabase.Scope) {
     guard quotaExceeded else { return }
     Task { @MainActor in isStorageFull = true }
+  }
+
+  private func currentAccount() async -> String? {
+    guard (try? await CKContainer.default().accountStatus()) == .available else { return nil }
+    return try? await CKContainer.default().userRecordID().recordName
   }
 
   private func changeSync(_ change: @escaping @MainActor () async throws -> Void) {

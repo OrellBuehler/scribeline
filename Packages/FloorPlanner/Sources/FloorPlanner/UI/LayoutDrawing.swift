@@ -6,8 +6,8 @@ struct LayoutDrawing: View {
   let plan: FloorPlan
   let isConfirmed: Bool
 
-  private let margin: CGFloat = 2
-  private let badge: CGFloat = 11
+  private let margin = 2.0
+  private let badge = 11.0
 
   var body: some View {
     let xs = plan.outline.xRange
@@ -16,9 +16,11 @@ struct LayoutDrawing: View {
     let height = ys.upperBound - ys.lowerBound
 
     Canvas { context, size in
-      let scale = min((size.width - 2 * margin) / width, (size.height - 2 * margin) / height)
-      let left = (size.width - width * scale) / 2
-      let top = (size.height - height * scale) / 2
+      let canvasWidth = Double(size.width)
+      let canvasHeight = Double(size.height)
+      let scale = min((canvasWidth - 2 * margin) / width, (canvasHeight - 2 * margin) / height)
+      let left = (canvasWidth - width * scale) / 2
+      let top = (canvasHeight - height * scale) / 2
 
       func place(_ point: Point) -> CGPoint {
         CGPoint(x: left + (point.x - xs.lowerBound) * scale, y: top + (point.y - ys.lowerBound) * scale)
