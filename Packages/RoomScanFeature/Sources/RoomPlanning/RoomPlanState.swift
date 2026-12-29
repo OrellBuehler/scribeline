@@ -54,9 +54,12 @@ public struct RoomPlanState: Hashable, Sendable {
     syncEstimates(from: draft, changedBy: nil, isLoading: true)
   }
 
+  var planMeasurements: [MeasuredLength] {
+    measurements.filter { $0.placement?.belongsToRoomPlan == true }
+  }
+
   public func isSame(as other: RoomPlanState) -> Bool {
-    let mine = measurements.filter { $0.placement?.belongsToRoomPlan == true }
-    let others = other.measurements.filter { $0.placement?.belongsToRoomPlan == true }
+    let (mine, others) = (planMeasurements, other.planMeasurements)
     let rows = Dictionary(others.map { ($0.id, $0) }) { first, _ in first }
     return mine.count == others.count && draft.isClose(to: other.draft)
       && mine.allSatisfy { row in
@@ -159,21 +162,23 @@ public struct RoomPlanState: Hashable, Sendable {
     next.date = date
     try change(&next.draft)
     next.draft.lowerOpenings()
-    next.detachChangedConfirmations()
+    next.detachChangedMeasurements(from: draft)
     next.addOwnHeights(ofWallsMissingIn: self)
     next.applyMeasurements()
     next.syncEstimates(from: draft, changedBy: .other)
     self = next
   }
 
-  private mutating func detachChangedConfirmations() {
+  private mutating func detachChangedMeasurements(from old: RoomDraft) {
     for placement in Set(measurements.compactMap(\.placement)) where placement != .ceilingHeight {
-      guard isConfirmed(placement), let row = current(placement), let value = draft.value(of: placement),
-        abs(value - row.length.millimeters) > RoomDraft.tolerance
-      else { continue }
-      for i in measurements.indices
-      where measurements[i].placement == placement && measurements[i].status == .confirmed {
-        measurements[i].placement = nil
+      guard let value = draft.value(of: placement) else { continue }
+      let hasMoved = draft.anchor(of: placement) != old.anchor(of: placement)
+      let hasChanged = isConfirmed(placement)
+        && abs(value - (current(placement)?.length.millimeters ?? value)) > RoomDraft.tolerance
+      guard hasMoved || hasChanged else { continue }
+      for i in measurements.indices where measurements[i].placement == placement {
+        let row = measurements[i]
+        if row.status == .confirmed || (hasMoved && !follows(row)) { measurements[i].placement = nil }
       }
     }
   }
@@ -224,6 +229,11 @@ public struct RoomPlanState: Hashable, Sendable {
     try draft.put(opening, on: wall)
   }
 
+  private func isDrawn(_ row: MeasuredLength) -> Bool {
+    guard let value = row.placement.flatMap(value) else { return false }
+    return abs(value - row.length.millimeters) <= RoomDraft.tolerance
+  }
+
   private mutating func applyMeasurements() {
     conflicts = [:]
     for i in draft.walls.indices {
@@ -233,7 +243,7 @@ public struct RoomPlanState: Hashable, Sendable {
     let confirmed = Set(measurements.compactMap(\.placement))
       .compactMap(current)
       .filter { $0.status == .confirmed }
-      .sorted { ($0.measuredAt, $0.id.uuidString) < ($1.measuredAt, $1.id.uuidString) }
+      .sorted { (isDrawn($0) ? 0 : 1, $0.measuredAt, $0.id.uuidString) < (isDrawn($1) ? 0 : 1, $1.measuredAt, $1.id.uuidString) }
 
     let lengths = confirmed.filter {
       if case .wallLength = $0.placement { true } else { false }
@@ -340,6 +350,14 @@ extension RoomDraft {
   public var usualHeight: Double? {
     let heights = walls.filter(\.isLevel).map(\.startHeight).sorted()
     return heights.isEmpty ? nil : heights[heights.count / 2]
+  }
+
+  func anchor(of placement: MeasurementPlacement) -> [UUID] {
+    switch placement {
+    case .wallLength(let id), .wallEndHeight(let id): index(of: id).map { [id, walls[next($0)].id] } ?? []
+    case .openingOffset(let id): opening(id).map { [walls[$0.wall].id] } ?? []
+    default: []
+    }
   }
 
   public func value(of placement: MeasurementPlacement) -> Double? {

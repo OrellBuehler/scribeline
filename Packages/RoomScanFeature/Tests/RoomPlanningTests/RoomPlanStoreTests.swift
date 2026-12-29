@@ -52,7 +52,9 @@ import Testing
       #expect(try rows(db).count == state.measurements.count + 2)
       #expect(try #require(try RoomPlanStore.load(room.id, in: db)).isConfirmed(.wallLength(state.draft.walls[0].id)))
 
-      try RoomPlanStore.save(state, replacing: next, in: db)
+      let loaded = try #require(try RoomPlanStore.load(room.id, in: db))
+      #expect(loaded.measurements.contains { $0.id == other.id })
+      try RoomPlanStore.save(state, replacing: loaded, in: db)
       #expect(try rows(db).contains { $0.id == other.id })
       #expect(try rows(db).count == state.measurements.count + 1)
       #expect(try Room.find(room.id).fetchOne(db)?.shape == state.draft.shape)
