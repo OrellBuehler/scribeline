@@ -1,0 +1,96 @@
+import ScribelineStore
+import ScribelineUI
+import SwiftUI
+
+struct NewProjectView: View {
+  let onCreate: (Project) -> Void
+
+  @Dependency(\.defaultDatabase) private var database
+  @Environment(\.dismiss) private var dismiss
+  @State private var kind = ProjectKind.floor
+  @State private var name = ""
+  @State private var roomName = ""
+
+  var body: some View {
+    NavigationStack {
+      Form {
+        Section("What are you building?") {
+          LazyVGrid(columns: [GridItem(.adaptive(minimum: 140), spacing: Space.m)], spacing: Space.m) {
+            ForEach(ProjectKind.allCases, id: \.self) { kind in
+              KindTile(kind: kind, isSelected: kind == self.kind) { self.kind = kind }
+            }
+          }
+          .listRowInsets(EdgeInsets())
+          .listRowBackground(Color.clear)
+        }
+        Section {
+          TextField("Name", text: $name, prompt: Text(kind.title))
+          TextField("Room", text: $roomName, prompt: Text("Room, for example living room"))
+        } footer: {
+          Text("You can add more rooms later.")
+        }
+        .listRowBackground(Color.surface)
+      }
+      .scrollContentBackground(.hidden)
+      .background(.canvas)
+      .navigationTitle("New project")
+      .navigationBarTitleDisplayMode(.inline)
+      .toolbar {
+        ToolbarItem(placement: .cancellationAction) {
+          Button("Cancel", systemImage: "xmark", role: .cancel) { dismiss() }
+        }
+      }
+      .mainActionBar {
+        Button("Create project", action: create)
+      }
+    }
+  }
+
+  private func create() {
+    let name = name.trimmingCharacters(in: .whitespacesAndNewlines)
+    let roomName = roomName.trimmingCharacters(in: .whitespacesAndNewlines)
+    withErrorReporting {
+      let project = try database.write {
+        try Project.create(name: name.isEmpty ? kind.title : name, kind: kind, roomName: roomName, in: $0)
+      }
+      dismiss()
+      onCreate(project)
+    }
+  }
+}
+
+private struct KindTile: View {
+  let kind: ProjectKind
+  let isSelected: Bool
+  let action: () -> Void
+
+  var body: some View {
+    Button(action: action) {
+      VStack(alignment: .leading, spacing: Space.s) {
+        Image(systemName: kind.symbol)
+          .font(.title2)
+          .frame(height: 32)
+          .accessibilityHidden(true)
+        Text(kind.title)
+          .font(.headline)
+          .multilineTextAlignment(.leading)
+        Text(detail)
+          .font(.footnote)
+          .foregroundStyle(.inkSecondary)
+      }
+      .foregroundStyle(.ink)
+      .card()
+      .overlay {
+        RoundedRectangle(cornerRadius: Radius.card, style: .continuous)
+          .strokeBorder(isSelected ? Color.action : .hairline, lineWidth: isSelected ? 3 : 1)
+      }
+      .contentShape(.rect(cornerRadius: Radius.card))
+    }
+    .buttonStyle(.plain)
+    .accessibilityAddTraits(isSelected ? .isSelected : [])
+  }
+
+  private var detail: String {
+    ProjectTemplate.template(for: kind).map { "\($0.steps.count) steps" } ?? "Your own steps"
+  }
+}
