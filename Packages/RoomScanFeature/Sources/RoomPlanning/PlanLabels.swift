@@ -30,6 +30,13 @@ public enum PlanLabels {
     }
   }
 
+  static func isAutomatic(_ label: String, for placement: MeasurementPlacement, in draft: RoomDraft) -> Bool {
+    label.isEmpty || label == text(for: placement, in: draft)
+      || Bundle.module.localizations.contains { language in
+        label == LabelLanguage.$current.withValue(language) { text(for: placement, in: draft) }
+      }
+  }
+
   public static func wall(_ id: Wall.ID, in draft: RoomDraft) -> String {
     guard let index = draft.index(of: id) else { return "" }
     return localized("Wall \(letter(index))")

@@ -410,6 +410,28 @@ import Testing
     #expect(state.draft.walls.map { state.current(.wallLength($0.id))?.source } == [.scan, .scan, .other, .scan])
   }
 
+  #if canImport(Darwin)
+    @Test func labelsMadeInAnotherLanguageStayAutomatic() throws {
+      var state = drawn(RoomDraft(corners: ScanFixture.rectangle, height: 2500))
+      let placement = MeasurementPlacement.wallLength(state.draft.walls[1].id)
+      let labels = ["en", "de"].map { language in
+        LabelLanguage.$current.withValue(language) { PlanLabels.text(for: placement, in: state.draft) }
+      }
+      #expect(labels == ["Wall B", "Wand B"])
+      for label in labels { #expect(PlanLabels.isAutomatic(label, for: placement, in: state.draft)) }
+      #expect(!PlanLabels.isAutomatic("Window wall", for: placement, in: state.draft))
+
+      let first = MeasurementPlacement.wallLength(state.draft.walls[0].id)
+      var rows = state.measurements
+      for i in rows.indices where rows[i].placement == placement { rows[i].label = "Wand B" }
+      for i in rows.indices where rows[i].placement == first { rows[i].label = "Window wall" }
+      state = try reloaded(state, rows: rows)
+      try state.edit { draft throws(RoomEditError) in try draft.split(wall: 0, at: 2000) }
+      #expect(state.current(placement)?.label == PlanLabels.text(for: placement, in: state.draft))
+      #expect(state.current(first)?.label == "Window wall")
+    }
+  #endif
+
   @Test func wallLetters() {
     #expect([0, 25, 26, 51, 52].map(PlanLabels.letter) == ["A", "Z", "AA", "AZ", "BA"])
   }

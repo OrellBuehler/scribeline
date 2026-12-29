@@ -1,8 +1,46 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "%@ does not fit" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ passt nicht"
+          }
+        }
+      }
+    },
+    "%@ is too big or too far along the wall." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ist zu gross oder zu weit aussen an der Wand."
+          }
+        }
+      }
+    },
     "%lld doors" : {
       "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Tür"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Türen"
+                }
+              }
+            }
+          }
+        },
         "en" : {
           "variations" : {
             "plural" : {
@@ -25,6 +63,24 @@
     },
     "%lld walls" : {
       "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Wand"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Wände"
+                }
+              }
+            }
+          }
+        },
         "en" : {
           "variations" : {
             "plural" : {
@@ -47,6 +103,12 @@
     },
     "%lld windows" : {
       "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld Fenster"
+          }
+        },
         "en" : {
           "variations" : {
             "plural" : {
@@ -63,6 +125,1112 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "3D" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "3D"
+          }
+        }
+      }
+    },
+    "3D view of the room" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "3D-Ansicht des Raums"
+          }
+        }
+      }
+    },
+    "A door or window is missing" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eine Tür oder ein Fenster fehlt"
+          }
+        }
+      }
+    },
+    "A room needs three corners" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein Raum braucht drei Ecken"
+          }
+        }
+      }
+    },
+    "A scan gives estimates" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein Scan liefert Schätzungen"
+          }
+        }
+      }
+    },
+    "A scan gives estimates. Measure before you cut." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein Scan liefert Schätzungen. Miss nach, bevor du sägst."
+          }
+        }
+      }
+    },
+    "About %@°" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Etwa %@°"
+          }
+        }
+      }
+    },
+    "Above the floor" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Über dem Boden"
+          }
+        }
+      }
+    },
+    "Allow the camera in Settings to scan a room." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erlaube in den Einstellungen die Kamera, um einen Raum zu scannen."
+          }
+        }
+      }
+    },
+    "Cancel" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abbrechen"
+          }
+        }
+      }
+    },
+    "Ceiling height" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Raumhöhe"
+          }
+        }
+      }
+    },
+    "Check the length and its unit." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prüfe die Länge und ihre Einheit."
+          }
+        }
+      }
+    },
+    "Check this length, then the lengths next to it." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prüfe diese Länge und dann die Längen daneben."
+          }
+        }
+      }
+    },
+    "Close the doors, so the room next door stays out of the plan." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schliesse die Türen, damit der Raum nebenan nicht in den Plan kommt."
+          }
+        }
+      }
+    },
+    "Corner" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ecke"
+          }
+        }
+      }
+    },
+    "Corner between wall %@ and wall %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ecke zwischen Wand %1$@ und Wand %2$@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Corner between wall %1$@ and wall %2$@"
+          }
+        }
+      }
+    },
+    "Curved: %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gebogen: %@"
+          }
+        }
+      }
+    },
+    "Delete" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Löschen"
+          }
+        }
+      }
+    },
+    "Depth" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tiefe"
+          }
+        }
+      }
+    },
+    "Depth of the missing corner" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tiefe der fehlenden Ecke"
+          }
+        }
+      }
+    },
+    "Done" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fertig"
+          }
+        }
+      }
+    },
+    "Door" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tür"
+          }
+        }
+      }
+    },
+    "Doors and windows cannot overlap. Move or remove one first." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Türen und Fenster dürfen sich nicht überschneiden. Verschiebe oder entferne zuerst eines davon."
+          }
+        }
+      }
+    },
+    "Draw it again" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neu zeichnen"
+          }
+        }
+      }
+    },
+    "Draw it by hand" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Von Hand zeichnen"
+          }
+        }
+      }
+    },
+    "Draw the room" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Raum zeichnen"
+          }
+        }
+      }
+    },
+    "Draw the room from your own measurements. Scanning needs an iPhone or iPad with LiDAR." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zeichne den Raum nach deinen eigenen Massen. Zum Scannen brauchst du ein iPhone oder iPad mit LiDAR."
+          }
+        }
+      }
+    },
+    "Drawing area" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zeichenfläche"
+          }
+        }
+      }
+    },
+    "Edit the plan" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plan bearbeiten"
+          }
+        }
+      }
+    },
+    "Enter or measure this length" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Länge eingeben oder messen"
+          }
+        }
+      }
+    },
+    "Finish the scan" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scan beenden"
+          }
+        }
+      }
+    },
+    "Floor area" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bodenfläche"
+          }
+        }
+      }
+    },
+    "Free" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Frei"
+          }
+        }
+      }
+    },
+    "From the left corner" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ab der linken Ecke"
+          }
+        }
+      }
+    },
+    "Guesses stay marked as estimates until you measure them." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schätzungen bleiben als geschätzt markiert, bis du nachmisst."
+          }
+        }
+      }
+    },
+    "Height" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Höhe"
+          }
+        }
+      }
+    },
+    "Height on the left" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Höhe links"
+          }
+        }
+      }
+    },
+    "Height on the right" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Höhe rechts"
+          }
+        }
+      }
+    },
+    "It could not be matched to a wall. You can add it in the plan." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sie liess sich keiner Wand zuordnen. Du kannst sie im Plan ergänzen."
+          }
+        }
+      }
+    },
+    "Keep it under five minutes. Rooms up to 9 × 9 m work best." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bleib unter fünf Minuten. Räume bis 9 × 9 m funktionieren am besten."
+          }
+        }
+      }
+    },
+    "Keep this plan" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diesen Plan behalten"
+          }
+        }
+      }
+    },
+    "L-shape" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L-Form"
+          }
+        }
+      }
+    },
+    "Last wall" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Letzte Wand"
+          }
+        }
+      }
+    },
+    "Length" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Länge"
+          }
+        }
+      }
+    },
+    "Make a new plan" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neuen Plan machen"
+          }
+        }
+      }
+    },
+    "Make corners square" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ecken rechtwinklig machen"
+          }
+        }
+      }
+    },
+    "Making the plan…" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plan wird erstellt…"
+          }
+        }
+      }
+    },
+    "Measure" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Messen"
+          }
+        }
+      }
+    },
+    "Measure the ceiling height" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Raumhöhe messen"
+          }
+        }
+      }
+    },
+    "Measure wall %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wand %@ messen"
+          }
+        }
+      }
+    },
+    "Measured" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gemessen"
+          }
+        }
+      }
+    },
+    "Move this corner instead of deleting it." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verschiebe diese Ecke, statt sie zu löschen."
+          }
+        }
+      }
+    },
+    "No plan yet" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noch kein Plan"
+          }
+        }
+      }
+    },
+    "Not now" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jetzt nicht"
+          }
+        }
+      }
+    },
+    "Not saved" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nicht gespeichert"
+          }
+        }
+      }
+    },
+    "Not seen: %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nicht erfasst: %@"
+          }
+        }
+      }
+    },
+    "Not sure: %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unsicher: %@"
+          }
+        }
+      }
+    },
+    "OK" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OK"
+          }
+        }
+      }
+    },
+    "Open Settings" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Einstellungen öffnen"
+          }
+        }
+      }
+    },
+    "Own height" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eigene Höhe"
+          }
+        }
+      }
+    },
+    "Passage" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Durchgang"
+          }
+        }
+      }
+    },
+    "Plan" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plan"
+          }
+        }
+      }
+    },
+    "Plan of the room" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plan des Raums"
+          }
+        }
+      }
+    },
+    "Plan of the room, %lld walls" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plan des Raums, %lld Wände"
+          }
+        }
+      }
+    },
+    "Point the phone at a wall" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Richte das iPhone auf eine Wand"
+          }
+        }
+      }
+    },
+    "Rectangle" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rechteck"
+          }
+        }
+      }
+    },
+    "Rectangle and L-shape can be typed in instead." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rechteck und L-Form lassen sich stattdessen eintippen."
+          }
+        }
+      }
+    },
+    "Redo" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wiederholen"
+          }
+        }
+      }
+    },
+    "Replace this plan?" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diesen Plan ersetzen?"
+          }
+        }
+      }
+    },
+    "Scan again" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noch einmal scannen"
+          }
+        }
+      }
+    },
+    "Scan the room" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Raum scannen"
+          }
+        }
+      }
+    },
+    "Shape" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Form"
+          }
+        }
+      }
+    },
+    "Show the whole room" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ganzen Raum zeigen"
+          }
+        }
+      }
+    },
+    "Some walls are not in the plan" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Einige Wände fehlen im Plan"
+          }
+        }
+      }
+    },
+    "Some walls turned" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Einige Wände haben sich gedreht"
+          }
+        }
+      }
+    },
+    "Something does not fit" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Etwas passt nicht"
+          }
+        }
+      }
+    },
+    "Start the scan" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scan starten"
+          }
+        }
+      }
+    },
+    "Still to measure" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noch zu messen"
+          }
+        }
+      }
+    },
+    "Tap a wall, corner, door or window. Then drag it, measure it or change it." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tippe auf eine Wand, eine Ecke, eine Tür oder ein Fenster. Dann kannst du ziehen, messen oder ändern."
+          }
+        }
+      }
+    },
+    "Tap where the room has corners, one after the other. Tap the first corner again to finish." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tippe der Reihe nach dorthin, wo der Raum Ecken hat. Tippe zum Schluss wieder auf die erste Ecke."
+          }
+        }
+      }
+    },
+    "The camera did not see enough of this wall. Its length may be far off." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Kamera hat zu wenig von dieser Wand gesehen. Ihre Länge kann weit danebenliegen."
+          }
+        }
+      }
+    },
+    "The camera is off" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Kamera ist aus"
+          }
+        }
+      }
+    },
+    "The last change could not be stored on this device." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die letzte Änderung konnte auf diesem Gerät nicht gespeichert werden."
+          }
+        }
+      }
+    },
+    "The lengths do not fit together" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Längen passen nicht zusammen"
+          }
+        }
+      }
+    },
+    "The new length only fits with other angles. Check that the plan still looks like your room." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die neue Länge passt nur mit anderen Winkeln. Prüfe, ob der Plan noch wie dein Raum aussieht."
+          }
+        }
+      }
+    },
+    "The old plan is deleted once you keep the new one. Lengths you measured stay in the project, but no longer belong to a wall." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der alte Plan wird gelöscht, sobald du den neuen behältst. Gemessene Längen bleiben im Projekt, gehören aber zu keiner Wand mehr."
+          }
+        }
+      }
+    },
+    "The plan shows this wall as a straight line." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Plan zeigt diese Wand als gerade Linie."
+          }
+        }
+      }
+    },
+    "The scan had a gap here, so the app closed it with a straight wall. Measure it first." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Scan hatte hier eine Lücke, die App hat sie mit einer geraden Wand geschlossen. Miss sie zuerst."
+          }
+        }
+      }
+    },
+    "The scan stopped" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Scan wurde abgebrochen"
+          }
+        }
+      }
+    },
+    "The scan stopped early" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Scan endete zu früh"
+          }
+        }
+      }
+    },
+    "The walls do not form a room" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Wände ergeben keinen Raum"
+          }
+        }
+      }
+    },
+    "The walls would cross" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Wände würden sich kreuzen"
+          }
+        }
+      }
+    },
+    "There is no room here" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hier ist kein Platz"
+          }
+        }
+      }
+    },
+    "These are rough guesses" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das sind grobe Schätzungen"
+          }
+        }
+      }
+    },
+    "They are good for planning. Measure with a tape or a laser before you cut." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zum Planen sind sie gut. Miss mit Massband oder Laser nach, bevor du sägst."
+          }
+        }
+      }
+    },
+    "They do not belong to the outline of this room, such as a pillar or a wall next door." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sie gehören nicht zum Umriss dieses Raums, zum Beispiel eine Säule oder eine Wand nebenan."
+          }
+        }
+      }
+    },
+    "This corner stays where it is, because both walls are confirmed." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Ecke bleibt, wo sie ist, weil beide Wände bestätigt sind."
+          }
+        }
+      }
+    },
+    "This did not work" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das hat nicht geklappt"
+          }
+        }
+      }
+    },
+    "This is too small" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das ist zu klein"
+          }
+        }
+      }
+    },
+    "This wall stays where it is, because the length of a wall next to it is confirmed." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Wand bleibt, wo sie ist, weil die Länge einer Wand daneben bestätigt ist."
+          }
+        }
+      }
+    },
+    "Turn on the lights and open the curtains." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schalte das Licht ein und öffne die Vorhänge."
+          }
+        }
+      }
+    },
+    "Undo" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rückgängig"
+          }
+        }
+      }
+    },
+    "View" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ansicht"
+          }
+        }
+      }
+    },
+    "Walk along every wall, corner to corner, until you are back where you started." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geh an jeder Wand entlang, von Ecke zu Ecke, bis du wieder am Anfang bist."
+          }
+        }
+      }
+    },
+    "Walk around the room with your phone, or draw it from your own measurements." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geh mit dem iPhone durch den Raum oder zeichne ihn nach deinen eigenen Massen."
+          }
+        }
+      }
+    },
+    "Walk slowly along the walls until you are back at the start." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geh langsam an den Wänden entlang, bis du wieder am Anfang bist."
+          }
+        }
+      }
+    },
+    "Width" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Breite"
+          }
+        }
+      }
+    },
+    "Width of the missing corner" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Breite der fehlenden Ecke"
+          }
+        }
+      }
+    },
+    "Window" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fenster"
+          }
+        }
+      }
+    },
+    "With these lengths the room does not close. Measure this wall and its neighbours again." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mit diesen Längen schliesst sich der Raum nicht. Miss diese Wand und die Wände daneben noch einmal."
           }
         }
       }
