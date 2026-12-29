@@ -55,9 +55,11 @@ public struct RoomPlanState: Hashable, Sendable {
   }
 
   public func isSame(as other: RoomPlanState) -> Bool {
-    let rows = Dictionary(other.measurements.map { ($0.id, $0) }) { first, _ in first }
-    return measurements.count == other.measurements.count && draft.isClose(to: other.draft)
-      && measurements.allSatisfy { row in
+    let mine = measurements.filter { $0.placement?.belongsToRoomPlan == true }
+    let others = other.measurements.filter { $0.placement?.belongsToRoomPlan == true }
+    let rows = Dictionary(others.map { ($0.id, $0) }) { first, _ in first }
+    return mine.count == others.count && draft.isClose(to: other.draft)
+      && mine.allSatisfy { row in
         guard let same = rows[row.id] else { return false }
         return row.source == same.source && row.placement == same.placement && row.label == same.label
           && row.replacesID == same.replacesID

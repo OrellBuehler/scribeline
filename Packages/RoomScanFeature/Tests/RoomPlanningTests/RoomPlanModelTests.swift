@@ -98,7 +98,8 @@ import Testing
     model.add(.window, to: model.draft.walls[0].id)
     let state = model.state
     let room = Room(id: state.roomID, projectID: state.projectID, name: "", shape: state.draft.shape)
-    model.reload(try #require(RoomPlanState(room: room, measurements: state.measurements)))
+    let loose = MeasuredLength(projectID: state.projectID, roomID: state.roomID, length: .meters(1), source: .tape)
+    model.reload(try #require(RoomPlanState(room: room, measurements: state.measurements + [loose])))
     #expect(model.canUndo)
   }
 
