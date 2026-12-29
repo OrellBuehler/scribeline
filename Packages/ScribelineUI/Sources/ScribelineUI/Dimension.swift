@@ -2,12 +2,13 @@ import SwiftUI
 
 public struct DimensionText: View {
   public enum Size {
-    case hero, large, regular
+    case hero, large, medium, regular
 
     var points: CGFloat {
       switch self {
       case .hero: 80
       case .large: 34
+      case .medium: 28
       case .regular: 22
       }
     }
@@ -15,6 +16,7 @@ public struct DimensionText: View {
     var textStyle: Font.TextStyle {
       switch self {
       case .hero, .large: .largeTitle
+      case .medium: .title
       case .regular: .title3
       }
     }
@@ -157,12 +159,12 @@ public struct MeasurementRow: View {
       HStack(spacing: Space.l) {
         label
         Spacer(minLength: 0)
-        DimensionText(value, size: .regular)
+        DimensionText(value, size: .medium)
           .fixedSize()
       }
       VStack(alignment: .leading, spacing: Space.s) {
         label
-        DimensionText(value, size: .regular)
+        DimensionText(value, size: .medium)
       }
       .frame(maxWidth: .infinity, alignment: .leading)
     }

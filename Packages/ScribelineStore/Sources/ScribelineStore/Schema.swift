@@ -9,8 +9,8 @@ struct FileContent {
   var data: Data
 }
 
-public func appDatabase() throws -> any DatabaseWriter {
-  let database = try defaultDatabase()
+public func appDatabase(path: String? = nil) throws -> any DatabaseWriter {
+  let database = try defaultDatabase(path: path)
   try migrator.migrate(database)
   try database.write { db in
     for trigger in cleanupTriggers {
@@ -233,7 +233,7 @@ private let cleanupTriggers = [
   CREATE TEMPORARY TRIGGER "clean_up_after_step" AFTER DELETE ON "steps" BEGIN
     DELETE FROM "stepDependencies" WHERE "requiredStepID" = OLD."id";
     DELETE FROM "planPins" WHERE "stepID" = OLD."id";
-    UPDATE "photos" SET "stepID" = NULL WHERE "stepID" = OLD."id";
+    DELETE FROM "photos" WHERE "stepID" = OLD."id";
     UPDATE "purchases" SET "stepID" = NULL WHERE "stepID" = OLD."id";
   END
   """,
