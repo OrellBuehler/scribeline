@@ -68,12 +68,20 @@ jobs:
       - uses: actions/checkout@v7
       - working-directory: Packages/${{ matrix.package }}
         run: |
+          mkdir "$RUNNER_TEMP/screens"
+          export TEST_RUNNER_GALLERY_DIR="$RUNNER_TEMP/screens"
           scheme=$(xcodebuild -list -json | jq -r '.workspace.schemes as $all | env.PACKAGE + "-Package" | if IN($all[]) then . else env.PACKAGE end')
           xcodebuild test \
             -scheme "$scheme" \
             -destination 'platform=iOS Simulator,name=iPhone 17,OS=latest' \
             -skipMacroValidation \
             | xcbeautify --renderer github-actions
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: ${{ matrix.package }}
+          path: ${{ runner.temp }}/screens
+          if-no-files-found: ignore
 
   app:
     runs-on: xcode-27
