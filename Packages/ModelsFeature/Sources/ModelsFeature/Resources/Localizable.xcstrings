@@ -1,0 +1,432 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "3D models" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "3D-Modelle"
+          }
+        }
+      }
+    },
+    "3D preview" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "3D-Vorschau"
+          }
+        }
+      }
+    },
+    "Add a model" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modell hinzufügen"
+          }
+        }
+      }
+    },
+    "Add a USDZ, OBJ or STL file and see it in your room at its real size." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Füge eine USDZ-, OBJ- oder STL-Datei hinzu und sieh sie in echter Grösse in deinem Raum."
+          }
+        }
+      }
+    },
+    "Add one model at a time." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Füge ein Modell nach dem anderen hinzu."
+          }
+        }
+      }
+    },
+    "Allow camera access in Settings to see the model in your room." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erlaube in den Einstellungen den Zugriff auf die Kamera, um das Modell in deinem Raum zu sehen."
+          }
+        }
+      }
+    },
+    "Camera view of your room" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kamerabild deines Raums"
+          }
+        }
+      }
+    },
+    "Cancel" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abbrechen"
+          }
+        }
+      }
+    },
+    "Choose a USDZ, OBJ or STL file." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wähle eine USDZ-, OBJ- oder STL-Datei."
+          }
+        }
+      }
+    },
+    "Delete" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Löschen"
+          }
+        }
+      }
+    },
+    "Delete this model and its original file?" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieses Modell und seine Originaldatei löschen?"
+          }
+        }
+      }
+    },
+    "Drag to move it, twist with two fingers to turn it" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ziehen zum Verschieben, mit zwei Fingern drehen"
+          }
+        }
+      }
+    },
+    "Is this the right size?" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stimmt diese Grösse?"
+          }
+        }
+      }
+    },
+    "More" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mehr"
+          }
+        }
+      }
+    },
+    "Move it here" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hierhin verschieben"
+          }
+        }
+      }
+    },
+    "Name" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Name"
+          }
+        }
+      }
+    },
+    "No 3D models yet" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noch keine 3D-Modelle"
+          }
+        }
+      }
+    },
+    "No floor found there yet. Move the iPhone slowly over the floor and try again." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dort wurde noch kein Boden erkannt. Bewege das iPhone langsam über den Boden und versuche es noch einmal."
+          }
+        }
+      }
+    },
+    "OBJ and STL files don’t say which unit they use. Pick the one that gives the real size." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OBJ- und STL-Dateien sagen nicht, welche Einheit sie verwenden. Wähle die, mit der die echte Grösse stimmt."
+          }
+        }
+      }
+    },
+    "OK" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OK"
+          }
+        }
+      }
+    },
+    "Original file" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Originaldatei"
+          }
+        }
+      }
+    },
+    "Place it here" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hier hinstellen"
+          }
+        }
+      }
+    },
+    "Place it in the room" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In den Raum stellen"
+          }
+        }
+      }
+    },
+    "Point the camera at the floor where %@ should stand" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Richte die Kamera auf den Boden, wo %@ stehen soll"
+          }
+        }
+      }
+    },
+    "Real size" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Echte Grösse"
+          }
+        }
+      }
+    },
+    "Rename" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Umbenennen"
+          }
+        }
+      }
+    },
+    "Save" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Speichern"
+          }
+        }
+      }
+    },
+    "Some colours are missing" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Einige Farben fehlen"
+          }
+        }
+      }
+    },
+    "Still on its way from iCloud" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noch unterwegs aus iCloud"
+          }
+        }
+      }
+    },
+    "That didn’t work" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das hat nicht geklappt"
+          }
+        }
+      }
+    },
+    "The camera view stopped. Close it and try again." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Kamerabild ist stehen geblieben. Schliesse es und versuche es noch einmal."
+          }
+        }
+      }
+    },
+    "The original file is still on its way from iCloud." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Originaldatei ist noch unterwegs aus iCloud."
+          }
+        }
+      }
+    },
+    "This file has no 3D shape Scribeline can read." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Datei enthält keine 3D-Form, die Scribeline lesen kann."
+          }
+        }
+      }
+    },
+    "This model changed size during conversion, so it wasn’t added." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieses Modell hat beim Umwandeln die Grösse geändert und wurde deshalb nicht hinzugefügt."
+          }
+        }
+      }
+    },
+    "This model couldn’t be converted." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieses Modell konnte nicht umgewandelt werden."
+          }
+        }
+      }
+    },
+    "This model couldn’t be opened." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieses Modell konnte nicht geöffnet werden."
+          }
+        }
+      }
+    },
+    "To keep them, put the .mtl file and its images in the same folder as the OBJ file and select them together." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Um sie zu behalten, lege die .mtl-Datei und ihre Bilder in denselben Ordner wie die OBJ-Datei und wähle alle zusammen aus."
+          }
+        }
+      }
+    },
+    "Try again" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noch einmal versuchen"
+          }
+        }
+      }
+    },
+    "Turn upright" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aufrichten"
+          }
+        }
+      }
+    },
+    "Unit in the file" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Einheit in der Datei"
+          }
+        }
+      }
+    },
+    "Width %@, depth %@, height %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Breite %1$@, Tiefe %2$@, Höhe %3$@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Width %1$@, depth %2$@, height %3$@"
+          }
+        }
+      }
+    },
+    "Width × depth × height" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Breite × Tiefe × Höhe"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}
