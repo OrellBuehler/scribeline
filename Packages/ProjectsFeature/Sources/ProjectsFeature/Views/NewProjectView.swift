@@ -16,7 +16,7 @@ struct NewProjectView: View {
     NavigationStack {
       Form {
         Section("What are you building?") {
-          LazyVGrid(columns: [GridItem(.adaptive(minimum: tileWidth), spacing: Space.m)], spacing: Space.m) {
+          LazyVGrid(columns: [GridItem(.adaptive(minimum: min(tileWidth, 280)), spacing: Space.m)], spacing: Space.m) {
             ForEach(ProjectKind.allCases, id: \.self) { kind in
               KindTile(kind: kind, isSelected: kind == self.kind) { self.kind = kind }
             }
