@@ -36,6 +36,7 @@ struct StepEditor: View {
           TextField("Instructions", text: $draft.instructions, axis: .vertical)
             .lineLimit(3...)
         }
+        .listRowBackground(Color.surface)
         if !contents.rooms.isEmpty {
           Section {
             Picker("Room", selection: $draft.roomID) {
@@ -43,6 +44,7 @@ struct StepEditor: View {
               ForEach(contents.rooms) { Text($0.name).tag(Room.ID?.some($0.id)) }
             }
           }
+          .listRowBackground(Color.surface)
         }
         Section("Measurements to take") {
           ForEach($draft.measurements) { $measurement in
@@ -52,6 +54,7 @@ struct StepEditor: View {
           .onMove { draft.measurements.move(fromOffsets: $0, toOffset: $1) }
           Button("Add a measurement", systemImage: "plus") { draft.measurements.append(.init()) }
         }
+        .listRowBackground(Color.surface)
         if !candidates.isEmpty {
           Section("Steps that come first") {
             NavigationLink {
@@ -60,8 +63,11 @@ struct StepEditor: View {
               LabeledContent("Waits for", value: draft.requiredStepIDs.isEmpty ? "None" : "\(draft.requiredStepIDs.count)")
             }
           }
+          .listRowBackground(Color.surface)
         }
       }
+      .scrollContentBackground(.hidden)
+      .background(.canvas)
       .navigationTitle(step == nil ? "Add a step" : "Edit step")
       .navigationBarTitleDisplayMode(.inline)
       .toolbar {
@@ -109,7 +115,10 @@ private struct RequirementPicker: View {
         .contentShape(.rect)
       }
       .accessibilityAddTraits(isSelected ? .isSelected : [])
+      .listRowBackground(Color.surface)
     }
+    .scrollContentBackground(.hidden)
+    .background(.canvas)
     .navigationTitle("Waits for")
   }
 }

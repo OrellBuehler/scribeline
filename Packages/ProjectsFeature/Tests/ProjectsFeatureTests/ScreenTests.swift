@@ -77,6 +77,55 @@ struct ScreenTests {
     try await render("new-project") { _ in NewProjectView { _ in } }
   }
 
+  @Test func stepWithInstructions() async throws {
+    try await render("step-instructions") { database in
+      let step = try database.write { db in
+        let project = try Project.create(name: "Bedroom floor", kind: .floor, roomName: "Bedroom", in: db)
+        return try ProjectContents(projectID: project.id).fetch(db).checklist.steps[1]
+      }
+      return StepView(step: step)
+    }
+  }
+
+  @Test func onlyArchivedProjects() async throws {
+    try await render("only-archived") { database in
+      try database.write { db in
+        try Project.setArchived(Date(), id: SampleData.floor.id, in: db)
+        try Project.setArchived(Date(), id: SampleData.wardrobe.id, in: db)
+      }
+      return ProjectsView { _ in EmptyView() } roomPlan: { _ in EmptyView() } menu: { _ in EmptyView() }
+    }
+  }
+
+  @Test func editProject() async throws {
+    try await render("edit-project") { _ in ProjectEditor(project: SampleData.floor) }
+  }
+
+  @Test func summary() throws {
+    let database = try appDatabase()
+    let contents = try database.write { db in
+      let project = try Project.create(name: "Bedroom floor", kind: .floor, roomName: "Bedroom", in: db)
+      let steps = try ProjectContents(projectID: project.id).fetch(db).checklist.steps
+      for step in steps.prefix(6) { try Step.setCompleted(Date(), id: step.id, in: db) }
+      try Step.setNotes("Batch 4711, 12 packs.\nOne pack was damaged and exchanged.", id: steps[2].id, in: db)
+      let place = PhotoPlace(projectID: project.id, showsResult: true)
+      try Photo.add([photo(.brown), photo(.orange), photo(.gray), photo(.darkGray)], to: place, in: db)
+      try Photo.add([photo(.brown), photo(.orange)], to: PhotoPlace(steps[4]), in: db)
+      return try ProjectContents(projectID: project.id).fetch(db)
+    }
+    let shapes = [CGSize(width: 400, height: 300), CGSize(width: 300, height: 400)]
+    let images = contents.allPhotos.enumerated().map { index, photo in
+      (photo.id, UIGraphicsImageRenderer(size: shapes[index % 2]).image { context in
+        [UIColor.brown, .orange, .gray][index % 3].setFill()
+        context.fill(CGRect(origin: .zero, size: shapes[index % 2]))
+      })
+    }
+    let data = ProjectSummary.pdf(contents, images: Dictionary(uniqueKeysWithValues: images))
+    #expect(data.starts(with: Data("%PDF".utf8)))
+    guard let folder = ProcessInfo.processInfo.environment["GALLERY_DIR"] else { return }
+    try data.write(to: URL(filePath: folder).appending(path: "summary.pdf"))
+  }
+
   @Test func addStep() async throws {
     try await render("add-step") { database in
       let contents = try database.read { try ProjectContents(projectID: SampleData.floor.id).fetch($0) }
@@ -108,7 +157,11 @@ struct ScreenTests {
         window.layoutIfNeeded()
         try await Task.sleep(for: .milliseconds(500))
         window.layoutIfNeeded()
-        let image = UIGraphicsImageRenderer(bounds: window.bounds).image { window.layer.render(in: $0.cgContext) }
+        var image = picture(of: window)
+        for type in [UINavigationBar.self, UIControl.self] as [UIView.Type] where !isDrawn(image) {
+          hide(type, in: window)
+          image = picture(of: window)
+        }
         #expect(isDrawn(image), "\(name) \(variant)")
         guard let folder = ProcessInfo.processInfo.environment["GALLERY_DIR"] else { continue }
         try image.pngData()?.write(to: URL(filePath: folder).appending(path: "\(name)-\(variant).png"))
@@ -118,6 +171,16 @@ struct ScreenTests {
 
   private enum Variant: CaseIterable {
     case light, dark, largeText
+  }
+
+  private func picture(of window: UIWindow) -> UIImage {
+    UIGraphicsImageRenderer(bounds: window.bounds).image { window.layer.render(in: $0.cgContext) }
+  }
+
+  private func hide(_ type: UIView.Type, in view: UIView) {
+    for subview in view.subviews {
+      if subview.isKind(of: type) { subview.isHidden = true } else { hide(type, in: subview) }
+    }
   }
 
   private func isDrawn(_ image: UIImage) -> Bool {

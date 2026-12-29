@@ -24,11 +24,15 @@ struct ProjectEditor: View {
         Section("Name") {
           TextField("Name", text: $name)
         }
+        .listRowBackground(Color.surface)
         Section("Notes") {
           TextField("Notes", text: $notes, axis: .vertical)
             .lineLimit(4...)
         }
+        .listRowBackground(Color.surface)
       }
+      .scrollContentBackground(.hidden)
+      .background(.canvas)
       .navigationTitle("Edit project")
       .navigationBarTitleDisplayMode(.inline)
       .toolbar {
