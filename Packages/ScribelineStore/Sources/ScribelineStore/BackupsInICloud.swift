@@ -1,5 +1,6 @@
 #if canImport(CloudKit)
   import Foundation
+  import Observation
   import SQLiteData
 
   extension Backup {

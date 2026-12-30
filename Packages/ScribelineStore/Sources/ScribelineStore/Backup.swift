@@ -311,7 +311,7 @@ extension URL {
 
   #if canImport(Darwin)
     private func coordinated(
-      _ coordinate: (NSErrorPointer, (URL) -> Void) -> Void, _ body: (URL) throws -> Void
+      _ coordinate: @escaping (NSErrorPointer, (URL) -> Void) -> Void, _ body: (URL) throws -> Void
     ) throws {
       var coordinationError: NSError?
       var result: Result<Void, any Error> = .success(())
