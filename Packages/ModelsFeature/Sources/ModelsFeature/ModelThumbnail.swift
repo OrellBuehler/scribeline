@@ -1,11 +1,9 @@
-import QuickLookThumbnailing
 import ScribelineUI
 import SwiftUI
 
 struct ModelThumbnail: View {
   let file: URL?
 
-  @Environment(\.displayScale) private var displayScale
   @State private var image: UIImage?
 
   var body: some View {
@@ -26,13 +24,7 @@ struct ModelThumbnail: View {
       .accessibilityHidden(true)
       .task(id: file) {
         guard let file else { return }
-        let request = QLThumbnailGenerator.Request(
-          fileAt: file,
-          size: CGSize(width: 240, height: 240),
-          scale: displayScale,
-          representationTypes: .thumbnail
-        )
-        image = try? await QLThumbnailGenerator.shared.generateBestRepresentation(for: request).uiImage
+        image = try? await ModelPicture.make(of: file)
       }
   }
 }
