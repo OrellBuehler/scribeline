@@ -78,7 +78,7 @@ struct ScanView: View {
     .onAppear { isVisible = true }
     .onDisappear { isVisible = false }
     .sensoryFeedback(.impact, trigger: model.barcode)
-    .sensoryFeedback(.success, trigger: model.boughtBefore) { _, bought in bought != nil }
+    .sensoryFeedback(.success, trigger: model.checkOffs)
   }
 
   @ViewBuilder private var cameraArea: some View {
@@ -114,15 +114,24 @@ struct ScanView: View {
       if model.boughtBefore != nil {
         Button(action: model.undo) { Text("Undo", bundle: .module) }
           .buttonStyle(.sideAction)
-        if purchase.remainingQuantity > 0 {
+      }
+      if purchase.remainingQuantity == 0 {
+        if let next = model.next {
           Button {
-            model.show(purchase)
+            model.show(next)
           } label: {
-            Text("Check off more", bundle: .module)
+            Text("Also on your list: \(next.name)", bundle: .module)
           }
           .buttonStyle(.sideAction)
         }
-      } else if purchase.remainingQuantity > 0 {
+      } else if model.boughtBefore != nil {
+        Button {
+          model.show(purchase)
+        } label: {
+          Text("Check off more", bundle: .module)
+        }
+        .buttonStyle(.sideAction)
+      } else {
         Button(action: model.buy) {
           if model.amount == purchase.remainingQuantity {
             Text("Check off", bundle: .module)

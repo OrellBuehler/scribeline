@@ -71,8 +71,13 @@ struct ScanModelTests {
     model.buy()
     try await model.$purchases.load()
     model.scan("4009071035504")
-    #expect(model.purchase?.id != first.id)
-    #expect(model.purchase?.remainingQuantity ?? 0 > 0)
+    #expect(model.purchase?.id == first.id)
+    #expect(model.boughtBefore == 0)
+
+    let next = try #require(model.next)
+    #expect(next.id != first.id)
+    model.show(next)
+    #expect(model.purchase?.remainingQuantity == next.quantity)
     #expect(model.boughtBefore == nil)
   }
 
@@ -105,19 +110,37 @@ struct ScanModelTests {
     let first = try #require(model.purchase)
     #expect(first.isPurchased)
     model.scan("4009071035504")
+    #expect(model.purchase?.id == first.id)
+    #expect(model.boughtBefore == 0)
+
+    model.scan("4006381333931")
+    model.scan("4009071035504")
     try await model.$purchases.load()
     #expect(model.purchase?.id != first.id)
     #expect(model.purchase?.isPurchased == false)
     #expect(model.boughtBefore == nil)
+    #expect(model.checkOffs == 1)
   }
 
-  @Test func keepsWhatWasAlreadyBought() async throws {
+  @Test func undoKeepsWhatWasAlreadyBought() async throws {
+    try await database.write { db in try Purchase.buy(1, of: glue.id, in: db) }
     let model = try await makeModel(checksOff: true)
-    try await database.write { db in try Purchase.buy(3, of: glue.id, in: db) }
+    model.scan("4009071035504")
     try await model.$purchases.load()
+    #expect(model.purchase?.isPurchased == true)
+    #expect(model.boughtBefore == 1)
+    model.undo()
+    try await model.$purchases.load()
+    #expect(model.purchase?.remainingQuantity == 2)
+  }
+
+  @Test func leavesBoughtProductsAlone() async throws {
+    try await database.write { db in try Purchase.buy(3, of: glue.id, in: db) }
+    let model = try await makeModel(checksOff: true)
     model.scan("4009071035504")
     #expect(model.purchase?.isPurchased == true)
     #expect(model.boughtBefore == nil)
+    #expect(model.checkOffs == 0)
   }
 
   @Test func learnsTheBarcodeOfAnEntry() async throws {

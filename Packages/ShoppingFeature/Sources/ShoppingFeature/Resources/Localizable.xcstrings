@@ -38,7 +38,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ein Scan im Geschäft hakt gleich die ganze Menge ab. Ist das ausgeschaltet, siehst du zuerst die Menge und hakst sie mit einem Tippen ab."
+            "value" : "Ein Scan im Geschäft hakt sofort die ganze Menge ab. Ist das ausgeschaltet, siehst du zuerst die Menge und hakst sie mit einem Tippen ab."
           }
         }
       }
@@ -119,6 +119,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Schon gekauft"
+          }
+        }
+      }
+    },
+    "Also on your list: %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auch auf deiner Liste: %@"
           }
         }
       }
@@ -558,7 +568,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Produkte auf deiner Liste werden gleich abgehakt."
+            "value" : "Produkte auf deiner Liste werden sofort abgehakt."
           }
         }
       }
