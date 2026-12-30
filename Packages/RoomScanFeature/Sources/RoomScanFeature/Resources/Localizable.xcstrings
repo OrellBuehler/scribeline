@@ -525,6 +525,16 @@
         }
       }
     },
+    "It has too many walls or openings. Remove some you do not need first." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Er hat zu viele Wände oder Öffnungen. Entferne zuerst welche, die du nicht brauchst."
+          }
+        }
+      }
+    },
     "Keep it under five minutes. Rooms up to 9 × 9 m work best." : {
       "localizations" : {
         "de" : {
@@ -1131,6 +1141,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Das ist zu klein"
+          }
+        }
+      }
+    },
+    "This room is full" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieser Raum ist voll"
           }
         }
       }

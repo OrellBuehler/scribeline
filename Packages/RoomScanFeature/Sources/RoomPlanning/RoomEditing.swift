@@ -7,6 +7,7 @@ public enum RoomEditError: Error, Hashable, Sendable {
   case openingsOverlap
   case tooSmall
   case tooLarge
+  case tooMany
   case tooFewCorners
 }
 

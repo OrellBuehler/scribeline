@@ -161,6 +161,7 @@ public struct RoomPlanState: Hashable, Sendable {
     var next = self
     next.date = date
     try change(&next.draft)
+    guard !next.draft.isTooBig else { throw .tooMany }
     next.draft.lowerOpenings()
     next.detachChangedMeasurements(from: draft)
     next.addOwnHeights(ofWallsMissingIn: self)

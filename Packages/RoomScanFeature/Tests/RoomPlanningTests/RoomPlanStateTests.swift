@@ -383,6 +383,17 @@ import Testing
     #expect(RoomDraft(shape: shape) == nil)
   }
 
+  @Test func roomsStopGrowingBeforeTheyCannotBeLoaded() throws {
+    var state = drawn(.rectangle(width: 90_000, depth: 3000, height: 2400))
+    #expect(throws: RoomEditError.tooMany) {
+      for wall in 0..<RoomDraft.mostWalls {
+        try state.edit { draft throws(RoomEditError) in try draft.split(wall: wall, at: 100) }
+      }
+    }
+    #expect(state.draft.walls.count == RoomDraft.mostWalls)
+    #expect(RoomDraft(shape: state.draft.shape) != nil)
+  }
+
   @Test func circlesOfRemovedEstimatesEnd() throws {
     let state = try scanned()
     func scan(_ id: UUID, replaces: UUID?, on placement: MeasurementPlacement) -> MeasuredLength {

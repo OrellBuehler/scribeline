@@ -17,7 +17,11 @@ extension RoomShape {
 
 extension RoomDraft {
   static let mostWalls = 200
-  static let mostParts = 1000
+  static let mostParts = 300
+
+  var isTooBig: Bool {
+    walls.count > Self.mostWalls || walls.map { $0.openings.count + $0.heightBreaks.count }.reduce(0, +) > Self.mostParts
+  }
 
   public init?(shape: RoomShape) {
     let greatest = Self.greatestLength * Double(Self.mostWalls)

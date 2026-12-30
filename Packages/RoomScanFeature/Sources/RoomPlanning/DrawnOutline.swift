@@ -37,7 +37,9 @@ public struct DrawnOutline: Hashable, Sendable {
       corners.append(point)
       return false
     }
-    guard last.distance(to: point) >= RoomDraft.minimumLength, !crosses(from: last, to: point) else { return false }
+    guard corners.count < RoomDraft.mostWalls, last.distance(to: point) >= RoomDraft.minimumLength,
+      !crosses(from: last, to: point)
+    else { return false }
     corners.append(point)
     drawnEnd = point
     confirmed.append(nil)
@@ -82,6 +84,7 @@ public struct DrawnOutline: Hashable, Sendable {
 
   private func crosses(from a: Vec2, to b: Vec2) -> Bool {
     guard corners.count > 1 else { return false }
+    if corners[0].distance(to: b) < RoomDraft.minimumLength { return true }
     let previous = corners[corners.count - 2]
     let back = (previous - a).normalized
     let ahead = (b - a).normalized

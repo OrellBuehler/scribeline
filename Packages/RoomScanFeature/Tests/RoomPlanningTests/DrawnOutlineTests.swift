@@ -56,6 +56,16 @@ import Testing
     #expect(outline.corners[1] == Vec2(3000, 0))
   }
 
+  @Test func aTypedLengthCannotEndNextToTheStart() throws {
+    var outline = DrawnOutline()
+    for point in [Vec2(0, 0), Vec2(1000, 0), Vec2(1000, 1000), Vec2(500, 500)] { outline.add(point) }
+    let reachesStart = outline.setLastLength(1414.2)
+    #expect(!reachesStart)
+    #expect(outline.canClose)
+    let shape = try #require(outline.room(height: 2400)).shape
+    #expect(RoomDraft(shape: shape) != nil)
+  }
+
   @Test func aTypedLengthCannotCrossAnotherWall() {
     var outline = DrawnOutline()
     for point in [Vec2(0, 0), Vec2(3000, 0), Vec2(3000, 3000), Vec2(1000, 3000), Vec2(1000, 1000)] { outline.add(point) }
