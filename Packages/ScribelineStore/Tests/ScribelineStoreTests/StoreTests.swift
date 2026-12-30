@@ -46,7 +46,9 @@ import Testing
       depth: .meters(0.5), sourceUnit: .inches, upAxis: .z)
     let photo = Photo(projectID: projectID, stepID: SampleData.steps[0].id, fileID: UUID(), depthFileID: UUID())
     let part = Part(projectID: projectID, name: "Shelf", length: .meters(0.8), width: .meters(0.3), thickness: .millimeters(19))
-    let purchase = Purchase(projectID: projectID, name: "Oak planks", quantity: 12.5, unit: "m²", priceInCents: 89_900)
+    let purchase = Purchase(projectID: projectID, name: "Oak planks", quantity: 12.5, unit: "m²", priceInCents: 89_900, purchasedQuantity: 2.5,
+      link: URL(string: "https://example.com/oak?size=1&room=a%20b"), barcode: "4006381333931", brand: "Oak Ltd",
+      articleNumber: "123", details: "14 mm", currency: "CHF", imageFileID: UUID())
     let covering = FloorCovering(
       roomID: SampleData.livingRoom.id, boardLength: .meters(1.2), boardWidth: .millimeters(190), boardsPerPack: 8,
       purchaseID: purchase.id)
@@ -208,6 +210,20 @@ import Testing
     }
   }
 
+  @Test func productPictureGoesWithItsPurchase() throws {
+    try database.write { db in
+      let pictures = try ["old.jpg", "new.jpg"].map {
+        try StoredFile.add(Data($0.utf8), name: $0, to: SampleData.floor.id, in: db)
+      }
+      let purchase = Purchase(projectID: SampleData.floor.id, name: "Glue", imageFileID: pictures[0].id)
+      try Purchase.insert { purchase }.execute(db)
+      try Purchase.find(purchase.id).update { $0.imageFileID = #bind(pictures[1].id) }.execute(db)
+      #expect(try StoredFile.fetchAll(db).map(\.id) == [pictures[1].id])
+      try Purchase.find(purchase.id).delete().execute(db)
+      #expect(try StoredFile.fetchCount(db) == 0)
+    }
+  }
+
   @Test func convertingAgainKeepsTheOriginal() throws {
     try database.write { db in
       let original = try StoredFile.add(Data("a".utf8), name: "chair.usdz", to: SampleData.floor.id, in: db)
@@ -256,14 +272,15 @@ import Testing
 
   @Test func namesCannotLeaveTheFolder() async throws {
     let files = try await database.write { db in
-      try ["../../escape.txt", "textures/oak.png", ".."].map {
+      try ["../../escape.txt", "textures/oak.png", "..", "../\u{301}accent.txt"].map {
         try StoredFile.add(Data(), name: $0, to: SampleData.floor.id, in: db)
       }
     }
     let folder = URL.temporaryDirectory.appending(path: UUID().uuidString, directoryHint: .isDirectory)
     let urls = try #require(try await database.copyFiles(files.map(\.id), to: folder))
-    #expect(urls.map { $0.path(percentEncoded: false).replacing(folder.path(percentEncoded: false), with: "") }
-      == ["escape.txt", "textures/oak.png", files[2].id.uuidString])
+    let start = folder.path(percentEncoded: false).unicodeScalars.count
+    #expect(urls.map { String($0.path(percentEncoded: false).unicodeScalars.dropFirst(start)) }
+      == ["escape.txt", "textures/oak.png", files[2].id.uuidString, "\u{301}accent.txt"])
   }
 
   #if canImport(CloudKit)

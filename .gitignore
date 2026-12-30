@@ -7,3 +7,4 @@ xcuserdata/
 Packages/*/Package.resolved
 Config/Local.xcconfig
 build/
+node_modules/

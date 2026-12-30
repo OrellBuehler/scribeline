@@ -17,9 +17,9 @@ enum SummaryBlock: View {
     guard let project = contents.project else { return [] }
     var blocks: [SummaryBlock] = [.header(project, rooms: contents.rooms, checklist: contents.checklist)]
     blocks += paragraphs(project.notes, isIndented: false)
-    blocks += photoRows(contents.resultPhotos, heading: "Finished work", images: images)
+    blocks += photoRows(contents.resultPhotos, heading: localized("Finished work"), images: images)
     if !contents.checklist.steps.isEmpty {
-      blocks.append(.heading("Steps"))
+      blocks.append(.heading(localized("Steps")))
     }
     for (index, step) in contents.checklist.steps.enumerated() {
       blocks.append(
@@ -35,7 +35,7 @@ enum SummaryBlock: View {
       blocks += paragraphs(step.notes, isIndented: true)
       blocks += photoRows((contents.photos[step.id] ?? []).filter { !$0.showsResult }, images: images)
     }
-    blocks += photoRows(contents.otherPhotos.filter { !$0.showsResult }, heading: "Project photos", images: images)
+    blocks += photoRows(contents.otherPhotos.filter { !$0.showsResult }, heading: localized("Project photos"), images: images)
     return blocks
   }
 
@@ -51,7 +51,7 @@ enum SummaryBlock: View {
       blocks.append(.photos(Array(available[start..<min(start + photosPerRow, available.count)])))
     }
     if available.count < photos.count {
-      blocks.append(.paragraph("Photos missing on this device: \(photos.count - available.count)", isIndented: true))
+      blocks.append(.paragraph(localized("Photos missing on this device: \(photos.count - available.count)"), isIndented: true))
     }
     return blocks
   }
@@ -73,7 +73,7 @@ enum SummaryBlock: View {
         if !checklist.steps.isEmpty {
           ProgressLine(completed: checklist.completedCount, total: checklist.steps.count)
             .padding(.top, 6)
-          Text("\(checklist.completedCount) of \(checklist.steps.count) steps done")
+          Text(localized("\(checklist.completedCount) of \(checklist.steps.count) steps done"))
             .font(.system(size: 11))
             .foregroundStyle(.inkSecondary)
         }
@@ -107,7 +107,7 @@ enum SummaryBlock: View {
   private func facts(_ project: Project, rooms: [Room], checklist: Checklist) -> String {
     var facts = [project.kind.title, checklist.status(of: project).title]
     if !rooms.isEmpty { facts.append(rooms.map(\.name).formatted(.list(type: .and))) }
-    facts.append("Started on \(project.createdAt.formatted(date: .long, time: .omitted))")
+    facts.append(localized("Started on \(project.createdAt.formatted(date: .long, time: .omitted))"))
     return facts.joined(separator: " · ")
   }
 }
@@ -118,7 +118,7 @@ struct SummaryMeasurement {
 
   var text: String {
     let number = value.isConfirmed ? value.number : "≈\u{2009}\(value.number)"
-    let source = [value.isConfirmed ? nil : "estimated", value.source].compactMap(\.self).joined(separator: ", ")
+    let source = [value.isConfirmed ? nil : localized("estimated"), value.source].compactMap(\.self).joined(separator: ", ")
     return "\(number)\u{00A0}\(value.unit)" + (source.isEmpty ? "" : " (\(source))")
   }
 }
@@ -161,7 +161,7 @@ private struct SummaryStep: View {
   }
 
   private var detail: String {
-    [room, step.completedAt.map { "Done on \($0.formatted(date: .long, time: .omitted))" } ?? "Open"]
+    [room, step.completedAt.map { localized("Done on \($0.formatted(date: .long, time: .omitted))") } ?? localized("Open")]
       .compactMap(\.self)
       .joined(separator: " · ")
   }

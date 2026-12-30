@@ -25,13 +25,13 @@ private struct EditRoom: ViewModifier {
 
   func body(content: Content) -> some View {
     content.alert(
-      form?.room == nil ? "Add a room" : "Rename room",
+      form?.room == nil ? localized("Add a room") : localized("Rename room"),
       isPresented: Binding { form != nil } set: { if !$0 { form = nil } },
       presenting: form
     ) { form in
-      TextField("Name", text: $name)
-      Button("Save") { save(form) }
-      Button("Cancel", role: .cancel) {}
+      TextField(localized("Name"), text: $name)
+      Button(localized("Save")) { save(form) }
+      Button(localized("Cancel"), role: .cancel) {}
     }
     .onChange(of: form?.id) {
       if let form { name = form.room?.name ?? "" }
@@ -59,18 +59,18 @@ private struct DeleteRoom: ViewModifier {
 
   func body(content: Content) -> some View {
     content.alert(
-      "Delete “\(room?.name ?? "")”?",
+      localized("Delete “\(room?.name ?? "")”?"),
       isPresented: Binding { room != nil } set: { if !$0 { room = nil } },
       presenting: room
     ) { room in
-      Button("Delete room", role: .destructive) {
+      Button(localized("Delete room"), role: .destructive) {
         withErrorReporting {
           try database.write { try Room.find(room.id).delete().execute($0) }
         }
       }
-      Button("Cancel", role: .cancel) {}
+      Button(localized("Cancel"), role: .cancel) {}
     } message: { _ in
-      Text("Its plan and scan are deleted too. Steps in this room stay.")
+      Text(localized("Its plan and scan are deleted too. Steps in this room stay."))
     }
   }
 }

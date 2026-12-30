@@ -42,7 +42,7 @@ struct ProjectView<Links: View, MenuItems: View>: View {
         result(of: project)
         overview(of: project)
         if !project.notes.isEmpty {
-          Section("Notes") {
+          Section(localized("Notes")) {
             Text(project.notes)
               .foregroundStyle(.ink)
           }
@@ -104,7 +104,7 @@ struct ProjectView<Links: View, MenuItems: View>: View {
       NavigationLink(value: step) {
         VStack(alignment: .leading, spacing: Space.m) {
           Label {
-            Text("Current step")
+            Text(localized("Current step"))
               .foregroundStyle(.laserText)
           } icon: {
             StepMarker(.current)
@@ -143,14 +143,14 @@ struct ProjectView<Links: View, MenuItems: View>: View {
           StoredImage(id: cover.fileID, maximumPixelSize: 1200)
             .frame(height: 220)
         }
-        .accessibilityLabel("Photos of the finished work")
+        .accessibilityLabel(localized("Photos of the finished work"))
         .navigationLinkIndicatorVisibility(.hidden)
       }
       .listRowInsets(EdgeInsets())
     } else if checklist.isComplete {
       Section {
         NavigationLink(value: PhotoList(projectID: project.id)) {
-          Label("Add photos of the finished work", systemImage: "camera")
+          Label(localized("Add photos of the finished work"), systemImage: "camera")
         }
       }
       .foregroundStyle(.ink)
@@ -162,10 +162,10 @@ struct ProjectView<Links: View, MenuItems: View>: View {
     Section {
       NavigationLink(value: StepList(projectID: project.id)) {
         LabeledContent {
-          Text("\(checklist.completedCount) of \(checklist.steps.count)")
+          Text(localized("\(checklist.completedCount) of \(checklist.steps.count)"))
             .monospacedDigit()
         } label: {
-          Label("Steps", systemImage: "checklist")
+          Label(localized("Steps"), systemImage: "checklist")
         }
       }
       ForEach(contents.rooms) { room in
@@ -173,21 +173,21 @@ struct ProjectView<Links: View, MenuItems: View>: View {
           Label(room.name, systemImage: "square.split.bottomrightquarter")
         }
         .swipeActions {
-          Button("Delete", systemImage: "trash") { deletingRoom = room }
+          Button(localized("Delete"), systemImage: "trash") { deletingRoom = room }
             .tint(.red)
-          Button("Rename", systemImage: "pencil") { roomForm = RoomForm(room: room, projectID: project.id) }
+          Button(localized("Rename"), systemImage: "pencil") { roomForm = RoomForm(room: room, projectID: project.id) }
         }
       }
       if contents.rooms.isEmpty {
-        Button("Add a room", systemImage: "plus") { roomForm = RoomForm(room: nil, projectID: project.id) }
+        Button(localized("Add a room"), systemImage: "plus") { roomForm = RoomForm(room: nil, projectID: project.id) }
       }
       links(project)
       NavigationLink(value: PhotoList(projectID: project.id)) {
         LabeledContent {
-          Text("\(contents.allPhotos.count)")
+          Text(contents.allPhotos.count, format: .number)
             .monospacedDigit()
         } label: {
-          Label("Photos", systemImage: "camera")
+          Label(localized("Photos"), systemImage: "camera")
         }
       }
     }
@@ -198,34 +198,34 @@ struct ProjectView<Links: View, MenuItems: View>: View {
   @ViewBuilder private var mainAction: some View {
     if let current = checklist.current {
       NavigationLink(value: current) {
-        Text(checklist.completedCount == 0 ? "Start" : "Continue")
+        Text(checklist.completedCount == 0 ? localized("Start") : localized("Continue"))
       }
     } else if checklist.steps.isEmpty {
-      Button("Add the first step") { isAddingStep = true }
+      Button(localized("Add the first step")) { isAddingStep = true }
     } else {
       if let project = contents.project, project.archivedAt == nil {
-        Button("Move to the archive") { setArchived(true, project) }
+        Button(localized("Move to the archive")) { setArchived(true, project) }
           .buttonStyle(.sideAction)
       }
-      Button("Show the summary", action: showSummary)
+      Button(localized("Show the summary"), action: showSummary)
         .disabled(isPreparingSummary)
     }
   }
 
   private func menu(for project: Project) -> some View {
-    Menu("More", systemImage: "ellipsis") {
-      Button("Summary as PDF", systemImage: "doc.richtext", action: showSummary)
+    Menu(localized("More"), systemImage: "ellipsis") {
+      Button(localized("Summary as PDF"), systemImage: "doc.richtext", action: showSummary)
         .disabled(isPreparingSummary)
       menuItems(project)
-      Button("Add a room", systemImage: "plus") { roomForm = RoomForm(room: nil, projectID: project.id) }
-      Button("Edit name and notes", systemImage: "pencil") { isEditing = true }
+      Button(localized("Add a room"), systemImage: "plus") { roomForm = RoomForm(room: nil, projectID: project.id) }
+      Button(localized("Edit name and notes"), systemImage: "pencil") { isEditing = true }
       if project.archivedAt == nil {
-        Button("Move to the archive", systemImage: "archivebox") { setArchived(true, project) }
+        Button(localized("Move to the archive"), systemImage: "archivebox") { setArchived(true, project) }
       } else {
-        Button("Bring back from the archive", systemImage: "tray.and.arrow.up") { setArchived(false, project) }
+        Button(localized("Bring back from the archive"), systemImage: "tray.and.arrow.up") { setArchived(false, project) }
       }
       Divider()
-      Button("Delete project", systemImage: "trash", role: .destructive) { deleting = project }
+      Button(localized("Delete project"), systemImage: "trash", role: .destructive) { deleting = project }
     }
   }
 

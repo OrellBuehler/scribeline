@@ -4,10 +4,10 @@ import ScribelineUI
 extension ProjectKind {
   var title: String {
     switch self {
-    case .floor: "Floor"
-    case .door: "Interior door"
-    case .wardrobe: "Built-in wardrobe"
-    case .other: "Something else"
+    case .floor: localized("Floor")
+    case .door: localized("Interior door")
+    case .wardrobe: localized("Built-in wardrobe")
+    case .other: localized("Something else")
     }
   }
 
@@ -24,9 +24,9 @@ extension ProjectKind {
 extension ProjectStatus {
   var title: String {
     switch self {
-    case .active: "In progress"
-    case .planned: "Planned"
-    case .done: "Finished"
+    case .active: localized("In progress")
+    case .planned: localized("Planned")
+    case .done: localized("Finished")
     }
   }
 }
@@ -34,11 +34,11 @@ extension ProjectStatus {
 extension Checklist {
   var progressText: String {
     if steps.isEmpty {
-      "No steps yet"
+      localized("No steps yet")
     } else if completedCount == 0 {
-      "Not started"
+      localized("Not started")
     } else {
-      "\(completedCount) of \(steps.count) steps done"
+      localized("\(completedCount) of \(steps.count) steps done")
     }
   }
 

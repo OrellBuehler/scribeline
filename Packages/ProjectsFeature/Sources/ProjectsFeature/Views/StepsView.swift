@@ -42,7 +42,7 @@ struct StepsView: View {
         .listRowInsets(.vertical, 0)
         .listRowBackground(Color.surface)
         .swipeActions {
-          Button("Delete", systemImage: "trash") { deleting = step }
+          Button(localized("Delete"), systemImage: "trash") { deleting = step }
             .tint(.red)
         }
       }
@@ -55,26 +55,26 @@ struct StepsView: View {
     .overlay {
       if checklist.steps.isEmpty, contents.project != nil {
         ContentUnavailableView(
-          "No steps yet",
+          localized("No steps yet"),
           systemImage: "checklist",
-          description: Text("Add what has to be done, in the order you will do it.")
+          description: Text(localized("Add what has to be done, in the order you will do it."))
         )
       }
     }
-    .navigationTitle("Steps")
+    .navigationTitle(localized("Steps"))
     .toolbar {
       if editMode.isEditing {
         ToolbarItem(placement: .confirmationAction) {
-          Button("Done", systemImage: "checkmark") { withAnimation { editMode = .inactive } }
+          Button(localized("Done"), systemImage: "checkmark") { withAnimation { editMode = .inactive } }
         }
       } else {
         if checklist.steps.count > 1 {
           ToolbarItem(placement: .primaryAction) {
-            Button("Reorder", systemImage: "arrow.up.arrow.down") { withAnimation { editMode = .active } }
+            Button(localized("Reorder"), systemImage: "arrow.up.arrow.down") { withAnimation { editMode = .active } }
           }
         }
         ToolbarItem(placement: .primaryAction) {
-          Button("Add a step", systemImage: "plus") { isAdding = true }
+          Button(localized("Add a step"), systemImage: "plus") { isAdding = true }
         }
       }
     }
@@ -86,7 +86,7 @@ struct StepsView: View {
 
   private func detail(of step: Step) -> String? {
     if !step.isDone, let earlier = checklist.missing(for: step.id).last {
-      return "After: \(earlier.title)"
+      return localized("After: \(earlier.title)")
     }
     return contents.rooms.count > 1 ? contents.room(of: step)?.name : nil
   }

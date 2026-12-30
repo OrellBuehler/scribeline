@@ -28,7 +28,9 @@ NavigationStack(path: $path) {
 
 Numbers such as gaps and moisture limits are typical values. The maker's instructions win, and a tradesperson has to review the templates before a release.
 
-Creating a project copies the template into its steps. Later changes to a template do not touch existing projects.
+Creating a project copies the template into its steps, in the language the app has at that moment. Later changes to a template or to the language do not touch existing projects.
+
+The texts are keys like all others, so a changed English text needs its German again in `Localizable.xcstrings`. A test finds the ones that are missing.
 
 ## Rules
 

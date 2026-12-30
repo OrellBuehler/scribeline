@@ -1,3 +1,4 @@
+import Foundation
 import ScribelineCore
 
 struct ProjectTemplate: Hashable, Sendable {
@@ -21,17 +22,17 @@ struct TemplateStep: Hashable, Identifiable, Sendable {
 
   init(
     _ id: String,
-    _ title: String,
-    _ instructions: String,
-    warning: String? = nil,
-    measurements: [String] = [],
+    _ title: String.LocalizationValue,
+    _ instructions: String.LocalizationValue,
+    warning: String.LocalizationValue? = nil,
+    measurements: [String.LocalizationValue] = [],
     requires: [String] = []
   ) {
     self.id = id
-    self.title = title
-    self.instructions = instructions
-    self.warning = warning
-    self.measurements = measurements
+    self.title = localized(title)
+    self.instructions = localized(instructions)
+    self.warning = warning.map { localized($0) }
+    self.measurements = measurements.map { localized($0) }
     self.requires = requires
   }
 }

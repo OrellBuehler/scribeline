@@ -15,7 +15,7 @@ struct NewProjectView: View {
   var body: some View {
     NavigationStack {
       Form {
-        Section("What are you building?") {
+        Section(localized("What are you building?")) {
           LazyVGrid(columns: [GridItem(.adaptive(minimum: min(tileWidth, 280)), spacing: Space.m)], spacing: Space.m) {
             ForEach(ProjectKind.allCases, id: \.self) { kind in
               KindTile(kind: kind, isSelected: kind == self.kind) { self.kind = kind }
@@ -25,24 +25,24 @@ struct NewProjectView: View {
           .listRowBackground(Color.clear)
         }
         Section {
-          TextField("Name", text: $name, prompt: Text(kind.title))
-          TextField("Room", text: $roomName, prompt: Text("Room, for example living room"))
+          TextField(localized("Name"), text: $name, prompt: Text(kind.title))
+          TextField(localized("Room"), text: $roomName, prompt: Text(localized("Room, for example living room")))
         } footer: {
-          Text("You can add more rooms later.")
+          Text(localized("You can add more rooms later."))
         }
         .listRowBackground(Color.surface)
       }
       .scrollContentBackground(.hidden)
       .background(.canvas)
-      .navigationTitle("New project")
+      .navigationTitle(localized("New project"))
       .navigationBarTitleDisplayMode(.inline)
       .toolbar {
         ToolbarItem(placement: .cancellationAction) {
-          Button("Cancel", systemImage: "xmark", role: .cancel) { dismiss() }
+          Button(localized("Cancel"), systemImage: "xmark", role: .cancel) { dismiss() }
         }
       }
       .mainActionBar {
-        Button("Create project", action: create)
+        Button(localized("Create project"), action: create)
       }
     }
   }
@@ -93,6 +93,6 @@ private struct KindTile: View {
   }
 
   private var detail: String {
-    ProjectTemplate.template(for: kind).map { "\($0.steps.count) steps" } ?? "Your own steps"
+    ProjectTemplate.template(for: kind).map { localized("\($0.steps.count) steps") } ?? localized("Your own steps")
   }
 }

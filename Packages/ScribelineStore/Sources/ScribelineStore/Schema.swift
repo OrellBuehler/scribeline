@@ -210,6 +210,20 @@ var migrator: DatabaseMigrator {
         """
     )
   }
+  migrator.registerMigration("Add product details to purchases") { db in
+    try db.execute(
+      sql: """
+        ALTER TABLE "purchases" ADD COLUMN "purchasedQuantity" REAL NOT NULL ON CONFLICT REPLACE DEFAULT 0;
+        ALTER TABLE "purchases" ADD COLUMN "link" TEXT;
+        ALTER TABLE "purchases" ADD COLUMN "barcode" TEXT;
+        ALTER TABLE "purchases" ADD COLUMN "brand" TEXT NOT NULL ON CONFLICT REPLACE DEFAULT '';
+        ALTER TABLE "purchases" ADD COLUMN "articleNumber" TEXT NOT NULL ON CONFLICT REPLACE DEFAULT '';
+        ALTER TABLE "purchases" ADD COLUMN "details" TEXT NOT NULL ON CONFLICT REPLACE DEFAULT '';
+        ALTER TABLE "purchases" ADD COLUMN "currency" TEXT;
+        ALTER TABLE "purchases" ADD COLUMN "imageFileID" TEXT;
+        """
+    )
+  }
   return migrator
 }
 
@@ -260,6 +274,12 @@ private let cleanupTriggers = [
   """
   CREATE TEMPORARY TRIGGER "clean_up_after_purchase" AFTER DELETE ON "purchases" BEGIN
     UPDATE "floorCoverings" SET "purchaseID" = NULL WHERE "purchaseID" = OLD."id";
+    DELETE FROM "storedFiles" WHERE "id" = OLD."imageFileID";
+  END
+  """,
+  """
+  CREATE TEMPORARY TRIGGER "clean_up_after_product_image" AFTER UPDATE OF "imageFileID" ON "purchases" BEGIN
+    DELETE FROM "storedFiles" WHERE "id" = OLD."imageFileID" AND "id" IS NOT NEW."imageFileID";
   END
   """,
   """

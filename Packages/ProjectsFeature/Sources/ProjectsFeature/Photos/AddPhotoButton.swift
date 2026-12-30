@@ -18,8 +18,8 @@ struct AddPhotoButton: View {
     Group {
       if CameraView.isAvailable {
         Menu {
-          Button("Take a photo", systemImage: "camera") { isTakingPhoto = true }
-          Button("Choose photos", systemImage: "photo.on.rectangle") { isPicking = true }
+          Button(localized("Take a photo"), systemImage: "camera") { isTakingPhoto = true }
+          Button(localized("Choose photos"), systemImage: "photo.on.rectangle") { isPicking = true }
         } label: {
           label
         }
@@ -41,10 +41,10 @@ struct AddPhotoButton: View {
       }
       .ignoresSafeArea()
     }
-    .alert("Some photos could not be added", isPresented: $hasFailed) {
-      Button("OK") {}
+    .alert(localized("Some photos could not be added"), isPresented: $hasFailed) {
+      Button(localized("OK")) {}
     } message: {
-      Text("Try again, or pick another photo.")
+      Text(localized("Try again, or pick another photo."))
     }
   }
 

@@ -4,8 +4,11 @@ import ScribelineCore
 
 extension StoredFile {
   @discardableResult
-  public static func add(_ data: Data, name: String, to projectID: Project.ID, in db: Database) throws -> StoredFile {
-    let file = StoredFile(projectID: projectID, name: name, byteCount: data.count)
+  public static func add(
+    _ data: Data, name: String, to projectID: Project.ID, id: StoredFile.ID = UUID(), addedAt: Date = Date(),
+    in db: Database
+  ) throws -> StoredFile {
+    let file = StoredFile(id: id, projectID: projectID, name: name, byteCount: data.count, addedAt: addedAt)
     try StoredFile.insert { file }.execute(db)
     try FileContent.insert { FileContent(storedFileID: file.id, data: data) }.execute(db)
     return file
@@ -23,7 +26,7 @@ extension StoredFile {
   }
 
   var relativePath: String {
-    let parts = name.split(separator: "/").filter { $0 != "." && $0 != ".." }
+    let parts = name.unicodeScalars.split(separator: "/").map(String.init).filter { $0 != "." && $0 != ".." }
     return parts.isEmpty ? id.uuidString : parts.joined(separator: "/")
   }
 }

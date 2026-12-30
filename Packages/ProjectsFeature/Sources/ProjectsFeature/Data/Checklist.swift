@@ -20,7 +20,9 @@ struct Checklist: Equatable, Sendable {
   }
 
   var current: Step? {
-    steps.first { !$0.isDone && missing(for: $0.id).isEmpty } ?? steps.first { !$0.isDone }
+    let open = steps.filter { !$0.isDone }
+    let openIDs = Set(open.map(\.id))
+    return open.first { !(requirements[$0.id] ?? []).contains(where: openIDs.contains) } ?? open.first
   }
 
   func required(for id: Step.ID) -> [Step] {

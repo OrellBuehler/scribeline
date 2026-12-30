@@ -1,3 +1,4 @@
+import Foundation
 import Testing
 @testable import ProjectsFeature
 
@@ -38,4 +39,15 @@ func measurementLabelsAreUniquePerStep(template: ProjectTemplate) {
   #expect(warned(.floor) == ["hazards", "strip", "subfloor", "level", "doors", "skirting"])
   #expect(warned(.door) == ["opening", "remove"])
   #expect(warned(.wardrobe) == ["walls", "secure"])
+}
+
+@Test(arguments: ProjectTemplate.all)
+func everyTextIsInGerman(template: ProjectTemplate) throws {
+  let path = try #require(Bundle.module.path(forResource: "de", ofType: "lproj"))
+  let german = try #require(Bundle(path: path))
+  for step in template.steps {
+    for text in [step.title, step.instructions] + step.measurements + [step.warning].compactMap(\.self) {
+      #expect(german.localizedString(forKey: text, value: "missing", table: nil) != "missing", "\(text)")
+    }
+  }
 }
