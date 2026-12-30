@@ -10,12 +10,28 @@ public struct PlanArt: Hashable, Sendable {
     case fill([Vec2], Ink)
     case line([Vec2], Ink, width: Double, isDashed: Bool)
     case dot(Vec2, radius: Double, Ink)
-    case text(String, at: Vec2, angle: Double, size: Double, Ink, room: Double)
+    case text(Label)
+  }
+
+  public struct Label: Hashable, Sendable {
+    public let text: String
+    public let center: Vec2
+    public var angle = 0.0
+    public let size: Double
+    public let ink: Ink
+  }
+
+  public struct Dimension: Hashable, Sendable {
+    public let lines: [Item]
+    public let label: Label
+    public let room: Double
+    public let mostRoom: Double
   }
 
   public static let wallThickness = 7.0
 
   public private(set) var items: [Item] = []
+  public private(set) var dimensions: [Dimension] = []
   private let draft: RoomDraft
   private let viewport: PlanViewport
   private let selection: PlanSelection?
@@ -62,10 +78,10 @@ public struct PlanArt: Hashable, Sendable {
       let inward = draft.direction(of: i).perpendicular
       let middle = viewport.toScreen(draft.point(on: i, at: draft.length(of: i) / 2))
       let isActive = selection == .wall(draft.walls[i].id)
-      items.append(.text(
-        PlanLabels.letter(i), at: middle + inward * (size * 0.75 + 5), angle: 0, size: size,
-        isActive ? .activeText : .secondary, room: .infinity
-      ))
+      items.append(.text(Label(
+        text: PlanLabels.letter(i), center: middle + inward * (size * 0.75 + 5), size: size,
+        ink: isActive ? .activeText : .secondary
+      )))
     }
   }
 
@@ -80,21 +96,78 @@ public struct PlanArt: Hashable, Sendable {
       let ink: Ink = isActive ? .active : isConfirmed ? .wall : .estimate
       let direction = draft.direction(of: i)
       let outward = direction.perpendicular * -1
-      let shift = outward * (Self.wallThickness + 11)
-      let ends = [draft.start(of: i), draft.end(of: i)].map { viewport.toScreen($0) + shift }
-      items.append(.line(ends, ink, width: 1.5, isDashed: !isConfirmed))
-      for end in ends {
-        items.append(.line([end - outward * 4, end + outward * 4], ink, width: 1.5, isDashed: false))
+      let corners = corners(seenFrom: i)
+      let beside = Self.wallThickness + 11
+      let textDepth = textSize * 1.2 + 5
+      let gap = gap(inFrontOf: i, corners)
+      guard gap * viewport.scale > beside + textDepth else { continue }
+      let turns = [draft.previous(i), draft.next(i)].map { outwardTurn(of: $0, corners) }
+      let isAtInnerCorner = turns.contains { $0 != .none }
+      let staysByTheWall = gap < .infinity || turns.contains(.slanted) || min(abs(outward.x), abs(outward.y)) > 0.1
+      let isMovedOut = isAtInnerCorner && !staysByTheWall
+      let isInside = isAtInnerCorner && staysByTheWall
+      let distance = beside + (isMovedOut ? distanceToTheEdge(from: i) * viewport.scale : 0)
+      let feet = [draft.start(of: i), draft.end(of: i)].map(viewport.toScreen)
+      let isTight = isInside || gap * viewport.scale < 2 * (beside + textDepth)
+      let insets = turns.map { !isInside || $0 == .none ? 0 : $0 == .slanted ? beside : Self.wallThickness }
+      let ends = [feet[0] + direction * insets[0], feet[1] - direction * insets[1]].map { $0 + outward * distance }
+      let length = ends[0].distance(to: ends[1])
+      var lines = [Item.line(ends, ink, width: 1.5, isDashed: !isConfirmed)]
+      for (foot, end) in zip(feet, ends) {
+        lines.append(.line([end - outward * 4, end + outward * 4], ink, width: 1.5, isDashed: false))
+        guard isMovedOut else { continue }
+        let along = foot == feet[0] ? 0 : draft.length(of: i)
+        let clear = corners.filter { abs($0.x - along) < slack }.map(\.y).max() ?? 0
+        let start = min(clear * viewport.scale + Self.wallThickness + 3, distance)
+        lines.append(.line([foot + outward * start, end], ink, width: 0.5, isDashed: false))
       }
-      items.append(.text(
-        text(row),
-        at: (ends[0] + ends[1]) / 2 + outward * (textSize * 0.6 + 5),
-        angle: Self.readable(direction.angle),
-        size: textSize,
-        isActive ? .activeText : isConfirmed ? .text : .secondary,
-        room: ends[0].distance(to: ends[1])
+      dimensions.append(Dimension(
+        lines: lines,
+        label: Label(
+          text: text(row),
+          center: (ends[0] + ends[1]) / 2 + outward * (textSize * 0.6 + 5),
+          angle: Self.readable(direction.angle),
+          size: textSize,
+          ink: isActive ? .activeText : isConfirmed ? .text : .secondary
+        ),
+        room: isTight ? 0 : length,
+        mostRoom: isTight ? length : 2 * length
       ))
     }
+  }
+
+  private var slack: Double { 3 / viewport.scale }
+
+  private func corners(seenFrom wall: Int) -> [Vec2] {
+    let (start, along) = (draft.start(of: wall), draft.direction(of: wall))
+    return draft.corners.map { Vec2(($0 - start).dot(along), -($0 - start).dot(along.perpendicular)) }
+  }
+
+  private enum Turn { case none, slanted, square }
+
+  private func outwardTurn(of wall: Int, _ corners: [Vec2]) -> Turn {
+    let rise = max(corners[wall].y, corners[draft.next(wall)].y) / draft.length(of: wall)
+    return rise > 0.95 ? .square : rise > 0.6 ? .slanted : .none
+  }
+
+  private func gap(inFrontOf wall: Int, _ corners: [Vec2]) -> Double {
+    corners.indices.compactMap { i in
+      let (a, b) = (corners[i], corners[draft.next(i)])
+      let (low, high) = (max(min(a.x, b.x), slack), min(max(a.x, b.x), draft.length(of: wall) - slack))
+      guard low < high else { return nil }
+      let y = a.y + (b.y - a.y) * ((low + high) / 2 - a.x) / (b.x - a.x)
+      return y > slack ? y : nil
+    }.min() ?? .infinity
+  }
+
+  private func distanceToTheEdge(from wall: Int) -> Double {
+    let outward = draft.direction(of: wall).perpendicular * -1
+    let (low, high) = draft.bounds
+    let corners = [draft.start(of: wall), draft.end(of: wall)]
+    let distances = abs(outward.x) > abs(outward.y)
+      ? corners.map { outward.x > 0 ? high.x - $0.x : $0.x - low.x }
+      : corners.map { outward.y > 0 ? high.y - $0.y : $0.y - low.y }
+    return distances.min() ?? 0
   }
 
   public mutating func addHandles() {

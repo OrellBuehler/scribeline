@@ -25,10 +25,11 @@ import Testing
 
   @Test func everythingStaysInsideTheView() throws {
     let (art, _) = art(try sample())
-    let points = art.items.flatMap { item -> [Vec2] in
+    let points = art.everything.flatMap { item -> [Vec2] in
       switch item {
       case .fill(let points, _), .line(let points, _, _, _): points
-      case .dot(let point, _, _), .text(_, let point, _, _, _, _): [point]
+      case .dot(let point, _, _): [point]
+      case .text(let label): [label.center]
       }
     }
     #expect(points.allSatisfy { (0...360).contains($0.x) && (0...320).contains($0.y) })
@@ -39,7 +40,7 @@ import Testing
     let (art, viewport) = art(state)
     for i in state.draft.walls.indices {
       let length = state.draft.length(of: i) * viewport.scale
-      let lines = art.items.compactMap { item -> Bool? in
+      let lines = art.everything.compactMap { item -> Bool? in
         guard case .line(let ends, let ink, 1.5, let isDashed) = item, ink == .wall || ink == .estimate,
           abs(ends[0].distance(to: ends[1]) - length) < 0.01,
           abs((ends[1] - ends[0]).normalized.dot(state.draft.direction(of: i)) - 1) < 1e-6
@@ -62,7 +63,7 @@ import Testing
     let (calm, _) = art(state)
     let (active, _) = art(state, selection: .wall(state.draft.walls[2].id))
     func count(_ art: PlanArt) -> Int {
-      art.items.count {
+      art.everything.count {
         switch $0 {
         case .fill(_, .active), .line(_, .active, _, _): true
         default: false
@@ -70,7 +71,65 @@ import Testing
       }
     }
     #expect(count(calm) == 0)
-    #expect(count(active) == 4)
+    #expect(count(active) == 6)
+  }
+
+  private static let shapes: [String: [Vec2]] = [
+    "corner": [(0, 0), (5200, 0), (5200, 3800), (3100, 3800), (3100, 4600), (0, 4600)].map { Vec2($0.0, $0.1) },
+    "stairs": [(0, 0), (5000, 0), (5000, 1200), (3600, 1200), (3600, 2500), (2000, 2500), (2000, 4000), (0, 4000)]
+      .map { Vec2($0.0, $0.1) },
+    "notch": [(0, 0), (1500, 0), (1500, 900), (3200, 900), (3200, 0), (5000, 0), (5000, 4000), (0, 4000)]
+      .map { Vec2($0.0, $0.1) },
+    "cross": [
+      (1500, 0), (3500, 0), (3500, 1300), (5000, 1300), (5000, 2700), (3500, 2700), (3500, 4000), (1500, 4000),
+      (1500, 2700), (0, 2700), (0, 1300), (1500, 1300),
+    ].map { Vec2($0.0, $0.1) },
+    "bay": [(0, 700), (1600, 700), (2300, 0), (3500, 0), (4200, 700), (5800, 700), (5800, 4000), (0, 4000)]
+      .map { Vec2($0.0, $0.1) },
+    "slot": [(0, 0), (1900, 0), (1900, 2200), (3100, 2200), (3100, 0), (5000, 0), (5000, 4000), (0, 4000)]
+      .map { Vec2($0.0, $0.1) },
+    "slanted": [(0, 0), (4000, 0), (5200, 1200), (5200, 3000), (3000, 3000), (2200, 4200), (0, 4200)]
+      .map { Vec2($0.0, $0.1) },
+  ]
+
+  @Test(arguments: shapes.keys.sorted(), [0, 0.02]) func dimensionsStayClearOfEachOtherAndTheRoom(
+    shape: String, turn: Double
+  ) throws {
+    let corners = try #require(Self.shapes[shape]).enumerated().map { i, corner in
+      corner.rotated(by: turn) + Vec2(angle: Double(i) * 2) * (turn * 400)
+    }
+    let state = RoomPlanState(
+      projectID: UUID(), roomID: UUID(), draft: RoomDraft(corners: corners, height: 2400), isScanned: true
+    )
+    let (art, viewport) = art(state)
+    if let folder = ProcessInfo.processInfo.environment["PLAN_PREVIEW_DIR"] {
+      try art.svg.write(toFile: "\(folder)/\(shape)\(turn == 0 ? "" : "-crooked").svg", atomically: true, encoding: .utf8)
+    }
+    let lines = art.everything.compactMap { item -> [Vec2]? in
+      guard case .line(let ends, .estimate, 1.5, true) = item else { return nil }
+      let inset = (ends[1] - ends[0]).normalized
+      return [ends[0] + inset, ends[1] - inset]
+    }
+    let room = state.draft.corners.map(viewport.toScreen)
+    let walls = room.indices.map { [room[$0], room[($0 + 1) % room.count]] }
+    #expect(lines.count == walls.count)
+    for (i, line) in lines.enumerated() {
+      for other in lines[(i + 1)...] + walls {
+        let crosses = Polygon.segmentsTouch(line[0], line[1], other[0], other[1])
+        #expect(!crosses, "\(line) \(other)")
+      }
+    }
+  }
+
+  @Test(arguments: [(300.0, 6), (1200, 8)]) func slotsAreMeasuredWhenThereIsSpace(width: Double, dimensions: Int) {
+    let corners = [
+      Vec2(0, 0), Vec2(1500, 0), Vec2(1500, 2200), Vec2(1500 + width, 2200), Vec2(1500 + width, 0), Vec2(5000, 0),
+      Vec2(5000, 4000), Vec2(0, 4000),
+    ]
+    let (art, _) = art(RoomPlanState(
+      projectID: UUID(), roomID: UUID(), draft: RoomDraft(corners: corners, height: 2400), isScanned: true
+    ))
+    #expect(art.dimensions.count == dimensions)
   }
 
   @Test func writesPreviewWhenAsked() throws {
@@ -85,6 +144,8 @@ import Testing
 }
 
 extension PlanArt {
+  var everything: [Item] { items + dimensions.flatMap { $0.lines + [.text($0.label)] } }
+
   var svg: String {
     func color(_ ink: Ink) -> String {
       switch ink {
@@ -99,7 +160,7 @@ extension PlanArt {
       }
     }
     func list(_ points: [Vec2]) -> String { points.map { "\($0.x),\($0.y)" }.joined(separator: " ") }
-    let body = items.map { item in
+    let body = everything.map { item in
       switch item {
       case .fill(let points, let ink):
         "<polygon points='\(list(points))' fill='\(color(ink))'/>"
@@ -107,8 +168,8 @@ extension PlanArt {
         "<polyline points='\(list(points))' fill='none' stroke='\(color(ink))' stroke-width='\(width)'\(isDashed ? " stroke-dasharray='4 4'" : "")/>"
       case .dot(let center, let radius, let ink):
         "<circle cx='\(center.x)' cy='\(center.y)' r='\(radius)' fill='\(color(ink))'/>"
-      case .text(let text, let center, let angle, let size, let ink, _):
-        "<text transform='translate(\(center.x) \(center.y)) rotate(\(angle * 180 / .pi))' text-anchor='middle' dominant-baseline='central' font-family='sans-serif' font-weight='600' font-size='\(size)' fill='\(color(ink))'>\(text)</text>"
+      case .text(let label):
+        "<text transform='translate(\(label.center.x) \(label.center.y)) rotate(\(label.angle * 180 / .pi))' text-anchor='middle' dominant-baseline='central' font-family='sans-serif' font-weight='600' font-size='\(label.size)' fill='\(color(label.ink))'>\(label.text)</text>"
       }
     }
     return "<svg xmlns='http://www.w3.org/2000/svg' width='360' height='320' style='background:#fff'>\(body.joined())</svg>"

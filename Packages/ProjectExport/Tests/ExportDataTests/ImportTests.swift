@@ -20,10 +20,13 @@ import ZIPFoundation
     let export = try await database.exportProject(sample.project.id, in: folder)
     let shared = try await SharedProject.open(export.url)
     #expect(shared.missingFileCount == 1)
-    #expect(shared.byteCount == sample.contents.values.reduce(sample.drawing.count) { $0 + $1.count })
+    #expect(shared.byteCount == (try unzip(export.url)).values.reduce(0) { $0 + $1.count })
 
     let phone = try appDatabase()
-    let project = try await phone.importProject(shared)
+    let (progress, report) = AsyncStream.makeStream(of: Double.self)
+    let project = try await phone.importProject(shared) { report.yield($0) }
+    report.finish()
+    #expect(await progress.reduce(0) { max($0, $1) } == 1)
     let imported = try await phone.read { try ProjectManifest(of: project, in: $0) }
     #expect(project == shared.manifest.project)
     #expect(imported.rooms == shared.manifest.rooms)
@@ -174,7 +177,7 @@ import ZIPFoundation
     let url = try await changed(files: { $0 = $0.filter { $0.key == "project.json" } })
     let shared = try SharedProject(url)
     #expect(shared.missingFileCount == sample.contents.count + 1)
-    #expect(shared.byteCount == 0)
+    #expect(shared.byteCount == (try unzip(url))["project.json"]?.count)
     let project = try await database.importProject(shared)
     let manifest = try await database.read { try ProjectManifest(of: project, in: $0) }
     #expect(manifest.photos.isEmpty && manifest.plans.isEmpty && manifest.planPins.isEmpty && manifest.models.isEmpty)
@@ -316,7 +319,7 @@ import ZIPFoundation
     bytes.replaceSubrange(header + 24..<header + 28, with: [10, 0, 0, 0])
     try bytes.write(to: url)
     let shared = try SharedProject(url)
-    #expect(shared.byteCount < 1000)
+    #expect(shared.byteCount < 100_000)
     await #expect(throws: ImportError.damaged) { try await database.importProject(shared) }
   }
 

@@ -34,7 +34,7 @@ struct SummaryTests {
 
   @Test func portraitPhotosKeepTheirSpace() throws {
     let photo = UIGraphicsImageRenderer(size: CGSize(width: 300, height: 400)).image { $0.fill(CGRect(x: 0, y: 0, width: 300, height: 400)) }
-    let image = try #require(ImageRenderer(content: SummaryBlock.photos([photo])).uiImage)
+    let image = try #require(ImageRenderer(content: SummaryBlock.photos([photo], isIndented: true)).uiImage)
     #expect(image.size.height == SummaryBlock.photoSize)
   }
 
@@ -51,7 +51,7 @@ struct SummaryTests {
     let photo = Photo(projectID: SampleData.floor.id, stepID: SampleData.steps[0].id, fileID: UUID(), showsResult: true)
     let contents = try contents { try Photo.insert { photo }.execute($0) }
     let blocks = SummaryBlock.blocks(for: contents, images: [photo.id: UIImage()])
-    guard case .heading("Finished work") = blocks[1], case .photos(let images) = blocks[2] else {
+    guard case .heading("Finished work") = blocks[1], case .photos(let images, isIndented: false) = blocks[2] else {
       Issue.record("The finished work is missing")
       return
     }
@@ -63,7 +63,7 @@ struct SummaryTests {
     let photo = Photo(projectID: SampleData.floor.id, fileID: UUID())
     let contents = try contents { try Photo.insert { photo }.execute($0) }
     let blocks = SummaryBlock.blocks(for: contents, images: [photo.id: UIImage()])
-    guard case .heading("Project photos") = blocks[blocks.count - 2], case .photos(let images) = blocks[blocks.count - 1] else {
+    guard case .heading("Project photos") = blocks[blocks.count - 2], case .photos(let images, isIndented: false) = blocks[blocks.count - 1] else {
       Issue.record("The project photos are missing")
       return
     }

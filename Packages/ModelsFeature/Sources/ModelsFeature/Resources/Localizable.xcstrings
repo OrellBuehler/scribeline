@@ -341,16 +341,6 @@
         }
       }
     },
-    "This model couldn’t be converted." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dieses Modell konnte nicht umgewandelt werden."
-          }
-        }
-      }
-    },
     "This model couldn’t be opened." : {
       "localizations" : {
         "de" : {
@@ -411,7 +401,7 @@
         },
         "en" : {
           "stringUnit" : {
-            "state" : "new",
+            "state" : "translated",
             "value" : "Width %1$@, depth %2$@, height %3$@"
           }
         }

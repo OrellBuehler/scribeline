@@ -11,15 +11,7 @@ import UIKit
 @Suite(.serialized)
 struct ScreenTests {
   @Test func packsAndOffersTheZIP() async throws {
-    let database = try appDatabase()
-    try await database.write { db in
-      try SampleData.insert(in: db)
-      for _ in 0..<3 {
-        let file = try StoredFile.add(Data(count: 2_400_000), name: "Photo.jpg", to: SampleData.floor.id, in: db)
-        try Photo.insert { Photo(projectID: SampleData.floor.id, fileID: file.id) }.execute(db)
-      }
-    }
-    try await render("export", in: database) { ExportView(project: SampleData.floor) }
+    try await render("export", in: try await databaseWithPhotos()) { ExportView(project: SampleData.floor) }
   }
 
   @Test func showsMissingFiles() async throws {
@@ -36,9 +28,8 @@ struct ScreenTests {
   }
 
   @Test func showsWhatIsImported() async throws {
-    let database = try appDatabase()
+    let database = try await databaseWithPhotos()
     try await database.write { db in
-      try SampleData.insert(in: db)
       try StoredFile.insert { StoredFile(projectID: SampleData.floor.id, name: "Plan.pdf", byteCount: 9) }.execute(db)
     }
     let export = try await database.exportProject(SampleData.floor.id)
@@ -49,6 +40,18 @@ struct ScreenTests {
     let url = URL.temporaryDirectory.appending(path: "photos.zip")
     try Data("photos".utf8).write(to: url)
     try await render("import-refused", in: try appDatabase()) { ImportView(source: url) { _ in } }
+  }
+
+  private func databaseWithPhotos() async throws -> any DatabaseWriter {
+    let database = try appDatabase()
+    try await database.write { db in
+      try SampleData.insert(in: db)
+      for _ in 0..<3 {
+        let file = try StoredFile.add(Data(count: 2_400_000), name: "Photo.jpg", to: SampleData.floor.id, in: db)
+        try Photo.insert { Photo(projectID: SampleData.floor.id, fileID: file.id) }.execute(db)
+      }
+    }
+    return database
   }
 
   private func render(

@@ -134,6 +134,8 @@ extension ImportedScan {
 }
 
 struct ScanTips: View {
+  @ScaledMetric private var iconWidth = 24.0
+
   var body: some View {
     ScrollView {
       VStack(alignment: .leading, spacing: Space.l) {
@@ -155,7 +157,9 @@ struct ScanTips: View {
   }
 
   private func tip(_ symbol: String, _ message: String) -> some View {
-    Label { Text(message) } icon: { Image(systemName: symbol).foregroundStyle(.inkSecondary) }
+    Label { Text(message) } icon: {
+      Image(systemName: symbol).foregroundStyle(.inkSecondary).frame(width: iconWidth)
+    }
       .foregroundStyle(.ink)
   }
 }

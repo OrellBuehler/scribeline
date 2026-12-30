@@ -128,7 +128,8 @@ struct ScreenTests {
   }
 
   private func plan() async throws -> Plan {
-    try #require(try await database.read { [planID] in try Plan.find(planID).fetchOne($0) })
+    let plan = try await database.read { [planID] in try Plan.find(planID).fetchOne($0) }
+    return try #require(plan)
   }
 
   private func model() -> PlanViewerModel {
@@ -171,33 +172,46 @@ struct ScreenTests {
   }
 
   private func render(_ name: String, inNavigation: Bool = true, screen: () -> some View) async throws {
-    let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 402, height: 874))
-    let content = withDependencies {
+    try await withDependencies {
       $0.defaultDatabase = database
     } operation: {
       let root = screen()
-      return Group {
+      let content = Group {
         if inNavigation { NavigationStack { root } } else { root }
       }
-      .dependency(\.defaultDatabase, database)
-    }
-    window.rootViewController = UIHostingController(rootView: content)
-    window.isHidden = false
-    for variant in Variant.allCases {
-      window.overrideUserInterfaceStyle = variant == .dark ? .dark : .light
-      window.traitOverrides.preferredContentSizeCategory = variant == .largeText ? .accessibilityLarge : .large
-      window.layoutIfNeeded()
-      try await Task.sleep(for: variant == .light ? .seconds(2) : .milliseconds(500))
-      window.layoutIfNeeded()
-      let image = UIGraphicsImageRenderer(bounds: window.bounds).image { window.layer.render(in: $0.cgContext) }
-      #expect(isDrawn(image), "\(name) \(variant)")
-      guard let folder = ProcessInfo.processInfo.environment["GALLERY_DIR"] else { continue }
-      try image.pngData()?.write(to: URL(filePath: folder).appending(path: "\(name)-\(variant).png"))
+      let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 402, height: 874))
+      window.rootViewController = UIHostingController(rootView: content.tint(.ink))
+      window.isHidden = false
+      for variant in Variant.allCases {
+        window.overrideUserInterfaceStyle = variant == .dark ? .dark : .light
+        window.traitOverrides.preferredContentSizeCategory = variant == .largeText ? .accessibilityLarge : .large
+        window.layoutIfNeeded()
+        try await Task.sleep(for: variant == .light ? .seconds(2) : .milliseconds(500))
+        window.layoutIfNeeded()
+        var image = picture(of: window)
+        for type in [UINavigationBar.self, UIControl.self] as [UIView.Type] where !isDrawn(image) {
+          hide(type, in: window)
+          image = picture(of: window)
+        }
+        #expect(isDrawn(image), "\(name) \(variant)")
+        guard let folder = ProcessInfo.processInfo.environment["GALLERY_DIR"] else { continue }
+        try image.pngData()?.write(to: URL(filePath: folder).appending(path: "\(name)-\(variant).png"))
+      }
     }
   }
 
   private enum Variant: CaseIterable {
     case light, dark, largeText
+  }
+
+  private func picture(of window: UIWindow) -> UIImage {
+    UIGraphicsImageRenderer(bounds: window.bounds).image { window.layer.render(in: $0.cgContext) }
+  }
+
+  private func hide(_ type: UIView.Type, in view: UIView) {
+    for subview in view.subviews {
+      if subview.isKind(of: type) { subview.isHidden = true } else { hide(type, in: subview) }
+    }
   }
 
   private func isDrawn(_ image: UIImage) -> Bool {

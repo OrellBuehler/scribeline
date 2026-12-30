@@ -18,6 +18,7 @@ struct BackupsView: View {
       let own = list.backups.filter { $0.device == iCloud.device }
       if !own.isEmpty {
         Section("This iPhone") { rows(own) }
+          .listRowBackground(Color.surface)
       }
       ForEach(otherDevices, id: \.[0].device) { backups in
         Section("Another device") {
@@ -25,8 +26,11 @@ struct BackupsView: View {
           Button("Delete these backups", role: .destructive) { deleting = backups[0] }
             .disabled(iCloud.isBusy)
         }
+        .listRowBackground(Color.surface)
       }
     }
+    .scrollContentBackground(.hidden)
+    .background(.canvas)
     .overlay {
       if list.backups.isEmpty {
         if list.isLoading {
@@ -100,7 +104,10 @@ private struct BackupView: View {
         .buttonStyle(.bordered)
         .disabled(isBusy)
       }
+      .listRowBackground(Color.surface)
     }
+    .scrollContentBackground(.hidden)
+    .background(.canvas)
     .overlay {
       if projects == nil || isRestoring { ProgressView() }
     }
