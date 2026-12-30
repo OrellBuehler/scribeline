@@ -22,7 +22,7 @@ struct Viewpoint: Equatable {
 
   func eye(showing radius: Float, aspect: Float) -> SIMD3<Float> {
     let half = Self.fieldOfView / 2 * .pi / 180
-    let narrowest = min(half, atan(tan(half) * aspect))
+    let narrowest = min(half, atan(tan(half) * max(aspect, 0.1)))
     let distance = radius / sin(narrowest) / zoom
     return distance * SIMD3(sin(yaw) * cos(pitch), sin(pitch), cos(yaw) * cos(pitch))
   }

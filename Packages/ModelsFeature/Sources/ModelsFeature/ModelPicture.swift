@@ -21,7 +21,8 @@ enum ModelPicture {
     stage.addChild(model)
     guard let extents = stage.fit(model) else { return nil }
     let camera = PerspectiveCamera()
-    camera.show(simd_length(extents) / 2 + 0.05, aspect: 1, from: Viewpoint())
+    camera.camera.fieldOfViewInDegrees = Viewpoint.fieldOfView
+    camera.look(at: .zero, from: Viewpoint().eye(showing: simd_length(extents) / 2 + 0.05, aspect: 1), relativeTo: nil)
 
     let renderer = try RealityRenderer()
     renderer.entities.append(stage)
@@ -49,7 +50,7 @@ enum ModelPicture {
         continuation.resume(throwing: error)
       }
     }
-    return picture(of: texture)
+    return withExtendedLifetime(renderer) { picture(of: texture) }
   }
 
   private static let lights: [(SIMD3<Float>, Float)] = [([1, 2, 3], 2500), ([-3, 1, 1], 1000), ([3, 0, -1], 1000)]

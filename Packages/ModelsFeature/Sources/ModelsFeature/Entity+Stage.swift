@@ -11,10 +11,3 @@ extension Entity {
     return bounds.extents / largest
   }
 }
-
-extension PerspectiveCamera {
-  func show(_ radius: Float, aspect: Float, from viewpoint: Viewpoint) {
-    camera.fieldOfViewInDegrees = Viewpoint.fieldOfView
-    look(at: .zero, from: viewpoint.eye(showing: radius, aspect: aspect), relativeTo: nil)
-  }
-}

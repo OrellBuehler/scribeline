@@ -21,17 +21,18 @@ struct ModelPreview: View {
   @GestureState private var magnification: CGFloat = 1
 
   var body: some View {
-    let current = viewpoint.turned(by: drag).zoomed(by: magnification)
+    let eye = viewpoint.turned(by: drag).zoomed(by: magnification).eye(showing: radius, aspect: aspect)
     RealityView { content in
       content.camera = .virtual
       holder.addChild(entity)
       stage.addChild(holder)
       content.add(stage)
       content.add(dimensions)
+      camera.camera.fieldOfViewInDegrees = Viewpoint.fieldOfView
       content.add(camera)
       arrange()
     } update: { _ in
-      camera.show(radius, aspect: aspect, from: current)
+      camera.look(at: .zero, from: eye, relativeTo: nil)
     }
     .onChange(of: size) { arrange() }
     .onChange(of: upAxis) { arrange() }
@@ -72,7 +73,7 @@ struct ModelPreview: View {
       text: [0.1, -0.07, 0], color: color))
     dimensions.addChild(DimensionEntity.make(
       size.height, from: [-half.x - gap, -half.y, half.z], to: [-half.x - gap, half.y, half.z],
-      label: [-0.16, 0, 0], color: color))
+      label: [-0.12, 0, 0.12], color: color))
   }
 }
 
