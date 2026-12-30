@@ -166,7 +166,7 @@ struct MeasurementEditor: View {
       Button {
         pickedPhoto = nil
         newPhoto = nil
-        preview = nil
+        self.preview = nil
       } label: {
         Text("Remove photo", bundle: .module)
       }

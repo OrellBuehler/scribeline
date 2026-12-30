@@ -9,11 +9,11 @@ import UIKit
 @MainActor
 @Suite(.serialized)
 struct ScreenTests {
-  static let planks = Purchase(
+  nonisolated static let planks = Purchase(
     projectID: SampleData.floor.id, name: "Oak laminate 8 mm", quantity: 11, unit: "packs", priceInCents: 4495, shop: "Example DIY",
     purchasedQuantity: 4, link: URL(string: "https://shop.example/oak"), barcode: "4006381333931", brand: "Floorco",
     articleNumber: "10476015", details: "1285 × 192 × 8 mm\n9 planks per pack\nWith click joint", currency: "CHF")
-  static let purchases = [
+  nonisolated static let purchases = [
     planks,
     Purchase(projectID: SampleData.floor.id, name: "Underlay 2.2 mm", quantity: 2, unit: "packs", shop: "Example DIY"),
     Purchase(projectID: SampleData.floor.id, name: "Skirting board, oak, 240 cm", quantity: 8, shop: "Wood shop"),
@@ -60,7 +60,8 @@ struct ScreenTests {
 
   @Test func picturesAreMadeSmaller() throws {
     let image = UIGraphicsImageRenderer(size: CGSize(width: 1200, height: 600)).image { _ in }
-    let small = try #require(smallPicture(try #require(image.pngData())))
+    let picture = try #require(image.pngData())
+    let small = try #require(smallPicture(picture))
     #expect(UIImage(data: small)?.size == CGSize(width: 800, height: 400))
     #expect(smallPicture(Data("no picture".utf8)) == nil)
   }

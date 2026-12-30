@@ -93,5 +93,5 @@ public struct Purchase: Identifiable, Hashable, Codable, Sendable {
 
   public var isPurchased: Bool { purchasedAt != nil }
 
-  public var remainingQuantity: Double { isPurchased ? 0 : max(quantity - purchasedQuantity, 0) }
+  public var remainingQuantity: Double { isPurchased ? 0 : Swift.max(quantity - purchasedQuantity, 0) }
 }
