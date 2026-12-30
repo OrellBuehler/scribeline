@@ -1,4 +1,5 @@
 import CoreGraphics
+import Foundation
 import PaperKit
 
 struct RenderedMarkup: Equatable, @unchecked Sendable {

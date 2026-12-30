@@ -1,0 +1,335 @@
+DEFINE SCHEMA
+
+    RECORD TYPE Users (
+        roles LIST<INT64>,
+        GRANT WRITE TO "_creator",
+        GRANT READ TO "_world"
+    );
+
+    RECORD TYPE projects (
+        sqlitedata_icloud_userModificationTime ENCRYPTED INT64,
+        id ENCRYPTED STRING,
+        sqlitedata_icloud_userModificationTime_id ENCRYPTED INT64,
+        name ENCRYPTED STRING,
+        sqlitedata_icloud_userModificationTime_name ENCRYPTED INT64,
+        kind ENCRYPTED STRING,
+        sqlitedata_icloud_userModificationTime_kind ENCRYPTED INT64,
+        status ENCRYPTED STRING,
+        sqlitedata_icloud_userModificationTime_status ENCRYPTED INT64,
+        notes ENCRYPTED STRING,
+        sqlitedata_icloud_userModificationTime_notes ENCRYPTED INT64,
+        createdAt ENCRYPTED TIMESTAMP,
+        sqlitedata_icloud_userModificationTime_createdAt ENCRYPTED INT64,
+        archivedAt ENCRYPTED TIMESTAMP,
+        sqlitedata_icloud_userModificationTime_archivedAt ENCRYPTED INT64
+    );
+
+    RECORD TYPE rooms (
+        sqlitedata_icloud_userModificationTime ENCRYPTED INT64,
+        id ENCRYPTED STRING,
+        sqlitedata_icloud_userModificationTime_id ENCRYPTED INT64,
+        projectID ENCRYPTED STRING,
+        sqlitedata_icloud_userModificationTime_projectID ENCRYPTED INT64,
+        name ENCRYPTED STRING,
+        sqlitedata_icloud_userModificationTime_name ENCRYPTED INT64,
+        position ENCRYPTED INT64,
+        sqlitedata_icloud_userModificationTime_position ENCRYPTED INT64,
+        shape ENCRYPTED STRING,
+        sqlitedata_icloud_userModificationTime_shape ENCRYPTED INT64,
+        scanFileID ENCRYPTED STRING,
+        sqlitedata_icloud_userModificationTime_scanFileID ENCRYPTED INT64,
+        scanModelFileID ENCRYPTED STRING,
+        sqlitedata_icloud_userModificationTime_scanModelFileID ENCRYPTED INT64,
+        scannedAt ENCRYPTED TIMESTAMP,
+        sqlitedata_icloud_userModificationTime_scannedAt ENCRYPTED INT64
+    );
+
+    RECORD TYPE steps (
+        sqlitedata_icloud_userModificationTime ENCRYPTED INT64,
+        id ENCRYPTED STRING,
+        sqlitedata_icloud_userModificationTime_id ENCRYPTED INT64,
+        projectID ENCRYPTED STRING,
+        sqlitedata_icloud_userModificationTime_projectID ENCRYPTED INT64,
+        roomID ENCRYPTED STRING,
+        sqlitedata_icloud_userModificationTime_roomID ENCRYPTED INT64,
+        position ENCRYPTED INT64,
+        sqlitedata_icloud_userModificationTime_position ENCRYPTED INT64,
+        title ENCRYPTED STRING,
+        sqlitedata_icloud_userModificationTime_title ENCRYPTED INT64,
+        instructions ENCRYPTED STRING,
+        sqlitedata_icloud_userModificationTime_instructions ENCRYPTED INT64,
+        notes ENCRYPTED STRING,
+        sqlitedata_icloud_userModificationTime_notes ENCRYPTED INT64,
+        warning ENCRYPTED STRING,
+        sqlitedata_icloud_userModificationTime_warning ENCRYPTED INT64,
+        completedAt ENCRYPTED TIMESTAMP,
+        sqlitedata_icloud_userModificationTime_completedAt ENCRYPTED INT64
+    );
+
+    RECORD TYPE stepDependencies (
+        sqlitedata_icloud_userModificationTime ENCRYPTED INT64,
+        id ENCRYPTED STRING,
+        sqlitedata_icloud_userModificationTime_id ENCRYPTED INT64,
+        stepID ENCRYPTED STRING,
+        sqlitedata_icloud_userModificationTime_stepID ENCRYPTED INT64,
+        requiredStepID ENCRYPTED STRING,
+        sqlitedata_icloud_userModificationTime_requiredStepID ENCRYPTED INT64
+    );
+
+    RECORD TYPE stepMeasurements (
+        sqlitedata_icloud_userModificationTime ENCRYPTED INT64,
+        id ENCRYPTED STRING,
+        sqlitedata_icloud_userModificationTime_id ENCRYPTED INT64,
+        stepID ENCRYPTED STRING,
+        sqlitedata_icloud_userModificationTime_stepID ENCRYPTED INT64,
+        measurementID ENCRYPTED STRING,
+        sqlitedata_icloud_userModificationTime_measurementID ENCRYPTED INT64,
+        label ENCRYPTED STRING,
+        sqlitedata_icloud_userModificationTime_label ENCRYPTED INT64,
+        position ENCRYPTED INT64,
+        sqlitedata_icloud_userModificationTime_position ENCRYPTED INT64
+    );
+
+    RECORD TYPE storedFiles (
+        sqlitedata_icloud_userModificationTime ENCRYPTED INT64,
+        id ENCRYPTED STRING,
+        sqlitedata_icloud_userModificationTime_id ENCRYPTED INT64,
+        projectID ENCRYPTED STRING,
+        sqlitedata_icloud_userModificationTime_projectID ENCRYPTED INT64,
+        name ENCRYPTED STRING,
+        sqlitedata_icloud_userModificationTime_name ENCRYPTED INT64,
+        byteCount ENCRYPTED INT64,
+        sqlitedata_icloud_userModificationTime_byteCount ENCRYPTED INT64,
+        addedAt ENCRYPTED TIMESTAMP,
+        sqlitedata_icloud_userModificationTime_addedAt ENCRYPTED INT64
+    );
+
+    RECORD TYPE fileContents (
+        sqlitedata_icloud_userModificationTime ENCRYPTED INT64,
+        storedFileID ENCRYPTED STRING,
+        sqlitedata_icloud_userModificationTime_storedFileID ENCRYPTED INT64,
+        data ASSET,
+        data_hash ENCRYPTED BYTES,
+        sqlitedata_icloud_userModificationTime_data ENCRYPTED INT64
+    );
+
+    RECORD TYPE photos (
+        sqlitedata_icloud_userModificationTime ENCRYPTED INT64,
+        id ENCRYPTED STRING,
+        sqlitedata_icloud_userModificationTime_id ENCRYPTED INT64,
+        projectID ENCRYPTED STRING,
+        sqlitedata_icloud_userModificationTime_projectID ENCRYPTED INT64,
+        roomID ENCRYPTED STRING,
+        sqlitedata_icloud_userModificationTime_roomID ENCRYPTED INT64,
+        stepID ENCRYPTED STRING,
+        sqlitedata_icloud_userModificationTime_stepID ENCRYPTED INT64,
+        fileID ENCRYPTED STRING,
+        sqlitedata_icloud_userModificationTime_fileID ENCRYPTED INT64,
+        depthFileID ENCRYPTED STRING,
+        sqlitedata_icloud_userModificationTime_depthFileID ENCRYPTED INT64,
+        caption ENCRYPTED STRING,
+        sqlitedata_icloud_userModificationTime_caption ENCRYPTED INT64,
+        position ENCRYPTED INT64,
+        sqlitedata_icloud_userModificationTime_position ENCRYPTED INT64,
+        takenAt ENCRYPTED TIMESTAMP,
+        sqlitedata_icloud_userModificationTime_takenAt ENCRYPTED INT64,
+        showsResult ENCRYPTED INT64,
+        sqlitedata_icloud_userModificationTime_showsResult ENCRYPTED INT64
+    );
+
+    RECORD TYPE measuredLengths (
+        sqlitedata_icloud_userModificationTime ENCRYPTED INT64,
+        id ENCRYPTED STRING,
+        sqlitedata_icloud_userModificationTime_id ENCRYPTED INT64,
+        projectID ENCRYPTED STRING,
+        sqlitedata_icloud_userModificationTime_projectID ENCRYPTED INT64,
+        roomID ENCRYPTED STRING,
+        sqlitedata_icloud_userModificationTime_roomID ENCRYPTED INT64,
+        planID ENCRYPTED STRING,
+        sqlitedata_icloud_userModificationTime_planID ENCRYPTED INT64,
+        photoID ENCRYPTED STRING,
+        sqlitedata_icloud_userModificationTime_photoID ENCRYPTED INT64,
+        replacesID ENCRYPTED STRING,
+        sqlitedata_icloud_userModificationTime_replacesID ENCRYPTED INT64,
+        label ENCRYPTED STRING,
+        sqlitedata_icloud_userModificationTime_label ENCRYPTED INT64,
+        note ENCRYPTED STRING,
+        sqlitedata_icloud_userModificationTime_note ENCRYPTED INT64,
+        length ENCRYPTED INT64,
+        sqlitedata_icloud_userModificationTime_length ENCRYPTED INT64,
+        source ENCRYPTED STRING,
+        sqlitedata_icloud_userModificationTime_source ENCRYPTED INT64,
+        deviceName ENCRYPTED STRING,
+        sqlitedata_icloud_userModificationTime_deviceName ENCRYPTED INT64,
+        measuringEdge ENCRYPTED STRING,
+        sqlitedata_icloud_userModificationTime_measuringEdge ENCRYPTED INT64,
+        placement ENCRYPTED STRING,
+        sqlitedata_icloud_userModificationTime_placement ENCRYPTED INT64,
+        measuredAt ENCRYPTED TIMESTAMP,
+        sqlitedata_icloud_userModificationTime_measuredAt ENCRYPTED INT64
+    );
+
+    RECORD TYPE plans (
+        sqlitedata_icloud_userModificationTime ENCRYPTED INT64,
+        id ENCRYPTED STRING,
+        sqlitedata_icloud_userModificationTime_id ENCRYPTED INT64,
+        projectID ENCRYPTED STRING,
+        sqlitedata_icloud_userModificationTime_projectID ENCRYPTED INT64,
+        roomID ENCRYPTED STRING,
+        sqlitedata_icloud_userModificationTime_roomID ENCRYPTED INT64,
+        title ENCRYPTED STRING,
+        sqlitedata_icloud_userModificationTime_title ENCRYPTED INT64,
+        fileID ENCRYPTED STRING,
+        sqlitedata_icloud_userModificationTime_fileID ENCRYPTED INT64,
+        kind ENCRYPTED STRING,
+        sqlitedata_icloud_userModificationTime_kind ENCRYPTED INT64,
+        pageIndex ENCRYPTED INT64,
+        sqlitedata_icloud_userModificationTime_pageIndex ENCRYPTED INT64,
+        pageWidth ENCRYPTED DOUBLE,
+        sqlitedata_icloud_userModificationTime_pageWidth ENCRYPTED INT64,
+        pageHeight ENCRYPTED DOUBLE,
+        sqlitedata_icloud_userModificationTime_pageHeight ENCRYPTED INT64,
+        scale ENCRYPTED STRING,
+        sqlitedata_icloud_userModificationTime_scale ENCRYPTED INT64,
+        scaleCheck ENCRYPTED STRING,
+        sqlitedata_icloud_userModificationTime_scaleCheck ENCRYPTED INT64,
+        createdAt ENCRYPTED TIMESTAMP,
+        sqlitedata_icloud_userModificationTime_createdAt ENCRYPTED INT64
+    );
+
+    RECORD TYPE planMarkups (
+        sqlitedata_icloud_userModificationTime ENCRYPTED INT64,
+        planID ENCRYPTED STRING,
+        sqlitedata_icloud_userModificationTime_planID ENCRYPTED INT64,
+        data ASSET,
+        data_hash ENCRYPTED BYTES,
+        sqlitedata_icloud_userModificationTime_data ENCRYPTED INT64
+    );
+
+    RECORD TYPE planPins (
+        sqlitedata_icloud_userModificationTime ENCRYPTED INT64,
+        id ENCRYPTED STRING,
+        sqlitedata_icloud_userModificationTime_id ENCRYPTED INT64,
+        planID ENCRYPTED STRING,
+        sqlitedata_icloud_userModificationTime_planID ENCRYPTED INT64,
+        stepID ENCRYPTED STRING,
+        sqlitedata_icloud_userModificationTime_stepID ENCRYPTED INT64,
+        x ENCRYPTED DOUBLE,
+        sqlitedata_icloud_userModificationTime_x ENCRYPTED INT64,
+        y ENCRYPTED DOUBLE,
+        sqlitedata_icloud_userModificationTime_y ENCRYPTED INT64
+    );
+
+    RECORD TYPE modelAssets (
+        sqlitedata_icloud_userModificationTime ENCRYPTED INT64,
+        id ENCRYPTED STRING,
+        sqlitedata_icloud_userModificationTime_id ENCRYPTED INT64,
+        projectID ENCRYPTED STRING,
+        sqlitedata_icloud_userModificationTime_projectID ENCRYPTED INT64,
+        roomID ENCRYPTED STRING,
+        sqlitedata_icloud_userModificationTime_roomID ENCRYPTED INT64,
+        name ENCRYPTED STRING,
+        sqlitedata_icloud_userModificationTime_name ENCRYPTED INT64,
+        usdzFileID ENCRYPTED STRING,
+        sqlitedata_icloud_userModificationTime_usdzFileID ENCRYPTED INT64,
+        originalFileIDs ENCRYPTED STRING,
+        sqlitedata_icloud_userModificationTime_originalFileIDs ENCRYPTED INT64,
+        width ENCRYPTED INT64,
+        sqlitedata_icloud_userModificationTime_width ENCRYPTED INT64,
+        height ENCRYPTED INT64,
+        sqlitedata_icloud_userModificationTime_height ENCRYPTED INT64,
+        depth ENCRYPTED INT64,
+        sqlitedata_icloud_userModificationTime_depth ENCRYPTED INT64,
+        sourceUnit ENCRYPTED STRING,
+        sqlitedata_icloud_userModificationTime_sourceUnit ENCRYPTED INT64,
+        upAxis ENCRYPTED STRING,
+        sqlitedata_icloud_userModificationTime_upAxis ENCRYPTED INT64,
+        addedAt ENCRYPTED TIMESTAMP,
+        sqlitedata_icloud_userModificationTime_addedAt ENCRYPTED INT64
+    );
+
+    RECORD TYPE parts (
+        sqlitedata_icloud_userModificationTime ENCRYPTED INT64,
+        id ENCRYPTED STRING,
+        sqlitedata_icloud_userModificationTime_id ENCRYPTED INT64,
+        projectID ENCRYPTED STRING,
+        sqlitedata_icloud_userModificationTime_projectID ENCRYPTED INT64,
+        name ENCRYPTED STRING,
+        sqlitedata_icloud_userModificationTime_name ENCRYPTED INT64,
+        material ENCRYPTED STRING,
+        sqlitedata_icloud_userModificationTime_material ENCRYPTED INT64,
+        length ENCRYPTED INT64,
+        sqlitedata_icloud_userModificationTime_length ENCRYPTED INT64,
+        width ENCRYPTED INT64,
+        sqlitedata_icloud_userModificationTime_width ENCRYPTED INT64,
+        thickness ENCRYPTED INT64,
+        sqlitedata_icloud_userModificationTime_thickness ENCRYPTED INT64,
+        quantity ENCRYPTED INT64,
+        sqlitedata_icloud_userModificationTime_quantity ENCRYPTED INT64
+    );
+
+    RECORD TYPE purchases (
+        sqlitedata_icloud_userModificationTime ENCRYPTED INT64,
+        id ENCRYPTED STRING,
+        sqlitedata_icloud_userModificationTime_id ENCRYPTED INT64,
+        projectID ENCRYPTED STRING,
+        sqlitedata_icloud_userModificationTime_projectID ENCRYPTED INT64,
+        stepID ENCRYPTED STRING,
+        sqlitedata_icloud_userModificationTime_stepID ENCRYPTED INT64,
+        name ENCRYPTED STRING,
+        sqlitedata_icloud_userModificationTime_name ENCRYPTED INT64,
+        quantity ENCRYPTED DOUBLE,
+        sqlitedata_icloud_userModificationTime_quantity ENCRYPTED INT64,
+        unit ENCRYPTED STRING,
+        sqlitedata_icloud_userModificationTime_unit ENCRYPTED INT64,
+        priceInCents ENCRYPTED INT64,
+        sqlitedata_icloud_userModificationTime_priceInCents ENCRYPTED INT64,
+        shop ENCRYPTED STRING,
+        sqlitedata_icloud_userModificationTime_shop ENCRYPTED INT64,
+        purchasedAt ENCRYPTED TIMESTAMP,
+        sqlitedata_icloud_userModificationTime_purchasedAt ENCRYPTED INT64,
+        purchasedQuantity ENCRYPTED DOUBLE,
+        sqlitedata_icloud_userModificationTime_purchasedQuantity ENCRYPTED INT64,
+        link ENCRYPTED STRING,
+        sqlitedata_icloud_userModificationTime_link ENCRYPTED INT64,
+        barcode ENCRYPTED STRING,
+        sqlitedata_icloud_userModificationTime_barcode ENCRYPTED INT64,
+        brand ENCRYPTED STRING,
+        sqlitedata_icloud_userModificationTime_brand ENCRYPTED INT64,
+        articleNumber ENCRYPTED STRING,
+        sqlitedata_icloud_userModificationTime_articleNumber ENCRYPTED INT64,
+        details ENCRYPTED STRING,
+        sqlitedata_icloud_userModificationTime_details ENCRYPTED INT64,
+        currency ENCRYPTED STRING,
+        sqlitedata_icloud_userModificationTime_currency ENCRYPTED INT64,
+        imageFileID ENCRYPTED STRING,
+        sqlitedata_icloud_userModificationTime_imageFileID ENCRYPTED INT64
+    );
+
+    RECORD TYPE floorCoverings (
+        sqlitedata_icloud_userModificationTime ENCRYPTED INT64,
+        roomID ENCRYPTED STRING,
+        sqlitedata_icloud_userModificationTime_roomID ENCRYPTED INT64,
+        name ENCRYPTED STRING,
+        sqlitedata_icloud_userModificationTime_name ENCRYPTED INT64,
+        boardLength ENCRYPTED INT64,
+        sqlitedata_icloud_userModificationTime_boardLength ENCRYPTED INT64,
+        boardWidth ENCRYPTED INT64,
+        sqlitedata_icloud_userModificationTime_boardWidth ENCRYPTED INT64,
+        boardsPerPack ENCRYPTED INT64,
+        sqlitedata_icloud_userModificationTime_boardsPerPack ENCRYPTED INT64,
+        direction ENCRYPTED STRING,
+        sqlitedata_icloud_userModificationTime_direction ENCRYPTED INT64,
+        wallGap ENCRYPTED INT64,
+        sqlitedata_icloud_userModificationTime_wallGap ENCRYPTED INT64,
+        minimumJointOffset ENCRYPTED INT64,
+        sqlitedata_icloud_userModificationTime_minimumJointOffset ENCRYPTED INT64,
+        minimumPieceLength ENCRYPTED INT64,
+        sqlitedata_icloud_userModificationTime_minimumPieceLength ENCRYPTED INT64,
+        minimumRowWidth ENCRYPTED INT64,
+        sqlitedata_icloud_userModificationTime_minimumRowWidth ENCRYPTED INT64,
+        reservePercent ENCRYPTED INT64,
+        sqlitedata_icloud_userModificationTime_reservePercent ENCRYPTED INT64,
+        purchaseID ENCRYPTED STRING,
+        sqlitedata_icloud_userModificationTime_purchaseID ENCRYPTED INT64
+    );

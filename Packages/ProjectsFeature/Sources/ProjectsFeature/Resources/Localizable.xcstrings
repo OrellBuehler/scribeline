@@ -1,0 +1,2483 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "%lld of %lld" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld von %2$lld"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld of %2$lld"
+          }
+        }
+      }
+    },
+    "%lld of %lld steps done" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld von %2$lld Schritten erledigt"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld of %2$lld steps done"
+          }
+        }
+      }
+    },
+    "%lld steps" : {
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Schritt"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Schritte"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "A cabinet that is put together lying down needs its diagonal as free height to stand up. Draw height and depth of the cabinet side on the floor and measure from corner to corner. If the ceiling is too low, make the plinth separately or put the cabinet together standing." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein Schrank, der liegend zusammengebaut wird, braucht zum Aufstellen seine Diagonale als freie Höhe. Zeichne Höhe und Tiefe der Schrankseite auf den Boden und miss von Ecke zu Ecke. Ist die Decke zu niedrig, baue den Sockel separat oder den Schrank stehend zusammen."
+          }
+        }
+      }
+    },
+    "Add 5 to 10 percent for cutting waste, more for angled rooms. Buy all packs from the same batch. Buy underlay, spacers, skirting and door bars at the same time. With underfloor heating, check that floor and underlay are approved for it." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rechne 5 bis 10 Prozent für den Verschnitt dazu, bei schrägen Räumen mehr. Kaufe alle Pakete aus derselben Charge. Kaufe Unterlage, Abstandskeile, Sockelleisten und Übergangsprofile gleich mit. Prüfe bei einer Bodenheizung, ob Boden und Unterlage dafür zugelassen sind."
+          }
+        }
+      }
+    },
+    "Add a measurement" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Messung hinzufügen"
+          }
+        }
+      }
+    },
+    "Add a photo" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Foto hinzufügen"
+          }
+        }
+      }
+    },
+    "Add a room" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Raum hinzufügen"
+          }
+        }
+      }
+    },
+    "Add a step" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schritt hinzufügen"
+          }
+        }
+      }
+    },
+    "Add photos" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fotos hinzufügen"
+          }
+        }
+      }
+    },
+    "Add photos of the finished work" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fotos der fertigen Arbeit hinzufügen"
+          }
+        }
+      }
+    },
+    "Add the first step" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ersten Schritt hinzufügen"
+          }
+        }
+      }
+    },
+    "Add what has to be done, in the order you will do it." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Füge hinzu, was zu tun ist, in der Reihenfolge, in der du es machst."
+          }
+        }
+      }
+    },
+    "After: %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nach: %@"
+          }
+        }
+      }
+    },
+    "An unfixed wardrobe can tip over and kill a child. Check for cables and pipes before you drill, and do not load the wardrobe before it is fixed." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein nicht befestigter Schrank kann umkippen und ein Kind töten. Suche nach Kabeln und Rohren, bevor du bohrst, und räume den Schrank erst ein, wenn er befestigt ist."
+          }
+        }
+      }
+    },
+    "Archive" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Archiv"
+          }
+        }
+      }
+    },
+    "Archive (verb)" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Archivieren"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Archive"
+          }
+        }
+      }
+    },
+    "Archived projects keep their photos, measurements and plans." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Archivierte Projekte behalten ihre Fotos, Messungen und Pläne."
+          }
+        }
+      }
+    },
+    "Assemble the frame" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zarge zusammenbauen"
+          }
+        }
+      }
+    },
+    "Back to the project" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zurück zum Projekt"
+          }
+        }
+      }
+    },
+    "Batch number, paint colour, what went wrong" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chargennummer, Farbton, was schiefging"
+          }
+        }
+      }
+    },
+    "Black glue under old parquet, cork or tiles can contain tar or asbestos. Do not scrape, sand or heat it. Leave it alone and have it tested first." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schwarzer Kleber unter altem Parkett, Kork oder Fliesen kann Teer oder Asbest enthalten. Kratze, schleife und erhitze ihn nicht. Lass ihn in Ruhe und lass ihn zuerst untersuchen."
+          }
+        }
+      }
+    },
+    "Brace the frame and test the door" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zarge abspreizen und Tür testen"
+          }
+        }
+      }
+    },
+    "Bring back" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zurückholen"
+          }
+        }
+      }
+    },
+    "Bring back from the archive" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aus dem Archiv zurückholen"
+          }
+        }
+      }
+    },
+    "Build and level the plinth" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sockel bauen und ausrichten"
+          }
+        }
+      }
+    },
+    "Built-in wardrobe" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Einbauschrank"
+          }
+        }
+      }
+    },
+    "Cabinet diagonal 1" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schrankdiagonale 1"
+          }
+        }
+      }
+    },
+    "Cabinet diagonal 2" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schrankdiagonale 2"
+          }
+        }
+      }
+    },
+    "Cables and heating pipes often run low in the wall. Look for them with a detector before you nail or drill." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kabel und Heizungsrohre verlaufen oft tief unten in der Wand. Suche sie mit einem Leitungssucher, bevor du nagelst oder bohrst."
+          }
+        }
+      }
+    },
+    "Cancel" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abbrechen"
+          }
+        }
+      }
+    },
+    "Ceiling height" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Raumhöhe"
+          }
+        }
+      }
+    },
+    "Check and finish" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prüfen und fertigstellen"
+          }
+        }
+      }
+    },
+    "Check and tidy up" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prüfen und aufräumen"
+          }
+        }
+      }
+    },
+    "Check every board against the cut list and mark front and inside. Band the visible edges, then drill the rows for shelves and hinges with a jig. Always drill left and right sides as a pair." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vergleiche jede Platte mit der Zuschnittliste und markiere Vorder- und Innenseite. Beklebe die sichtbaren Kanten und bohre dann die Lochreihen für Einlegeböden und Scharniere mit einer Bohrschablone. Bohre linke und rechte Seite immer als Paar."
+          }
+        }
+      }
+    },
+    "Check that the cabinets can be stood up" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prüfen, ob sich die Schränke aufstellen lassen"
+          }
+        }
+      }
+    },
+    "Check that the subfloor is flat, dry and firm" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prüfen, ob der Untergrund eben, trocken und fest ist"
+          }
+        }
+      }
+    },
+    "Check the delivery" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lieferung prüfen"
+          }
+        }
+      }
+    },
+    "Check the opening and the kind of door" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öffnung und Art der Tür prüfen"
+          }
+        }
+      }
+    },
+    "Check the walls" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wände prüfen"
+          }
+        }
+      }
+    },
+    "Choose and buy the floor" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Boden auswählen und kaufen"
+          }
+        }
+      }
+    },
+    "Choose photos" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fotos wählen"
+          }
+        }
+      }
+    },
+    "Clean up the opening" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öffnung säubern"
+          }
+        }
+      }
+    },
+    "Clear the niche" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nische freimachen"
+          }
+        }
+      }
+    },
+    "Clear width at the bottom" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lichte Breite unten"
+          }
+        }
+      }
+    },
+    "Clear width at the top" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lichte Breite oben"
+          }
+        }
+      }
+    },
+    "Clear width in the middle" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lichte Breite in der Mitte"
+          }
+        }
+      }
+    },
+    "Compare size, hinge side and finish with your order and look for damage. Do this before you take out the old door, because makers often refuse complaints about parts that are already fitted." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vergleiche Grösse, Bandseite und Oberfläche mit deiner Bestellung und suche nach Schäden. Mach das, bevor du die alte Tür ausbaust, denn Hersteller lehnen Reklamationen zu schon eingebauten Teilen oft ab."
+          }
+        }
+      }
+    },
+    "Confirm that the opening stays the size it is and that this is an ordinary door inside your home." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bestätige, dass die Öffnung so gross bleibt, wie sie ist, und dass es eine gewöhnliche Tür innerhalb deiner Wohnung ist."
+          }
+        }
+      }
+    },
+    "Continue" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weitermachen"
+          }
+        }
+      }
+    },
+    "Create project" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Projekt erstellen"
+          }
+        }
+      }
+    },
+    "Current step" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aktueller Schritt"
+          }
+        }
+      }
+    },
+    "Cut the foam and fit the trim" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schaum abschneiden und Zierbekleidung montieren"
+          }
+        }
+      }
+    },
+    "Decide which way the door opens" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öffnungsrichtung der Tür festlegen"
+          }
+        }
+      }
+    },
+    "Delete" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Löschen"
+          }
+        }
+      }
+    },
+    "Delete photo" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Foto löschen"
+          }
+        }
+      }
+    },
+    "Delete project" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Projekt löschen"
+          }
+        }
+      }
+    },
+    "Delete room" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Raum löschen"
+          }
+        }
+      }
+    },
+    "Delete step" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schritt löschen"
+          }
+        }
+      }
+    },
+    "Delete this photo?" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieses Foto löschen?"
+          }
+        }
+      }
+    },
+    "Delete “%@”?" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "«%@» löschen?"
+          }
+        }
+      }
+    },
+    "Depth, left side" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tiefe, linke Seite"
+          }
+        }
+      }
+    },
+    "Depth, right side" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tiefe, rechte Seite"
+          }
+        }
+      }
+    },
+    "Diagonal of the cabinet side" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diagonale der Schrankseite"
+          }
+        }
+      }
+    },
+    "Diagonal, bottom left to top right" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diagonale, unten links nach oben rechts"
+          }
+        }
+      }
+    },
+    "Diagonal, bottom right to top left" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diagonale, unten rechts nach oben links"
+          }
+        }
+      }
+    },
+    "Do this first" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das kommt zuerst"
+          }
+        }
+      }
+    },
+    "Done" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fertig"
+          }
+        }
+      }
+    },
+    "Done on %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erledigt am %@"
+          }
+        }
+      }
+    },
+    "Drill and edge the boards" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Platten bohren und Kanten bekleben"
+          }
+        }
+      }
+    },
+    "Drill holes for heating pipes about 30 mm larger than the pipe and cover them with a rosette. Measure the last row at several points, saw it to width and pull it in with a pull bar." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bohre Löcher für Heizungsrohre etwa 30 mm grösser als das Rohr und decke sie mit einer Rosette ab. Miss die letzte Reihe an mehreren Stellen, säge sie auf Breite und zieh sie mit einem Zugeisen ein."
+          }
+        }
+      }
+    },
+    "Edit name and notes" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Name und Notizen bearbeiten"
+          }
+        }
+      }
+    },
+    "Edit project" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Projekt bearbeiten"
+          }
+        }
+      }
+    },
+    "Edit step" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schritt bearbeiten"
+          }
+        }
+      }
+    },
+    "estimated" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "geschätzt"
+          }
+        }
+      }
+    },
+    "Everything in it is deleted too, on all your devices: rooms, steps, measurements, photos, plans and models." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auch alles darin wird gelöscht, auf allen deinen Geräten: Räume, Schritte, Messungen, Fotos, Pläne und Modelle."
+          }
+        }
+      }
+    },
+    "Find out when the building was built and when the floor was last replaced. Do this before you lift, sand or drill anything." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Finde heraus, wann das Gebäude gebaut und wann der Boden zuletzt ersetzt wurde. Mach das, bevor du etwas herausreisst, schleifst oder bohrst."
+          }
+        }
+      }
+    },
+    "Find the pipes and cables under the boards before you drive a screw, and never screw into a floor with underfloor heating. Sanding screed or filler makes harmful dust: wear an FFP3 mask and use a sander with extraction." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Finde die Leitungen und Kabel unter den Brettern, bevor du eine Schraube eindrehst, und schraube nie in einen Boden mit Bodenheizung. Beim Schleifen von Estrich oder Spachtelmasse entsteht schädlicher Staub: Trage eine FFP3-Maske und benutze ein Schleifgerät mit Absaugung."
+          }
+        }
+      }
+    },
+    "Finished" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fertig"
+          }
+        }
+      }
+    },
+    "Finished work" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fertige Arbeit"
+          }
+        }
+      }
+    },
+    "Fit pipes and the last row" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rohre und letzte Reihe anpassen"
+          }
+        }
+      }
+    },
+    "Fit shelves, rails and drawers" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Einlegeböden, Stangen und Schubladen einbauen"
+          }
+        }
+      }
+    },
+    "Fit skirting and door bars" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sockelleisten und Übergangsprofile montieren"
+          }
+        }
+      }
+    },
+    "Fit the drawer runners before the shelves above them. Fix clothes rails to the sides or hang them from a fixed shelf." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Montiere die Schubladenschienen vor den Einlegeböden darüber. Befestige Kleiderstangen an den Seiten oder hänge sie an einen fest montierten Einlegeboden."
+          }
+        }
+      }
+    },
+    "Fit the handle and strike plate" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Drücker und Schliessblech montieren"
+          }
+        }
+      }
+    },
+    "Fit the handle set and tighten it by hand. The latch has to click in without pushing or lifting the door." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Montiere die Drückergarnitur und zieh sie von Hand an. Die Falle muss einrasten, ohne dass du die Tür drückst oder anhebst."
+          }
+        }
+      }
+    },
+    "Fix every cabinet near the top with fixings that suit the wall. Fill the space behind the bracket with a shim so that the cabinet does not bend." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Befestige jeden Schrank oben mit Dübeln und Schrauben, die zur Wand passen. Unterlege den Spalt hinter dem Winkel, damit sich der Schrank nicht verzieht."
+          }
+        }
+      }
+    },
+    "Fix the cabinets to the wall" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schränke an der Wand befestigen"
+          }
+        }
+      }
+    },
+    "Floor" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Boden"
+          }
+        }
+      }
+    },
+    "Floor plus underlay, thickness" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Boden samt Unterlage, Dicke"
+          }
+        }
+      }
+    },
+    "Foam the frame in" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zarge einschäumen"
+          }
+        }
+      }
+    },
+    "For example width at the top" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zum Beispiel Breite oben"
+          }
+        }
+      }
+    },
+    "Gap at the bottom" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spalt unten"
+          }
+        }
+      }
+    },
+    "Gap at the top" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spalt oben"
+          }
+        }
+      }
+    },
+    "Gap between the doors" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fuge zwischen den Türen"
+          }
+        }
+      }
+    },
+    "Gap in the middle" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spalt in der Mitte"
+          }
+        }
+      }
+    },
+    "Gap to the wall" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fuge zur Wand"
+          }
+        }
+      }
+    },
+    "Go to the step before" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zum Schritt davor"
+          }
+        }
+      }
+    },
+    "Hang and adjust the door" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tür einhängen und einstellen"
+          }
+        }
+      }
+    },
+    "Hang and adjust the doors" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Türen einhängen und einstellen"
+          }
+        }
+      }
+    },
+    "Hang the door with a second person. To adjust it, lift it off, screw the hinge pin in or out by one turn and hang it again, until the gap is even and the door stays where you leave it." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hänge die Tür zu zweit ein. Zum Einstellen hebst du sie aus, drehst den Bandstift eine Umdrehung hinein oder heraus und hängst sie wieder ein, bis die Fuge gleichmässig ist und die Tür stehen bleibt, wo du sie loslässt."
+          }
+        }
+      }
+    },
+    "Hang the doors from one side to the other. Set the height first, then the side gap, then the depth, until the gaps are even." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hänge die Türen von einer Seite zur anderen ein. Stelle zuerst die Höhe ein, dann den seitlichen Spalt und dann die Tiefe, bis die Fugen gleichmässig sind."
+          }
+        }
+      }
+    },
+    "Have you checked this?" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hast du das geprüft?"
+          }
+        }
+      }
+    },
+    "Height difference of the floor" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Höhenunterschied des Bodens"
+          }
+        }
+      }
+    },
+    "Height of the finished floor" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Höhe des fertigen Bodens"
+          }
+        }
+      }
+    },
+    "Height, left side" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Höhe, linke Seite"
+          }
+        }
+      }
+    },
+    "Height, right side" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Höhe, rechte Seite"
+          }
+        }
+      }
+    },
+    "Hold the strip plumb against the wall, set the compass to the widest gap and draw the shape of the wall onto the strip. Saw just outside the line, plane to fit and fix the strip." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Halte die Leiste lotrecht an die Wand, stelle den Zirkel auf den grössten Spalt ein und übertrage den Verlauf der Wand auf die Leiste. Säge knapp neben der Linie, hoble die Leiste passend und befestige sie."
+          }
+        }
+      }
+    },
+    "I have read this" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ich habe das gelesen"
+          }
+        }
+      }
+    },
+    "In a building built or renovated before 1994, old vinyl, floor tiles, adhesive and filler can contain asbestos. In some countries it was used even later. You cannot see it. Stop, leave the floor as it is, and have a specialist take a sample first." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In einem Gebäude, das vor 1994 gebaut oder renoviert wurde, können alte Vinylbeläge, Bodenfliesen, Kleber und Spachtelmassen Asbest enthalten. In manchen Ländern wurde er noch länger verwendet. Du kannst ihn nicht sehen. Stopp, lass den Boden, wie er ist, und lass zuerst eine Fachperson eine Probe nehmen."
+          }
+        }
+      }
+    },
+    "In progress" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In Arbeit"
+          }
+        }
+      }
+    },
+    "Instructions" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anleitung"
+          }
+        }
+      }
+    },
+    "Interior door" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Innentür"
+          }
+        }
+      }
+    },
+    "Its notes and photos are deleted too. Measurements stay in the project." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seine Notizen und Fotos werden auch gelöscht. Messungen bleiben im Projekt."
+          }
+        }
+      }
+    },
+    "Its plan and scan are deleted too. Steps in this room stay." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sein Plan und sein Scan werden auch gelöscht. Die Schritte in diesem Raum bleiben."
+          }
+        }
+      }
+    },
+    "Join sides, top and bottom, then measure both diagonals. When they are equal the cabinet is square. Fix the back panel now, because it keeps it that way." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verbinde Seiten, Deckel und Boden und miss dann beide Diagonalen. Sind sie gleich, ist der Schrank rechtwinklig. Befestige jetzt die Rückwand, denn sie hält ihn so."
+          }
+        }
+      }
+    },
+    "Knock off loose plaster, fill deep holes and vacuum the sides so that the foam sticks. Check that the new frame fits with 10 to 20 mm of space on each side, or what the maker asks for." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schlage losen Putz ab, fülle tiefe Löcher und sauge die Seiten ab, damit der Schaum haftet. Prüfe, dass die neue Zarge mit 10 bis 20 mm Luft auf jeder Seite passt oder mit so viel, wie der Hersteller verlangt."
+          }
+        }
+      }
+    },
+    "Largest dip under the straightedge" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grösste Vertiefung unter der Richtlatte"
+          }
+        }
+      }
+    },
+    "Lay a long straightedge on the floor in several directions. Most makers allow 2 to 3 mm per metre. Have the moisture of a new screed measured with the CM method. The limit is 2.0 percent for cement screed and 0.5 percent for calcium sulphate screed, or 1.8 and 0.3 percent with underfloor heating. For real wood on cement screed, stay 0.2 percent lower. A wooden subfloor may hold 10 percent at most. A new heated screed also needs its heat-up run first: ask the installer for the record." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lege eine lange Richtlatte in mehreren Richtungen auf den Boden. Die meisten Hersteller erlauben 2 bis 3 mm pro Meter. Lass die Feuchte eines neuen Estrichs (Unterlagsbodens) mit der CM-Methode messen. Die Grenze liegt bei 2,0 Prozent für Zementestrich und 0,5 Prozent für Calciumsulfatestrich (Anhydrit), mit Bodenheizung bei 1,8 und 0,3 Prozent. Bei Echtholz auf Zementestrich bleib 0,2 Prozent darunter. Ein Untergrund aus Holz darf höchstens 10 Prozent haben. Ein neuer Estrich mit Bodenheizung muss ausserdem zuerst aufgeheizt werden (Belegreifheizen): Verlange das Protokoll vom Heizungsbetrieb."
+          }
+        }
+      }
+    },
+    "Lay the boards along the main light or along the longer wall. Work out how wide the last row will be. If it is under 5 cm, saw the first row narrower so that both are about the same. Mix boards from several packs. Plan a gap for a door bar in every doorway, and leave the floor out under fitted kitchen units." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verlege die Dielen in Richtung des Lichteinfalls oder entlang der längeren Wand. Rechne aus, wie breit die letzte Reihe wird. Ist sie schmaler als 5 cm, säge die erste Reihe schmaler, damit beide etwa gleich breit sind. Mische Dielen aus mehreren Paketen. Plane in jeder Türöffnung eine Fuge für ein Übergangsprofil ein und lass den Boden unter fest eingebauten Küchenschränken weg."
+          }
+        }
+      }
+    },
+    "Lay the closed packs flat in the room where the floor goes. Keep the room at 18 to 22 °C and 40 to 60 percent humidity, or at what the maker asks for. Do not open the packs yet." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lege die geschlossenen Pakete flach in den Raum, in den der Boden kommt. Halte den Raum bei 18 bis 22 °C und 40 bis 60 Prozent Luftfeuchtigkeit oder bei den Werten, die der Hersteller verlangt. Öffne die Pakete noch nicht."
+          }
+        }
+      }
+    },
+    "Lay the first row" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erste Reihe verlegen"
+          }
+        }
+      }
+    },
+    "Lay the remaining rows" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Übrige Reihen verlegen"
+          }
+        }
+      }
+    },
+    "Lay the three parts face down on a blanket. Glue the mitres, pull the corners together with the fittings supplied and check them with a square. Let the glue dry." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lege die drei Teile mit der Sichtseite nach unten auf eine Decke. Verleime die Gehrungen, zieh die Ecken mit den mitgelieferten Beschlägen zusammen und prüfe sie mit einem Winkel. Lass den Leim trocknen."
+          }
+        }
+      }
+    },
+    "Lay the vapour barrier and underlay" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dampfsperre und Unterlage verlegen"
+          }
+        }
+      }
+    },
+    "Length, left side" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Länge, linke Seite"
+          }
+        }
+      }
+    },
+    "Length, right side" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Länge, rechte Seite"
+          }
+        }
+      }
+    },
+    "Let the packs rest for 48 hours" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pakete 48 Stunden liegen lassen"
+          }
+        }
+      }
+    },
+    "Level and clean the subfloor" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Untergrund ausgleichen und reinigen"
+          }
+        }
+      }
+    },
+    "Lift the cabinets onto the plinth with a second person. Line up the front edges, clamp the cabinets together and screw them to each other." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hebe die Schränke zu zweit auf den Sockel. Richte die Vorderkanten aus, spanne die Schränke mit Zwingen zusammen und verschraube sie miteinander."
+          }
+        }
+      }
+    },
+    "Lift the door off its hinges with a second person. Pry off the trim, saw through the frame and take it out in pieces. Wear gloves and goggles." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hebe die Tür zu zweit aus den Bändern. Heble die Zierbekleidung ab, säge die Zarge durch und nimm sie in Stücken heraus. Trage Handschuhe und Schutzbrille."
+          }
+        }
+      }
+    },
+    "Light switches usually sit right beside the door. Look for cables with a detector before you chisel, saw or drill, switch that circuit off, and leave any electrical work to an electrician. In a building built or renovated before 1994, filler and tile adhesive can contain asbestos: have a sample tested before you chisel or sand." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lichtschalter sitzen meist direkt neben der Tür. Suche mit einem Leitungssucher nach Kabeln, bevor du stemmst, sägst oder bohrst, schalte diesen Stromkreis ab und überlass alle Elektroarbeiten einer Elektrofachkraft. In einem Gebäude, das vor 1994 gebaut oder renoviert wurde, können Spachtelmasse und Fliesenkleber Asbest enthalten: Lass eine Probe untersuchen, bevor du stemmst oder schleifst."
+          }
+        }
+      }
+    },
+    "List every part with length, width, thickness and edge banding. Use only measurements you took by tape or laser. All cabinets together should be 2 to 4 cm narrower than the smallest width, and filler strips wider than the gap they cover. Have the boards cut at the timber shop and order hinges, rails and fixings." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notiere jedes Teil mit Länge, Breite, Dicke und Kantenband. Verwende nur Masse, die du mit Massband oder Laser gemessen hast. Alle Schränke zusammen sollten 2 bis 4 cm schmaler sein als die kleinste Breite und die Passleisten breiter als der Spalt, den sie verdecken. Lass die Platten im Holzhandel zuschneiden und bestelle Scharniere, Schienen und Befestigungsmaterial."
+          }
+        }
+      }
+    },
+    "Look for cables and pipes with a detector first. Then knock and drill a small test hole to find out if the walls are masonry or plasterboard. Note sockets and switches. Have the cause of any damp patch fixed before you build. On an outside wall, plan a few centimetres of air behind the cabinets, with openings at the bottom and top." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suche zuerst mit einem Leitungssucher nach Kabeln und Rohren. Klopfe dann die Wände ab und bohre ein kleines Testloch, um herauszufinden, ob sie aus Mauerwerk oder Gipskarton sind. Notiere Steckdosen und Schalter. Lass die Ursache von feuchten Stellen beheben, bevor du baust. Plane an einer Aussenwand ein paar Zentimeter Luft hinter den Schränken ein, mit Öffnungen unten und oben."
+          }
+        }
+      }
+    },
+    "Mark as done anyway" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trotzdem als erledigt markieren"
+          }
+        }
+      }
+    },
+    "Mark as not done" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Als nicht erledigt markieren"
+          }
+        }
+      }
+    },
+    "Measure each wall at floor level. Measure length and width on both sides, because rooms are rarely square. Note the space under every door." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Miss jede Wand auf Bodenhöhe. Miss Länge und Breite auf beiden Seiten, denn Räume sind selten rechtwinklig. Notiere den Abstand unter jeder Tür."
+          }
+        }
+      }
+    },
+    "Measure from wall to wall, above the skirting: the width at the bottom, middle and top, the height and depth on both sides, and both diagonals. If the diagonals differ, the niche is out of square. The smallest width counts. Use a level to see how much higher the floor is at one end." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Miss von Wand zu Wand, oberhalb der Sockelleisten: die Breite unten, in der Mitte und oben, Höhe und Tiefe auf beiden Seiten und beide Diagonalen. Sind die Diagonalen verschieden, ist die Nische nicht rechtwinklig. Die kleinste Breite zählt. Miss mit einer Wasserwaage, wie viel höher der Boden auf einer Seite ist."
+          }
+        }
+      }
+    },
+    "Measure the niche" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nische messen"
+          }
+        }
+      }
+    },
+    "Measure the opening" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öffnung messen"
+          }
+        }
+      }
+    },
+    "Measure the opening in the wall, not inside the old frame. Pry off the trim on one side to see the edge of the wall. Measure the width at the bottom, middle and top, and the height on both sides from the finished floor. The smallest value counts. Measure the wall thickness including plaster and tiles in several places, and use the largest value." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Miss die Öffnung in der Wand, nicht innen an der alten Zarge. Heble auf einer Seite die Zierbekleidung ab, damit du die Kante der Wand siehst. Miss die Breite unten, in der Mitte und oben und die Höhe auf beiden Seiten ab dem fertigen Boden. Der kleinste Wert zählt. Miss die Wandstärke samt Putz und Fliesen an mehreren Stellen und nimm den grössten Wert."
+          }
+        }
+      }
+    },
+    "Measure the room" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Raum messen"
+          }
+        }
+      }
+    },
+    "Measurements to take" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Was zu messen ist"
+          }
+        }
+      }
+    },
+    "More" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mehr"
+          }
+        }
+      }
+    },
+    "More projects" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weitere Projekte"
+          }
+        }
+      }
+    },
+    "Move to the archive" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ins Archiv verschieben"
+          }
+        }
+      }
+    },
+    "Name" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Name"
+          }
+        }
+      }
+    },
+    "Never drill, chisel or screw into a floor with underfloor heating or unknown pipes. Screed samples may only be taken at the marked points. If boards give way or beams are soft, have a carpenter look at the structure." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bohre, stemme und schraube nie in einen Boden mit Bodenheizung oder unbekannten Leitungen. Estrichproben dürfen nur an den markierten Stellen genommen werden. Wenn Bretter nachgeben oder Balken weich sind, lass die Konstruktion von einer Zimmerei prüfen."
+          }
+        }
+      }
+    },
+    "Never shorten a fire door or the entrance door of a flat. A hollow door has only a narrow solid edge at the bottom, so check how much the maker lets you take off. A steel frame stays as it is." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kürze nie eine Brandschutztür oder eine Wohnungstür. Eine Tür mit Hohlraum hat unten nur eine schmale massive Kante. Prüfe deshalb, wie viel der Hersteller abzusägen erlaubt. Eine Stahlzarge bleibt, wie sie ist."
+          }
+        }
+      }
+    },
+    "New project" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neues Projekt"
+          }
+        }
+      }
+    },
+    "Next step" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nächster Schritt"
+          }
+        }
+      }
+    },
+    "No open projects" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine offenen Projekte"
+          }
+        }
+      }
+    },
+    "No photos yet" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noch keine Fotos"
+          }
+        }
+      }
+    },
+    "No projects yet" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noch keine Projekte"
+          }
+        }
+      }
+    },
+    "No room" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kein Raum"
+          }
+        }
+      }
+    },
+    "No steps yet" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noch keine Schritte"
+          }
+        }
+      }
+    },
+    "None" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nichts"
+          }
+        }
+      }
+    },
+    "Not started" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nicht begonnen"
+          }
+        }
+      }
+    },
+    "Not yet" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noch nicht"
+          }
+        }
+      }
+    },
+    "Notes" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notizen"
+          }
+        }
+      }
+    },
+    "OK" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OK"
+          }
+        }
+      }
+    },
+    "On screed or concrete, lay PE foil with the overlap the maker gives, tape it and turn it up at the walls. Leave the foil out on wooden subfloors. Lay the underlay edge to edge, never overlapping." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lege auf Estrich oder Beton eine PE-Folie mit der Überlappung, die der Hersteller angibt, verklebe sie und zieh sie an den Wänden hoch. Lass die Folie auf Holzuntergründen weg. Verlege die Unterlage Kante an Kante, nie überlappend."
+          }
+        }
+      }
+    },
+    "Open" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Offen"
+          }
+        }
+      }
+    },
+    "Open the archive" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Archiv öffnen"
+          }
+        }
+      }
+    },
+    "Order by the maker's size table using your smallest width and height and your largest wall thickness. Order the handle set, frame foam, wedges and door spreaders as well." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bestelle nach der Masstabelle des Herstellers, mit deiner kleinsten Breite und Höhe und deiner grössten Wandstärke. Bestelle auch Drückergarnitur, Zargenschaum, Keile und Zargenspreizer."
+          }
+        }
+      }
+    },
+    "Order the door, frame and fittings" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tür, Zarge und Beschläge bestellen"
+          }
+        }
+      }
+    },
+    "Photo %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Foto %@"
+          }
+        }
+      }
+    },
+    "Photo from %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Foto vom %@"
+          }
+        }
+      }
+    },
+    "Photos" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fotos"
+          }
+        }
+      }
+    },
+    "Photos missing on this device: %lld" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fotos, die auf diesem Gerät fehlen: %lld"
+          }
+        }
+      }
+    },
+    "Photos of the finished work" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fotos der fertigen Arbeit"
+          }
+        }
+      }
+    },
+    "Photos you add here or in a step are kept with the project." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fotos, die du hier oder in einem Schritt hinzufügst, bleiben beim Projekt."
+          }
+        }
+      }
+    },
+    "Pick a floor, a door or a built-in wardrobe and get every step in order." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wähle einen Boden, eine Tür oder einen Einbauschrank und du bekommst jeden Schritt in der richtigen Reihenfolge."
+          }
+        }
+      }
+    },
+    "Plan the inside" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Innenraum planen"
+          }
+        }
+      }
+    },
+    "Plan the rows" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reihen planen"
+          }
+        }
+      }
+    },
+    "Planned" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geplant"
+          }
+        }
+      }
+    },
+    "Project" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Projekt"
+          }
+        }
+      }
+    },
+    "Project photos" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Projektfotos"
+          }
+        }
+      }
+    },
+    "Projects" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Projekte"
+          }
+        }
+      }
+    },
+    "Pull at the top of the cabinets to check that they hold. Cover the screw heads, seal the joint to the wall with acrylic and note the hinge type for later." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zieh oben an den Schränken, um zu prüfen, ob sie halten. Decke die Schraubenköpfe ab, dichte die Fuge zur Wand mit Acryl ab und notiere den Scharniertyp für später."
+          }
+        }
+      }
+    },
+    "Pull off the skirting, take up the old covering and remove staples, nails and adhesive. Number the skirting on the back if you want to use it again. Cables can run behind it." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zieh die Sockelleisten ab, nimm den alten Belag heraus und entferne Klammern, Nägel und Kleber. Nummeriere die Sockelleisten auf der Rückseite, wenn du sie wieder verwenden willst. Dahinter können Kabel liegen."
+          }
+        }
+      }
+    },
+    "Put a piece of floor on a piece of underlay against the frame and saw along the top. The floor slides under the frame with 2 to 3 mm of air. If the door no longer clears the new floor, lift it off, tape over the cut line and saw the bottom." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lege ein Stück Boden auf einem Stück Unterlage an die Zarge und säge oben entlang. Der Boden kommt mit 2 bis 3 mm Luft unter die Zarge. Wenn die Tür über dem neuen Boden nicht mehr aufgeht, hebe sie aus, klebe die Schnittlinie ab und säge sie unten ab."
+          }
+        }
+      }
+    },
+    "Put the cabinets together" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schränke zusammenbauen"
+          }
+        }
+      }
+    },
+    "Remove from finished work" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aus «Fertige Arbeit» entfernen"
+          }
+        }
+      }
+    },
+    "Remove skirting and the old floor" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sockelleisten und alten Boden entfernen"
+          }
+        }
+      }
+    },
+    "Remove the old door and frame" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alte Tür und Zarge ausbauen"
+          }
+        }
+      }
+    },
+    "Rename" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Umbenennen"
+          }
+        }
+      }
+    },
+    "Rename room" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Raum umbenennen"
+          }
+        }
+      }
+    },
+    "Reorder" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reihenfolge ändern"
+          }
+        }
+      }
+    },
+    "Room" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Raum"
+          }
+        }
+      }
+    },
+    "Room, for example living room" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Raum, zum Beispiel Wohnzimmer"
+          }
+        }
+      }
+    },
+    "Rule out asbestos" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Asbest ausschliessen"
+          }
+        }
+      }
+    },
+    "Sand down high spots, fill low spots with levelling compound and let it dry as long as the bag says. Screw down creaking boards on a wooden floor. Vacuum twice." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schleife hohe Stellen ab, fülle tiefe Stellen mit Ausgleichsmasse und lass sie so lange trocknen, wie es auf dem Sack steht. Schraube bei einem Holzboden knarrende Bretter fest. Sauge zweimal."
+          }
+        }
+      }
+    },
+    "Save" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Speichern"
+          }
+        }
+      }
+    },
+    "Scribe the filler strips" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Passleisten an die Wand anpassen"
+          }
+        }
+      }
+    },
+    "Seal the joint to the wall with acrylic, and the foot of the frame to a hard floor with silicone, so that water stays out. Open and close the door ten times and listen for rubbing." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dichte die Fuge zur Wand mit Acryl ab und den Fuss der Zarge auf einem harten Boden mit Silikon, damit kein Wasser eindringt. Öffne und schliesse die Tür zehnmal und achte darauf, ob sie streift."
+          }
+        }
+      }
+    },
+    "Seal the joints and check" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fugen abdichten und prüfen"
+          }
+        }
+      }
+    },
+    "Set and align the frame" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zarge einsetzen und ausrichten"
+          }
+        }
+      }
+    },
+    "Set door spreaders at the top, middle and bottom, level with the hinges and the strike plate. Protect the frame with pieces of card. Hang the door, check that the gap is even all round, then take it off again." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Setze Zargenspreizer oben, in der Mitte und unten ein, auf Höhe der Bänder und des Schliessblechs. Schütze die Zarge mit Kartonstücken. Hänge die Tür ein, prüfe, ob die Fuge rundum gleichmässig ist, und nimm die Tür wieder ab."
+          }
+        }
+      }
+    },
+    "Set spacers for a gap of 12 to 15 mm to every wall, or what the maker asks for. The first row has to be dead straight, so check it with a string line." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Setze Abstandskeile für eine Fuge von 12 bis 15 mm zu jeder Wand oder so viel, wie der Hersteller verlangt. Die erste Reihe muss ganz gerade sein. Prüfe sie deshalb mit einer Schnur."
+          }
+        }
+      }
+    },
+    "Set the plinth on the highest point of the floor and shim it until it is level in both directions. Everything above depends on it." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Setze den Sockel auf den höchsten Punkt des Bodens und unterlege ihn, bis er in beide Richtungen waagrecht ist. Alles darüber hängt davon ab."
+          }
+        }
+      }
+    },
+    "Shorten door frames and doors" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Türzargen und Türen kürzen"
+          }
+        }
+      }
+    },
+    "Show as finished work" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Als fertige Arbeit zeigen"
+          }
+        }
+      }
+    },
+    "Show the summary" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zusammenfassung zeigen"
+          }
+        }
+      }
+    },
+    "Some photos could not be added" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Einige Fotos konnten nicht hinzugefügt werden"
+          }
+        }
+      }
+    },
+    "Something else" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Etwas anderes"
+          }
+        }
+      }
+    },
+    "Sort out what hangs and what lies. Hanging clothes need about 60 cm of inside depth. Keep shelves of 19 mm board under about 80 cm, less for books. Leave room at both sides and at the top for filler strips, and check that the doors can open." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Überlege, was hängt und was liegt. Kleider auf Bügeln brauchen etwa 60 cm Innentiefe. Einlegeböden aus 19-mm-Platten sollten höchstens etwa 80 cm breit sein, für Bücher weniger. Lass auf beiden Seiten und oben Platz für Passleisten und prüfe, ob sich die Türen öffnen lassen."
+          }
+        }
+      }
+    },
+    "Space under the door" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abstand unter der Tür"
+          }
+        }
+      }
+    },
+    "Stand on the side the door opens towards. Hinges on the left make it a left-hand door, hinges on the right a right-hand door. Check that it does not hit furniture, a radiator or a light switch." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stell dich auf die Seite, zu der die Tür aufgeht. Sind die Bänder links, ist es eine linke Tür (DIN links), sind sie rechts, eine rechte Tür (DIN rechts). Prüfe, dass sie nicht an Möbel, Heizkörper oder Lichtschalter stösst."
+          }
+        }
+      }
+    },
+    "Stand the cabinets in the niche" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schränke in die Nische stellen"
+          }
+        }
+      }
+    },
+    "Stand the frame in the opening and wedge it at the top corners. Make both sides plumb in both directions and the top level. If the floor is still to be laid, put the frame on blocks as high as floor and underlay, plus 3 mm." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stelle die Zarge in die Öffnung und verkeile sie an den oberen Ecken. Richte beide Seiten in beide Richtungen lotrecht aus und das obere Teil waagrecht. Wird der Boden erst später verlegt, stelle die Zarge auf Klötze, so hoch wie Boden und Unterlage plus 3 mm."
+          }
+        }
+      }
+    },
+    "Start" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beginnen"
+          }
+        }
+      }
+    },
+    "Start each row with an offcut of at least 30 cm and keep the end joints at least 30 cm apart. Some wood floors need 50 cm. Close joints with a tapping block, never with the hammer directly. If the room is longer or wider than 8 m, check where the maker wants an expansion joint." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beginne jede Reihe mit einem Reststück von mindestens 30 cm und halte die Stösse mindestens 30 cm auseinander. Manche Holzböden brauchen 50 cm. Schliesse die Fugen mit einem Schlagklotz, nie direkt mit dem Hammer. Ist der Raum länger oder breiter als 8 m, prüfe, wo der Hersteller eine Dehnungsfuge verlangt."
+          }
+        }
+      }
+    },
+    "Started on %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Begonnen am %@"
+          }
+        }
+      }
+    },
+    "Step %lld of %lld" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schritt %1$lld von %2$lld"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Step %1$lld of %2$lld"
+          }
+        }
+      }
+    },
+    "Steps" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schritte"
+          }
+        }
+      }
+    },
+    "Steps that come first" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schritte, die zuerst kommen"
+          }
+        }
+      }
+    },
+    "Stop and check first" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stopp, zuerst prüfen"
+          }
+        }
+      }
+    },
+    "Stop if the opening has to become wider or higher, or if you want a new one. The wall may carry load, and a structural engineer has to decide. The entrance door of a flat and doors to a stairwell, cellar, garage or boiler room are often fire doors and must be replaced by a specialist." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stopp, wenn die Öffnung breiter oder höher werden muss oder wenn du eine neue willst. Die Wand kann tragend sein, das muss eine Fachperson für Statik entscheiden. Wohnungstüren und Türen zu Treppenhaus, Keller, Garage oder Heizungsraum sind oft Brandschutztüren und müssen von einem Fachbetrieb ersetzt werden."
+          }
+        }
+      }
+    },
+    "Summary as PDF" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zusammenfassung als PDF"
+          }
+        }
+      }
+    },
+    "Take a photo" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Foto aufnehmen"
+          }
+        }
+      }
+    },
+    "Take off the skirting inside the niche, patch holes and paint the walls now, while you can still reach them." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entferne die Sockelleisten in der Nische, fülle Löcher und streiche die Wände jetzt, solange du noch herankommst."
+          }
+        }
+      }
+    },
+    "Take out all spacers. Fix the skirting to the wall and never to the floor, so the floor can move. Fit the door bars." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nimm alle Abstandskeile heraus. Befestige die Sockelleisten an der Wand und nie am Boden, damit sich der Boden bewegen kann. Montiere die Übergangsprofile."
+          }
+        }
+      }
+    },
+    "Take out spreaders and wedges, cut the foam flush and push the second half of the frame into its groove. It evens out small differences in wall thickness." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nimm Spreizer und Keile heraus, schneide den Schaum bündig ab und schiebe die zweite Hälfte der Zarge in die Nut. Sie gleicht kleine Unterschiede in der Wandstärke aus."
+          }
+        }
+      }
+    },
+    "The archive is empty" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Archiv ist leer"
+          }
+        }
+      }
+    },
+    "Title" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Titel"
+          }
+        }
+      }
+    },
+    "Try again, or pick another photo." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Versuche es noch einmal oder wähle ein anderes Foto."
+          }
+        }
+      }
+    },
+    "Use foam made for door frames, wear gloves and goggles, and air the room. Fill the gap fully behind the hinges and the strike plate, and cover at least a third of each upright. Work in small amounts, because foam expands. A door over 40 kg also needs screws. Leave spreaders and wedges in until the foam has cured for as long as the can says." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Benutze Schaum für Türzargen, trage Handschuhe und Schutzbrille und lüfte den Raum. Fülle die Fuge hinter den Bändern und dem Schliessblech ganz aus und schäume an jeder Seite mindestens ein Drittel der Höhe ein. Arbeite mit kleinen Mengen, denn Schaum dehnt sich aus. Eine Tür über 40 kg braucht zusätzlich Schrauben. Lass Spreizer und Keile drin, bis der Schaum so lange ausgehärtet ist, wie es auf der Dose steht."
+          }
+        }
+      }
+    },
+    "Use the detector before every hole. It can miss plastic water pipes. Moving a socket or switch is a job for an electrician, a gas pipe is one for a gas fitter, and a junction box must stay within reach. In a building built or renovated before 1994, plaster, filler and tile adhesive can contain asbestos: have a sample tested before you drill or sand." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Benutze den Leitungssucher vor jedem Loch. Wasserrohre aus Kunststoff kann er übersehen. Steckdosen und Schalter versetzt eine Elektrofachkraft, Gasleitungen ein Fachbetrieb für Gas, und eine Abzweigdose muss zugänglich bleiben. In einem Gebäude, das vor 1994 gebaut oder renoviert wurde, können Putz, Spachtelmasse und Fliesenkleber Asbest enthalten: Lass eine Probe untersuchen, bevor du bohrst oder schleifst."
+          }
+        }
+      }
+    },
+    "Waits for" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wartet auf"
+          }
+        }
+      }
+    },
+    "Walk the whole floor and listen for creaks. Check that the doors open freely. Keep a pack of boards and the label with the batch number for repairs." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geh den ganzen Boden ab und achte auf Knarren. Prüfe, ob die Türen frei aufgehen. Behalte ein Paket Dielen und das Etikett mit der Chargennummer für Reparaturen."
+          }
+        }
+      }
+    },
+    "Wall thickness" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wandstärke"
+          }
+        }
+      }
+    },
+    "What are you building?" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Was baust du?"
+          }
+        }
+      }
+    },
+    "What to do" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Was zu tun ist"
+          }
+        }
+      }
+    },
+    "Width at the bottom" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Breite unten"
+          }
+        }
+      }
+    },
+    "Width at the top" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Breite oben"
+          }
+        }
+      }
+    },
+    "Width in the middle" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Breite in der Mitte"
+          }
+        }
+      }
+    },
+    "Width of the last row" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Breite der letzten Reihe"
+          }
+        }
+      }
+    },
+    "Width, far end" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Breite, hinten"
+          }
+        }
+      }
+    },
+    "Width, near end" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Breite, vorn"
+          }
+        }
+      }
+    },
+    "Write the cut list and order" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zuschnittliste schreiben und bestellen"
+          }
+        }
+      }
+    },
+    "Yes, it is safe to go on" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ja, ich kann gefahrlos weitermachen"
+          }
+        }
+      }
+    },
+    "You can add more rooms later." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weitere Räume kannst du später hinzufügen."
+          }
+        }
+      }
+    },
+    "Your own steps" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eigene Schritte"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}
