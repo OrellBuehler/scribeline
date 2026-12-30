@@ -32,7 +32,7 @@ struct MeasurementList: View {
         Callout(
           .note,
           title: String(localized: "\(estimatedCount) estimated lengths", bundle: .module),
-          message: String(localized: "Confirm them with a tape or laser before you cut.", bundle: .module)
+          message: String(localized: "Confirm with a tape or laser before you cut.", bundle: .module)
         )
         .listRowInsets(EdgeInsets())
         .listRowBackground(Color.clear)

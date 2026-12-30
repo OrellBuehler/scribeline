@@ -141,7 +141,7 @@
         }
       }
     },
-    "Confirm them with a tape or laser before you cut." : {
+    "Confirm with a tape or laser before you cut." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -487,12 +487,12 @@
         }
       }
     },
-    "Name, such as “Niche, width at the bottom”" : {
+    "Name, such as “Niche width”" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Name, zum Beispiel «Nische, Breite unten»"
+            "value" : "Name, zum Beispiel «Nischenbreite»"
           }
         }
       }

@@ -23,7 +23,7 @@ struct LengthCard: View {
   var body: some View {
     VStack(alignment: .leading, spacing: Space.m) {
       TextField(text: $draft.label, axis: .vertical) {
-        Text("Name, such as “Niche, width at the bottom”", bundle: .module)
+        Text("Name, such as “Niche width”", bundle: .module)
       }
       .font(.headline)
       .foregroundStyle(.inkSecondary)
@@ -75,7 +75,7 @@ struct LengthCard: View {
         LabeledContent {
           DimensionText(DimensionValue(replaced))
         } label: {
-          Text("Before", bundle: .module)
+          Text("Before", bundle: .module).foregroundStyle(.ink)
           Text(replaced.source.name)
         }
       }
