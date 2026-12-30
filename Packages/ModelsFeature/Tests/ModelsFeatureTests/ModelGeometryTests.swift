@@ -62,6 +62,7 @@ struct ModelGeometryTests {
     let geometry = try ModelGeometry(contentsOf: obj)
     let corners = try #require(geometry.parts.first).corners
     #expect(corners.count == 15)
+    #expect(geometry.textures == [[0, 0], [1, 0]])
     #expect(corners[6...8].map(\.texture) == [0, 1, 0])
     #expect(corners[9...11].map(\.normal) == [0, 0, 0])
     #expect(corners[12...14].map(\.position) == [0, 1, 2])
@@ -69,12 +70,18 @@ struct ModelGeometryTests {
     #expect(normals(in: geometry).allSatisfy { $0 == [0, 0, 1] })
   }
 
-  @Test func fillsLShapedFacesOnlyInside() {
-    let worktop: [SIMD3<Float>] = [[0, 0, 0], [3, 0, 0], [3, 1, 0], [1, 1, 0], [1, 2, 0], [0, 2, 0]]
-    for shape in [worktop, worktop.reversed(), Array(worktop[2...] + worktop[..<2])] {
-      let triangles = OBJReader.triangulate(shape).map { shape[$0] }
-      #expect(triangles.count == 12)
-      #expect(area(triangles) == 4)
+  @Test(arguments: [
+    (4, [[0, 0], [3, 0], [3, 1], [1, 1], [1, 2], [0, 2]]),
+    (5, [[2, 0], [2, 2], [3, 2], [3, 3], [0, 3], [0, 2], [1, 2], [1, 0]]),
+    (6, [[0, 0], [3, 0], [3, 3], [2, 3], [2, 2], [1, 2], [1, 1], [0, 1]]),
+    (15, [[0, 0], [4, 0], [4, 4], [0, 4], [0, 0], [1, 1], [1, 2], [2, 2], [2, 1], [1, 1]]),
+  ] as [(Float, [SIMD2<Float>])])
+  func fillsConcaveFacesOnlyInside(size: Float, outline: [SIMD2<Float>]) {
+    for start in outline.indices {
+      let shape = (outline[start...] + outline[..<start]).map { SIMD3($0, 0) }
+      for shape in [shape, shape.reversed()] {
+        #expect(area(OBJReader.triangulate(shape).map { shape[$0] }) == size)
+      }
     }
   }
 
@@ -150,6 +157,34 @@ struct ModelGeometryTests {
     #expect(geometry.parts[3].material.color == [0.2, 0.3, 0.4])
   }
 
+  @Test func readsFilesFromWindows() throws {
+    let mtl = folder.appending(path: "alt.mtl")
+    try #require("newmtl Küche\r\nmap_Kd Küche.png\r\n".data(using: .isoLatin1)).write(to: mtl)
+    let obj = folder.appending(path: "alt.obj")
+    try (Data([0xEF, 0xBB, 0xBF]) + Data("v 0 0 0\r\nv 1 0 0\r\nv 0 1 0\r\nmtllib alt.mtl\r\nusemtl ".utf8)
+      + #require("Küche\r\nf 1 2 3 # front\r\n".data(using: .isoLatin1))).write(to: obj)
+    let image = try file("Küche.png")
+    #expect(try ModelGeometry(contentsOf: obj, companions: [mtl, image]).parts.map(\.material.image) == [image])
+  }
+
+  @Test func readsBinarySTLThatStartsLikeText() throws {
+    let url = try BoxFiles.binarySTL(in: folder)
+    var data = Data("solid box".utf8) + Data(repeating: 0x20, count: 71)
+    data += try Data(contentsOf: url).dropFirst(80) + Data(count: 7)
+    try data.write(to: url)
+    #expect(try ModelGeometry(contentsOf: url).extents == [100, 200, 300])
+  }
+
+  @Test func rejectsImpossibleNumbersInBinarySTL() throws {
+    let url = try BoxFiles.binarySTL(in: folder)
+    var data = try Data(contentsOf: url)
+    for number in [Float(3e38), .infinity, .nan] {
+      withUnsafeBytes(of: number.bitPattern.littleEndian) { data.replaceSubrange(108..<112, with: $0) }
+      try data.write(to: url)
+      #expect(throws: ModelImportError.unreadable) { try ModelGeometry(contentsOf: url) }
+    }
+  }
+
   @Test func noticesMissingMaterials() throws {
     let obj = try file("wardrobe.obj", "# exported\nmtllib wardrobe.mtl\nv 0 0 0\nv 1 0 0\nv 0 1 0\nf 1 2 3\n")
     let mtl = try file("wardrobe.mtl", "newmtl oak\nmap_Kd oak.png\n")
@@ -158,7 +193,8 @@ struct ModelGeometryTests {
     #expect(try !ModelGeometry(contentsOf: obj, companions: [mtl, file("oak.png")]).isMissingFiles)
   }
 
-  @Test(arguments: ["", "not a model", "solid x\nvertex 1 2\nendsolid", "v 0 0 0\nf 1 2 3", "v 0 0 0\nv 0 0 0\nv 0 0 0\nf 1 2 3", "v 0 x 0"])
+  @Test(arguments: ["", "not a model", "solid x\nvertex 1 2\nendsolid", "v 0 0 0\nf 1 2 3", "v 0 0 0\nv 0 0 0\nv 0 0 0\nf 1 2 3", "v 0 x 0",
+    "v 0 0 0\nv 1e20 0 0\nv 0 1e20 0\nf 1 2 3", "v 0 0 0\nv 3e-12 0 0\nv 0 1e-11 0\nf 1 2 3", "v 0 0 0\nv 1e39 0 0\nv nan 0 0\nf 1 2 3"])
   func rejectsFilesWithoutAShape(text: String) throws {
     for name in ["empty.stl", "empty.obj"] {
       let file = try file(name, text)

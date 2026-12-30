@@ -56,7 +56,9 @@ struct ModelGeometry: Sendable {
     let position = SIMD3(values[0], values[1], values[2])
     let origin = origin ?? position
     self.origin = origin
-    positions.append(SIMD3<Float>(position - origin))
+    let offset = SIMD3<Float>(position - origin)
+    guard offset.max() < 1e8, offset.min() > -1e8 else { throw ModelImportError.unreadable }
+    positions.append(offset)
   }
 
   private mutating func addMissingNormals() {
@@ -68,7 +70,7 @@ struct ModelGeometry: Sendable {
         let triangle = corners[start..<start + 3]
         let points = triangle.map { positions[Int($0.position)] }
         let direction = (points[1] - points[0]).cross(points[2] - points[0])
-        guard direction.length > 0 else { continue }
+        guard direction.length > 1e-18 else { continue }
         parts[index].corners += triangle
         directions.append(direction)
       }
@@ -125,7 +127,8 @@ extension SIMD3<Float> {
 }
 
 func textLines(_ data: Data) -> [ArraySlice<UInt8>] {
-  [UInt8](data).split { $0 == 0x0A || $0 == 0x0D }
+  let mark: [UInt8] = [0xEF, 0xBB, 0xBF]
+  return [UInt8](data)[(data.starts(with: mark) ? 3 : 0)...].split { $0 == 0x0A || $0 == 0x0D }
 }
 
 func words(_ line: ArraySlice<UInt8>) -> [Substring] {

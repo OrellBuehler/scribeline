@@ -14,6 +14,7 @@ enum OBJReader {
     var unfinished: ArraySlice<UInt8> = []
     for var line in textLines(try Data(contentsOf: url)) {
       if !unfinished.isEmpty { line = unfinished + line }
+      guard line.first != UInt8(ascii: "#") else { continue }
       unfinished = line.last == UInt8(ascii: "\\") ? line.dropLast() : []
       guard unfinished.isEmpty else { continue }
       let words = words(line)
@@ -21,13 +22,14 @@ enum OBJReader {
       case "v":
         try geometry.addPosition(words.dropFirst().prefix(3).map { Double($0) }[...])
       case "vt":
-        let values = words.dropFirst().prefix(2).map { Float($0) ?? 0 }
-        geometry.textures.append(SIMD2(values.first ?? 0, values.count > 1 ? values[1] : 0))
+        let values = words.dropFirst().prefix(2).compactMap { Float($0) }.filter(\.isFinite)
+        geometry.textures.append(values.count == 2 ? SIMD2(values) : .zero)
       case "vn":
-        let values = words.dropFirst().prefix(3).map { Float($0) ?? 0 }
-        geometry.normals.append(values.count == 3 ? SIMD3(values) : .zero)
+        let values = words.dropFirst().prefix(3).compactMap { Float($0) }
+        let normal = values.count == 3 ? SIMD3(values) : .zero
+        geometry.normals.append(normal.length.isNormal ? normal / normal.length : .zero)
       case "f":
-        let polygon = try words.dropFirst().map { try corner($0, in: geometry) }
+        let polygon = try words.dropFirst().prefix { !$0.hasPrefix("#") }.map { try corner($0, in: geometry) }
         guard polygon.count > 2 else { continue }
         if partIndices[material] == nil {
           partIndices[material] = geometry.parts.count
@@ -60,7 +62,7 @@ enum OBJReader {
         name = value(of: line)
         library[name] = .init()
       case "kd":
-        let values = words.dropFirst().prefix(3).compactMap { Double($0) }
+        let values = words.dropFirst().prefix(3).compactMap { Double($0) }.filter(\.isFinite)
         guard let red = values.first else { continue }
         library[name]?.color = values.count == 3 ? SIMD3(values) : SIMD3(repeating: red)
       case "d":
@@ -93,7 +95,8 @@ enum OBJReader {
   private static func value(of line: ArraySlice<UInt8>) -> String {
     let isSpace: (UInt8) -> Bool = { $0 == 0x20 || $0 == 0x09 }
     let value = line.drop(while: isSpace).drop { !isSpace($0) }
-    return String(decoding: value, as: UTF8.self).trimmingCharacters(in: .whitespaces)
+    let text = String(bytes: value, encoding: .utf8) ?? String(bytes: value, encoding: .isoLatin1) ?? ""
+    return text.trimmingCharacters(in: .whitespaces)
   }
 
   private static func corner(_ word: Substring, in geometry: ModelGeometry) throws -> ModelGeometry.Corner {
@@ -104,7 +107,7 @@ enum OBJReader {
       return (0..<count).contains(index) ? Int32(index) : nil
     }
     guard let position = index(0, geometry.positions.count) else { throw ModelImportError.unreadable }
-    let normal = index(2, geometry.normals.count).flatMap { geometry.normals[Int($0)].length > 0.1 ? $0 : nil }
+    let normal = index(2, geometry.normals.count).flatMap { geometry.normals[Int($0)] == .zero ? nil : $0 }
     return .init(position: position, texture: index(1, geometry.textures.count) ?? -1, normal: normal ?? -1)
   }
 
@@ -127,7 +130,10 @@ enum OBJReader {
       let ear = rest.indices.first { index in
         let (a, b, c) = neighbours(index)
         return isLeft(c, of: a, b)
-          && !rest.contains { isLeft($0, of: a, b) && isLeft($0, of: b, c) && isLeft($0, of: c, a) }
+          && !rest.contains {
+            ![points[a], points[b], points[c]].contains(points[$0])
+              && isLeft($0, of: a, b) && isLeft($0, of: b, c) && !isLeft($0, of: a, c)
+          }
       }
       let (a, b, c) = neighbours(ear ?? 1)
       triangles += [a, b, c]
