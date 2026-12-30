@@ -1,3 +1,5 @@
+import CoreImage
+import RealityKit
 import RoomPlanning
 import ScribelineStore
 import ScribelineUI
@@ -13,6 +15,9 @@ import Testing
     try await database.write(SampleData.insert)
     let empty = Room(projectID: SampleData.floor.id, name: "Hall")
     try await database.write { try Room.insert { empty }.execute($0) }
+    let scan = ScanProgress()
+    scan.stop()
+    scan.finish(Scan.rectangle, files: ScanFiles(scan: Data(), model: nil))
     let shot = try photo()
     let photo = try await database.write { db in
       let photo = try shot.save(to: SampleData.livingRoom, in: db)
@@ -39,7 +44,7 @@ import Testing
         ("draw", AnyView(DrawRoomScreen(room: empty))),
         ("draw-free", AnyView(OutlineCanvas(sketch: .constant(sketch)))),
         ("scan-tips", AnyView(ScanRoomScreen(room: empty) {})),
-        ("scan-review", AnyView(ScanReview(imported: try ScanImporter.importScan(Scan.rectangle), room: empty))),
+        ("scan-review", AnyView(ScanRoomScreen(room: empty, drawInstead: {}, scan: scan))),
         ("photo", AnyView(NavigationStack { PhotoLengthsScreen(photoID: photo.id) { _ in EmptyView() } })),
         ("photo-marking", AnyView(try await marking(photo, in: database))),
         ("photo-camera", AnyView(MeasuredPhotoScreen(room: empty) { _ in EmptyView() })),
@@ -51,7 +56,36 @@ import Testing
 
   @Test func theRoomIsShownIn3D() async throws {
     let draft = try #require(SampleData.livingRoom.shape.flatMap(RoomDraft.init(shape:)))
-    try await draw("3d", AnyView(RoomSceneView(draft: draft)))
+    try await draw(nil, AnyView(RoomSceneView(draft: draft)))
+    for scheme in [ColorScheme.light, .dark] {
+      guard let picture = try await render(draft, in: scheme) else { return }
+      try save(picture, as: "3d-\(scheme == .dark ? "dark" : "light")")
+    }
+  }
+
+  private func render(_ draft: RoomDraft, in scheme: ColorScheme) async throws -> UIImage? {
+    let descriptor = MTLTextureDescriptor.texture2DDescriptor(
+      pixelFormat: .bgra8Unorm_srgb, width: 804, height: 804, mipmapped: false
+    )
+    descriptor.usage = [.renderTarget, .shaderRead]
+    descriptor.storageMode = .private
+    guard let device = MTLCreateSystemDefaultDevice(), let texture = device.makeTexture(descriptor: descriptor),
+      let renderer = try? RealityRenderer()
+    else { return nil }
+    var environment = EnvironmentValues()
+    environment.colorScheme = scheme
+    let mesh = RoomMesh(draft)
+    let orbit = Orbit()
+    let camera = PerspectiveCamera()
+    camera.camera = PerspectiveCameraComponent(near: 0.05, far: 500, fieldOfViewInDegrees: 45)
+    camera.look(at: orbit.target(in: mesh.size), from: orbit.position(around: mesh.size), relativeTo: nil)
+    for entity in RoomScene.entities(for: mesh, in: environment) + [camera] { renderer.entities.append(entity) }
+    renderer.activeCamera = camera
+    renderer.cameraSettings.isToneMappingEnabled = false
+    try renderer.updateAndRender(deltaTime: 0.1, cameraOutput: .init(.singleProjection(colorTexture: texture)))
+    try await Task.sleep(for: .seconds(1))
+    let image = CIImage(mtlTexture: texture)?.oriented(.downMirrored)
+    return image.flatMap { CIContext(mtlDevice: device).createCGImage($0, from: $0.extent) }.map { UIImage(cgImage: $0) }
   }
 
   @Test(arguments: [ColorScheme.light, .dark]) func plansAreDrawn(scheme: ColorScheme) throws {
@@ -120,7 +154,7 @@ import Testing
     case light, dark, largeText
   }
 
-  private func draw(_ name: String, _ screen: AnyView) async throws {
+  private func draw(_ name: String?, _ screen: AnyView) async throws {
     let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 402, height: 874))
     window.rootViewController = UIHostingController(rootView: screen)
     window.isHidden = false
@@ -131,7 +165,7 @@ import Testing
       try await Task.sleep(for: .milliseconds(500))
       window.layoutIfNeeded()
       let image = UIGraphicsImageRenderer(bounds: window.bounds).image { window.layer.render(in: $0.cgContext) }
-      try save(image, as: "\(name)-\(variant)")
+      if let name { try save(image, as: "\(name)-\(variant)") }
     }
   }
 

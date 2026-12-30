@@ -8,7 +8,7 @@ struct ScanRoomScreen: View {
   let room: Room
   let drawInstead: () -> Void
 
-  @State private var scan: ScanProgress?
+  @State var scan: ScanProgress?
   @State private var isCameraOff = false
   @State private var failure: String?
   @Dependency(\.defaultDatabase) private var database
