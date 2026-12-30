@@ -451,12 +451,32 @@
         }
       }
     },
+    "Offcut from this row" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reststück aus dieser Reihe"
+          }
+        }
+      }
+    },
     "On the shopping list" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Auf der Einkaufsliste"
+          }
+        }
+      }
+    },
+    "One piece" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein Stück"
           }
         }
       }

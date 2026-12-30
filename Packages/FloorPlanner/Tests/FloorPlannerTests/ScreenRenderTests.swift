@@ -3,76 +3,128 @@ import ScribelineStore
 import ScribelineUI
 import SwiftUI
 import Testing
+import UIKit
 
 @testable import FloorPlanner
 
 @MainActor
+@Suite(.serialized)
 struct ScreenRenderTests {
-  struct Variant: Sendable {
-    let name: String
-    let isConfirmed: Bool
-    let direction: LayingDirection
-    let scheme: ColorScheme
-    let size: DynamicTypeSize
+  private let room = SampleData.livingRoom
+  private let covering = FloorCovering(
+    roomID: SampleData.livingRoom.id, name: "Oak laminate", boardLength: .millimeters(1285),
+    boardWidth: .millimeters(192), boardsPerPack: 9)
+
+  @Test func planner() async throws {
+    try await render("planner") { db in
+      try measureWalls(in: db)
+      try FloorCovering.insert { covering }.execute(db)
+    } content: {
+      FloorPlannerView(roomID: room.id) {}
+    }
   }
 
-  nonisolated static let variants = [
-    Variant(name: "confirmed", isConfirmed: true, direction: .lengthwise, scheme: .light, size: .large),
-    Variant(name: "estimated", isConfirmed: false, direction: .diagonal, scheme: .light, size: .large),
-    Variant(name: "dark", isConfirmed: true, direction: .crosswise, scheme: .dark, size: .large),
-    Variant(name: "large-text", isConfirmed: true, direction: .lengthwise, scheme: .light, size: .accessibility2),
-  ]
-
-  @Test(arguments: variants)
-  func render(variant: Variant) async throws {
-    let room = SampleData.livingRoom
-    let database = try appDatabase()
-    try await database.write { db in
-      try SampleData.insert(in: db)
-      guard variant.isConfirmed else { return }
-      for segment in room.shape!.segments {
-        try MeasuredLength.insert {
-          MeasuredLength(
-            projectID: room.projectID, roomID: room.id, length: segment.length, source: .tape,
-            placement: .wallLength(segment.id))
-        }
-        .execute(db)
-      }
+  @Test func estimate() async throws {
+    var covering = covering
+    covering.direction = .diagonal
+    try await render("planner-estimated") { db in
+      try FloorCovering.insert { covering }.execute(db)
+    } content: {
+      FloorPlannerView(roomID: room.id) {}
     }
-    let model = withDependencies {
+  }
+
+  @Test func withoutPlanks() async throws {
+    try await render("planner-empty") { _ in
+    } content: {
+      FloorPlannerView(roomID: room.id) {}
+    }
+  }
+
+  @Test func planks() async throws {
+    let draft = FloorCoveringDraft(covering, locale: Locale(identifier: "en"))
+    try await render("planks") { _ in
+    } content: {
+      PlankView(draft: .constant(draft))
+    }
+  }
+
+  @Test func cutList() async throws {
+    let plan = try FloorPlan(shape: room.shape!, covering: covering)
+    try await render("cuts") { _ in
+    } content: {
+      CutListView(plan: plan)
+    }
+  }
+
+  private func measureWalls(in db: Database) throws {
+    for segment in room.shape!.segments {
+      try MeasuredLength.insert {
+        MeasuredLength(
+          projectID: room.projectID, roomID: room.id, length: segment.length, source: .tape,
+          placement: .wallLength(segment.id))
+      }
+      .execute(db)
+    }
+  }
+
+  private func sampleDatabase(_ prepare: (Database) throws -> Void) throws -> any DatabaseWriter {
+    let database = try appDatabase()
+    try database.write { db in
+      try SampleData.insert(in: db)
+      try prepare(db)
+    }
+    return database
+  }
+
+  private func render(
+    _ name: String, prepare: (Database) throws -> Void, content: () -> some View
+  ) async throws {
+    let database = try sampleDatabase(prepare)
+    try await withDependencies {
       $0.defaultDatabase = database
     } operation: {
-      FloorPlannerModel(roomID: room.id)
+      let screen = content()
+      let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 402, height: 1500))
+      window.rootViewController = UIHostingController(rootView: NavigationStack { screen }.tint(.ink))
+      window.isHidden = false
+      for variant in Variant.allCases {
+        window.overrideUserInterfaceStyle = variant == .dark ? .dark : .light
+        window.traitOverrides.preferredContentSizeCategory = variant == .largeText ? .accessibilityLarge : .large
+        window.layoutIfNeeded()
+        try await Task.sleep(for: .seconds(1))
+        window.layoutIfNeeded()
+        var image = picture(of: window)
+        for type in [UINavigationBar.self, UIControl.self] as [UIView.Type] where !isDrawn(image) {
+          hide(type, in: window)
+          image = picture(of: window)
+        }
+        #expect(isDrawn(image), "\(name) \(variant)")
+        guard let folder = ProcessInfo.processInfo.environment["GALLERY_DIR"] else { continue }
+        try image.pngData()?.write(to: URL(filePath: folder).appending(path: "\(name)-\(variant).png"))
+      }
     }
-    model.draft.name = "Oak laminate"
-    model.draft.boardLength = "1285"
-    model.draft.boardWidth = "192"
-    model.draft.boardsPerPack = "9"
-    model.draft.direction = variant.direction
-    await model.calculate()
-    #expect(model.status == (variant.isConfirmed ? .confirmed : .estimated))
-    let plan = try #require(model.plan)
-
-    let cards = FloorPlannerContent(model: model, onEditRoom: {}).cards
-    try save(cards.padding(16).background(.canvas), as: "planner-\(variant.name)", variant)
-    let rows = VStack(spacing: 16) {
-      ForEach(CutList(plan).rows.prefix(4)) { CutListRow(row: $0).card() }
-    }
-    try save(rows.padding(16).background(.canvas), as: "cuts-\(variant.name)", variant)
   }
 
-  private func save(_ view: some View, as name: String, _ variant: Variant) throws {
-    let renderer = ImageRenderer(
-      content:
-        view
-        .frame(width: 390)
-        .environment(\.colorScheme, variant.scheme)
-        .dynamicTypeSize(variant.size)
-    )
-    renderer.scale = 2
-    let image = try #require(renderer.uiImage?.pngData())
-    guard let folder = ProcessInfo.processInfo.environment["GALLERY_DIR"] else { return }
-    try image.write(to: URL(filePath: folder).appending(path: "\(name).png"))
+  private enum Variant: CaseIterable {
+    case light, dark, largeText
+  }
+
+  private func picture(of window: UIWindow) -> UIImage {
+    UIGraphicsImageRenderer(bounds: window.bounds).image { window.layer.render(in: $0.cgContext) }
+  }
+
+  private func hide(_ type: UIView.Type, in view: UIView) {
+    for subview in view.subviews {
+      if subview.isKind(of: type) { subview.isHidden = true } else { hide(type, in: subview) }
+    }
+  }
+
+  private func isDrawn(_ image: UIImage) -> Bool {
+    let size = CGSize(width: 40, height: 80)
+    let small = UIGraphicsImageRenderer(size: size).image { _ in image.draw(in: CGRect(origin: .zero, size: size)) }
+    guard let bytes = small.cgImage?.dataProvider?.data as Data? else { return false }
+    return Set(bytes).count > 16
   }
 }
 #endif
