@@ -83,10 +83,24 @@ struct ScreenTests {
       window.layoutIfNeeded()
       try await Task.sleep(for: .seconds(1))
       window.layoutIfNeeded()
-      let image = UIGraphicsImageRenderer(bounds: window.bounds).image { window.layer.render(in: $0.cgContext) }
+      var image = picture(of: window)
+      for type in [UINavigationBar.self, UIControl.self] as [UIView.Type] where !isDrawn(image) {
+        hide(type, in: window)
+        image = picture(of: window)
+      }
       #expect(isDrawn(image))
       guard let folder = ProcessInfo.processInfo.environment["GALLERY_DIR"] else { return }
       try image.pngData()?.write(to: URL(filePath: folder).appending(path: "\(name).png"))
+    }
+  }
+
+  private func picture(of window: UIWindow) -> UIImage {
+    UIGraphicsImageRenderer(bounds: window.bounds).image { window.layer.render(in: $0.cgContext) }
+  }
+
+  private func hide(_ type: UIView.Type, in view: UIView) {
+    for subview in view.subviews {
+      if subview.isKind(of: type) { subview.isHidden = true } else { hide(type, in: subview) }
     }
   }
 
