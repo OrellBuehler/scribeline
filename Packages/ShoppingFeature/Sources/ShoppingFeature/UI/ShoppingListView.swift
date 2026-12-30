@@ -191,6 +191,7 @@ struct PurchaseRow: View {
         .opacity(isBought ? 0.6 : 1)
         .layoutPriority(1)
     }
+    .padding(.vertical, Space.xs)
     .accessibilityElement(children: .combine)
   }
 }
