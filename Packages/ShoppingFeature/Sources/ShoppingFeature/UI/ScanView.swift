@@ -214,8 +214,14 @@ struct ScanCard: View {
           Text("Point the camera at a barcode", bundle: .module)
             .font(.title3.weight(.semibold))
             .foregroundStyle(.ink)
-          Text("You see how much you need and can check it off.", bundle: .module)
-            .foregroundStyle(.inkSecondary)
+          Group {
+            if model.checksOff {
+              Text("Products on your list are checked off right away.", bundle: .module)
+            } else {
+              Text("You see how much you need and can check it off.", bundle: .module)
+            }
+          }
+          .foregroundStyle(.inkSecondary)
         }
       }
     }

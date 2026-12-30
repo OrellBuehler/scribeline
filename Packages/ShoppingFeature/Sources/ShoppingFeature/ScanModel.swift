@@ -5,7 +5,10 @@ import ScribelineStore
 @MainActor
 @Observable
 final class ScanModel {
+  static let checksOffKey = "shopping.checksOffByScanning"
+
   let projectID: Project.ID
+  let checksOff: Bool
   private(set) var barcode: Barcode?
   private(set) var boughtBefore: Double?
   var amount = 1.0
@@ -14,8 +17,9 @@ final class ScanModel {
   @ObservationIgnored @FetchAll var purchases: [Purchase]
   @ObservationIgnored @Dependency(\.defaultDatabase) private var database
 
-  init(projectID: Project.ID) {
+  init(projectID: Project.ID, checksOff: Bool = UserDefaults.standard.bool(forKey: checksOffKey)) {
     self.projectID = projectID
+    self.checksOff = checksOff
     _purchases = FetchAll(Purchase.where { $0.projectID.eq(projectID) })
   }
 
@@ -28,8 +32,10 @@ final class ScanModel {
     let matches = purchases.filter { $0.barcode == scanned.digits }
     let next = matches.first { $0.remainingQuantity > 0 }
     if scanned == barcode, let purchase, purchase.remainingQuantity > 0 || next == nil { return }
+    let isNew = scanned != barcode
     barcode = scanned
     show(next ?? matches.first)
+    if checksOff, isNew, next != nil { buy() }
   }
 
   func show(_ purchase: Purchase?) {
@@ -45,6 +51,7 @@ final class ScanModel {
         try Purchase.find(purchase.id).update { $0.barcode = #bind(barcode.digits) }.execute(db)
       }
       show(purchase)
+      if checksOff { buy() }
     }
   }
 

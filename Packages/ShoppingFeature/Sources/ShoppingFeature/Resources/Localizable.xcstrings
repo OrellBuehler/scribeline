@@ -33,6 +33,16 @@
         }
       }
     },
+    "A scan in the shop checks off the full amount right away. When this is off, you see the amount first and check it off with one tap." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein Scan im Geschäft hakt gleich die ganze Menge ab. Ist das ausgeschaltet, siehst du zuerst die Menge und hakst sie mit einem Tippen ab."
+          }
+        }
+      }
+    },
     "Add a product" : {
       "localizations" : {
         "de" : {
@@ -209,6 +219,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mehr abhaken"
+          }
+        }
+      }
+    },
+    "Check off when scanned" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beim Scannen abhaken"
           }
         }
       }
@@ -529,6 +549,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Produkt"
+          }
+        }
+      }
+    },
+    "Products on your list are checked off right away." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Produkte auf deiner Liste werden gleich abgehakt."
           }
         }
       }

@@ -1,5 +1,6 @@
 import ScribelineStore
 import ScribelineUI
+import ShoppingFeature
 import SwiftUI
 
 struct SettingsView: View {
@@ -60,6 +61,8 @@ struct SettingsView: View {
           }
         }
         .listRowBackground(Color.surface)
+
+        ShoppingSettings()
       }
       .scrollContentBackground(.hidden)
       .background(.canvas)

@@ -20,11 +20,11 @@ struct ScanModelTests {
     }
   }
 
-  private func makeModel() async throws -> ScanModel {
+  private func makeModel(checksOff: Bool = false) async throws -> ScanModel {
     let model = withDependencies {
       $0.defaultDatabase = database
     } operation: {
-      ScanModel(projectID: SampleData.floor.id)
+      ScanModel(projectID: SampleData.floor.id, checksOff: checksOff)
     }
     try await model.$purchases.load()
     return model
@@ -73,6 +73,50 @@ struct ScanModelTests {
     model.scan("4009071035504")
     #expect(model.purchase?.id != first.id)
     #expect(model.purchase?.remainingQuantity ?? 0 > 0)
+    #expect(model.boughtBefore == nil)
+  }
+
+  @Test func checksOffByItself() async throws {
+    let model = try await makeModel(checksOff: true)
+    model.scan("4009071035504")
+    try await model.$purchases.load()
+    #expect(model.purchase?.isPurchased == true)
+    #expect(model.boughtBefore == 0)
+
+    model.undo()
+    try await model.$purchases.load()
+    model.scan("4009071035504")
+    try await model.$purchases.load()
+    #expect(model.purchase?.remainingQuantity == 3)
+
+    model.scan("4006381333931")
+    #expect(model.purchase == nil)
+    model.link(to: tape)
+    try await model.$purchases.load()
+    #expect(model.purchase?.id == tape.id)
+    #expect(model.purchase?.isPurchased == true)
+  }
+
+  @Test func checksOffOnlyOneEntryByItself() async throws {
+    try await database.write { db in try Purchase.insert { more }.execute(db) }
+    let model = try await makeModel(checksOff: true)
+    model.scan("4009071035504")
+    try await model.$purchases.load()
+    let first = try #require(model.purchase)
+    #expect(first.isPurchased)
+    model.scan("4009071035504")
+    try await model.$purchases.load()
+    #expect(model.purchase?.id != first.id)
+    #expect(model.purchase?.isPurchased == false)
+    #expect(model.boughtBefore == nil)
+  }
+
+  @Test func keepsWhatWasAlreadyBought() async throws {
+    let model = try await makeModel(checksOff: true)
+    try await database.write { db in try Purchase.buy(3, of: glue.id, in: db) }
+    try await model.$purchases.load()
+    model.scan("4009071035504")
+    #expect(model.purchase?.isPurchased == true)
     #expect(model.boughtBefore == nil)
   }
 
