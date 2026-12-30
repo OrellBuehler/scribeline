@@ -42,8 +42,6 @@ enum STLReader {
   private static func binaryTriangles(in data: Data) -> Int? {
     guard data.count >= 84 else { return nil }
     let count = data.withUnsafeBytes { Int(UInt32(littleEndian: $0.loadUnaligned(fromByteOffset: 80, as: UInt32.self))) }
-    let size = 84 + count * 50
-    let isText = data.prefix(1024).range(of: Data("facet".utf8)) != nil
-    return size == data.count || (!isText && size < data.count) ? count : nil
+    return 84 + count * 50 <= data.count ? count : nil
   }
 }

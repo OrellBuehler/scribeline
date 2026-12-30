@@ -117,8 +117,9 @@ enum OBJReader {
     for index in 2..<points.count {
       normal += (points[index - 1] - points[0]).cross(points[index] - points[0])
     }
-    func isLeft(_ point: Int, of start: Int, _ end: Int) -> Bool {
-      (points[end] - points[start]).cross(points[point] - points[start]).dot(normal) > 0
+    func isLeft(_ point: Int, of start: Int, _ end: Int, by margin: Float = 0) -> Bool {
+      let (edge, line) = (points[end] - points[start], points[point] - points[start])
+      return edge.cross(line).dot(normal) > margin * edge.length * line.length * normal.length
     }
 
     var rest = Array(points.indices)
@@ -132,7 +133,7 @@ enum OBJReader {
         return isLeft(c, of: a, b)
           && !rest.contains {
             ![points[a], points[b], points[c]].contains(points[$0])
-              && isLeft($0, of: a, b) && isLeft($0, of: b, c) && !isLeft($0, of: a, c)
+              && isLeft($0, of: a, b) && isLeft($0, of: b, c) && !isLeft($0, of: a, c, by: 1e-5)
           }
       }
       let (a, b, c) = neighbours(ear ?? 1)

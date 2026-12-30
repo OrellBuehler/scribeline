@@ -85,6 +85,17 @@ struct ModelGeometryTests {
     }
   }
 
+  @Test func fillsConcaveFacesOfTurnedWalls() {
+    let wall: [SIMD3<Float>] = [
+      [0.692820, 0, 0.4], [0.692820, 0.8, 0.4], [1.039230, 0.8, 0.6], [1.039230, 1.2, 0.6],
+      [0, 1.2, 0], [0, 0.8, 0], [0.346410, 0.8, 0.2], [0.346410, 0, 0.2],
+    ]
+    for start in wall.indices {
+      let shape = Array(wall[start...] + wall[..<start])
+      #expect(abs(area(OBJReader.triangulate(shape).map { shape[$0] }) - 0.8) < 0.0001)
+    }
+  }
+
   @Test func smoothsCurvesAndKeepsEdges() throws {
     var text = "solid leg\n"
     let ring = (0..<24).map { SIMD3<Float>(cos(Float($0) * .pi / 12), sin(Float($0) * .pi / 12), 0) }
