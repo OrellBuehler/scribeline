@@ -27,7 +27,7 @@ let url = try await database.fileURL(for: file.id)
 
 ## Deleting
 
-Deleting a record also deletes its files and clears links to it. Deleting a step deletes its photos. Deleting a room keeps its steps, plans and measurements. A PDF stays until its last plan is gone. A file belongs to one record, except for plans that share a PDF.
+Deleting a record also deletes its files and clears links to it. Deleting a step deletes its photos. Deleting a photo deletes the lengths read from it with LiDAR; other lengths stay. Deleting a room keeps its steps, plans and measurements. A PDF stays until its last plan is gone. A file belongs to one record, except for plans that share a PDF.
 
 ## iCloud
 

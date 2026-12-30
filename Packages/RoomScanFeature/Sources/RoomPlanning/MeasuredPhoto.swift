@@ -99,16 +99,6 @@ public struct PhotoMarking: Hashable, Sendable {
   }
 }
 
-extension Photo {
-  public func deleteWithEstimates(in db: Database) throws {
-    try MeasuredLength
-      .where { $0.photoID.eq(id) && $0.source.eq(MeasurementSource.lidarPhoto) }
-      .delete()
-      .execute(db)
-    try Photo.find(id).delete().execute(db)
-  }
-}
-
 extension Sequence<MeasuredLength> {
   public var notReplaced: [MeasuredLength] {
     let replaced = Set(compactMap(\.replacesID))

@@ -99,7 +99,7 @@ public struct PhotoLengthsScreen: View {
   private func delete() {
     guard let photo else { return }
     do {
-      try database.write { try photo.deleteWithEstimates(in: $0) }
+      try database.write { try Photo.find(photo.id).delete().execute($0) }
       dismiss()
     } catch {
       failure = error.localizedDescription

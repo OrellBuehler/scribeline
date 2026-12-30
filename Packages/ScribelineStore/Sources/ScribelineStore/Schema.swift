@@ -257,7 +257,8 @@ private let cleanupTriggers = [
   """,
   """
   CREATE TEMPORARY TRIGGER "clean_up_after_photo" AFTER DELETE ON "photos" BEGIN
-    DELETE FROM "measuredLengths" WHERE "photoID" = OLD."id" AND "source" = 'lidarPhoto';
+    DELETE FROM "measuredLengths"
+    WHERE "photoID" = OLD."id" AND "source" = 'lidarPhoto' AND json_extract("placement", '$.kind') = 'pageLine';
     UPDATE "measuredLengths" SET "photoID" = NULL,
       "placement" = CASE
         WHEN json_extract("placement", '$.kind') = 'pageLine' AND "planID" IS NULL THEN NULL ELSE "placement"

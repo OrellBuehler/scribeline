@@ -75,7 +75,7 @@ import Testing
       let typed = MeasuredLength(projectID: photo.projectID, photoID: photo.id, length: .meters(3), source: .other)
       try MeasuredLength.insert { [estimate, elsewhere, confirmed, typed] }.execute(db)
 
-      try photo.deleteWithEstimates(in: db)
+      try Photo.find(photo.id).delete().execute(db)
       #expect(try Photo.fetchAll(db).contains { $0.id == other.id })
       #expect(try Photo.find(photo.id).fetchOne(db) == nil)
       #expect(try StoredFile.find(photo.fileID).fetchOne(db) == nil)
