@@ -36,6 +36,7 @@ struct ModelImportView: View {
               Toggle(isOn: Binding { draft.upAxis == .z } set: { draft.upAxis = $0 ? .z : .y }) {
                 Text("Turn upright", bundle: .module)
               }
+              .tint(.green)
             }
           }
           .card()

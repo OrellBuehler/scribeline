@@ -134,6 +134,10 @@ jobs:
             sleep 5
             xcrun simctl io "$udid" screenshot "screenshots/settings-$style.png"
             kill -0 "$pid"
+            pid=$(xcrun simctl launch --terminate-running-process "$udid" ch.orellbuehler.scribeline -sampleData -settings -backsUpToICloud YES | awk '{print $2}')
+            sleep 5
+            xcrun simctl io "$udid" screenshot "screenshots/settings-on-$style.png"
+            kill -0 "$pid"
           done
           xcrun simctl launch --terminate-running-process "$udid" ch.orellbuehler.scribeline | awk '{print $2}' > pid
           sleep 10

@@ -1,5 +1,6 @@
 import MeasurementInput
 import ScribelineStore
+import ScribelineUI
 import SwiftUI
 import Testing
 import UIKit
@@ -25,12 +26,12 @@ import UIKit
         ("laser", AnyView(LaserView(laser: LaserConnection()))),
       ]
       for (name, screen) in screens {
-        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 402, height: 874))
-        window.rootViewController = UIHostingController(rootView: screen)
-        window.isHidden = false
         for variant in Variant.allCases {
+          let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 402, height: 874))
           window.overrideUserInterfaceStyle = variant == .dark ? .dark : .light
           window.traitOverrides.preferredContentSizeCategory = variant == .largeText ? .accessibilityLarge : .large
+          window.rootViewController = UIHostingController(rootView: screen.tint(.ink))
+          window.isHidden = false
           window.layoutIfNeeded()
           try await Task.sleep(for: .milliseconds(500))
           window.layoutIfNeeded()

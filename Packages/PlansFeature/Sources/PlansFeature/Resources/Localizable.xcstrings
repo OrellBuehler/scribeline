@@ -11,7 +11,7 @@
         },
         "en" : {
           "stringUnit" : {
-            "state" : "new",
+            "state" : "translated",
             "value" : "%1$@, about %2$@ %3$@, estimated"
           }
         }
@@ -27,7 +27,7 @@
         },
         "en" : {
           "stringUnit" : {
-            "state" : "new",
+            "state" : "translated",
             "value" : "%1$@, page %2$lld"
           }
         }
@@ -143,7 +143,7 @@
         },
         "en" : {
           "stringUnit" : {
-            "state" : "new",
+            "state" : "translated",
             "value" : "By the first distance the second one should be %1$@, but you entered %2$@. Check both points and numbers. A stretched print or a photo taken at an angle also causes this."
           }
         }
@@ -729,7 +729,7 @@
         },
         "en" : {
           "stringUnit" : {
-            "state" : "new",
+            "state" : "translated",
             "value" : "Step %1$lld, %2$@"
           }
         }

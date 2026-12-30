@@ -24,6 +24,6 @@ let package = Package(
       dependencies: ["MeasurementInput", "ScribelineStore", "ScribelineUI"],
       resources: [.process("Resources")]
     ),
-    .testTarget(name: "MeasurementsFeatureTests", dependencies: ["MeasurementsFeature"]),
+    .testTarget(name: "MeasurementsFeatureTests", dependencies: ["MeasurementsFeature", "ScribelineUI"]),
   ]
 #endif

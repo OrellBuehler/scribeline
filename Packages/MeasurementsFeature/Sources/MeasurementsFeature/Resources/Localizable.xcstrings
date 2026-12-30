@@ -141,16 +141,6 @@
         }
       }
     },
-    "Confirm them with a tape or laser before you cut." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Miss mit Massband oder Laser nach, bevor du sägst."
-          }
-        }
-      }
-    },
     "Confirm with tape or laser" : {
       "localizations" : {
         "de" : {
@@ -401,7 +391,7 @@
         },
         "en" : {
           "stringUnit" : {
-            "state" : "new",
+            "state" : "translated",
             "value" : "Lengths go from %1$@ to %2$@ m."
           }
         }
@@ -433,6 +423,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Noch einmal messen"
+          }
+        }
+      }
+    },
+    "Measure with a tape or laser before you cut." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Miss mit Massband oder Laser nach, bevor du sägst."
           }
         }
       }
@@ -487,12 +487,12 @@
         }
       }
     },
-    "Name, such as “Niche, width at the bottom”" : {
+    "Name" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Name, zum Beispiel «Nische, Breite unten»"
+            "value" : "Name"
           }
         }
       }
@@ -797,7 +797,7 @@
         },
         "en" : {
           "stringUnit" : {
-            "state" : "new",
+            "state" : "translated",
             "value" : "This is not a length in %1$@. The finest step is %2$@."
           }
         }
