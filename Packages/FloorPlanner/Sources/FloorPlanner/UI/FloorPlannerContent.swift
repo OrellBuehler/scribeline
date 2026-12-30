@@ -6,6 +6,7 @@ import SwiftUI
 struct FloorPlannerContent: View {
   @Bindable var model: FloorPlannerModel
   let onEditRoom: () -> Void
+  @ScaledMetric var iconWidth: CGFloat = 26
 
   private var isConfirmed: Bool { model.status == .confirmed }
 
@@ -126,6 +127,7 @@ struct FloorPlannerContent: View {
         Text(verbatim: comparison)
           .font(.footnote.monospacedDigit())
           .foregroundStyle(.inkSecondary)
+          .fixedSize(horizontal: false, vertical: true)
       }
     }
     .card()
@@ -176,7 +178,7 @@ struct FloorPlannerContent: View {
     HStack(spacing: Space.m) {
       Image(systemName: systemImage)
         .foregroundStyle(.inkSecondary)
-        .frame(width: 26)
+        .frame(width: iconWidth)
         .accessibilityHidden(true)
       LabeledContent {
         Text(verbatim: detail)

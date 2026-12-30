@@ -57,7 +57,11 @@ struct CutListRow: View {
       ForEach(Array(row.runs.enumerated()), id: \.offset) { index, run in
         if index > 0 { Divider() }
         if let cut = run.first {
-          line(Text("Start with", bundle: .module), cut)
+          if run.fullBoards == 0, run.last == nil {
+            line(Text("One piece", bundle: .module), cut)
+          } else {
+            line(Text("Start with", bundle: .module), cut)
+          }
         }
         if run.fullBoards > 0 {
           LabeledContent {
@@ -86,7 +90,14 @@ struct CutListRow: View {
     } label: {
       label
       if let origin = cut.offcutFromRow {
-        Text("Offcut from row \(origin)", bundle: .module)
+        Group {
+          if origin == row.number {
+            Text("Offcut from this row", bundle: .module)
+          } else {
+            Text("Offcut from row \(origin)", bundle: .module)
+          }
+        }
+        .foregroundStyle(.inkSecondary)
       }
     }
   }
