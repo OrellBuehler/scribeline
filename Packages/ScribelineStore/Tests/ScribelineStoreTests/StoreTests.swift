@@ -171,6 +171,22 @@ import Testing
     #expect(try placements { try Photo.find(photo.id).delete().execute($0) } == [wall, line, nil])
   }
 
+  @Test func deletingPhotoRemovesTheLengthsReadFromIt() throws {
+    let photo = Photo(projectID: SampleData.floor.id, fileID: UUID())
+    let estimate = MeasuredLength(projectID: photo.projectID, photoID: photo.id, length: .meters(1), source: .lidarPhoto)
+    let tape = MeasuredLength(
+      projectID: photo.projectID, photoID: photo.id, replacesID: estimate.id, length: .meters(1), source: .tape)
+    try database.write { db in
+      try Photo.insert { photo }.execute(db)
+      try MeasuredLength.insert { [estimate, tape] }.execute(db)
+      try Photo.find(photo.id).delete().execute(db)
+      #expect(try MeasuredLength.find(estimate.id).fetchOne(db) == nil)
+      let kept = try #require(try MeasuredLength.find(tape.id).fetchOne(db))
+      #expect(kept.photoID == nil)
+      #expect(kept.replacesID == nil)
+    }
+  }
+
   @Test func replacedMeasurementStaysReplaced() throws {
     let first = SampleData.measurements[1]
     let second = MeasuredLength(projectID: first.projectID, replacesID: first.id, length: .meters(1), source: .laser)
