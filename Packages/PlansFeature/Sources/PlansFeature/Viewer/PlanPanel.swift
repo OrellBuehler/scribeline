@@ -12,6 +12,7 @@ struct PlanPanel<Content: View>: View {
       content
     }
     .card()
+    .compositingGroup()
     .shadow(color: .black.opacity(0.12), radius: 16, y: 4)
     .frame(maxWidth: verticalSizeClass == .compact ? 340 : 520)
     .frame(maxWidth: .infinity, alignment: verticalSizeClass == .compact ? .trailing : .center)

@@ -47,6 +47,7 @@ struct ScreenTests {
     model.start(.scale)
     place(topWall.line, in: model, model.placeScalePoint)
     #expect(model.setup.step == .referenceLength)
+    #expect(!model.showsCrosshair)
     try await render("scale-length") { PlanViewer(model: model) }
   }
 
@@ -71,6 +72,7 @@ struct ScreenTests {
     let isConfirmed = meters == 5.2
     #expect(model.setup.step == (isConfirmed ? .confirmed : .mismatch))
     #expect(model.problem == nil)
+    #expect(!model.showsCrosshair)
     try await render(isConfirmed ? "scale-confirmed" : "scale-mismatch") { PlanViewer(model: model) }
   }
 
@@ -81,6 +83,7 @@ struct ScreenTests {
     look(at: PagePoint(x: 434, y: 304), in: model)
     model.placeMeasurePoint()
     look(at: PagePoint(x: 622, y: 304), in: model)
+    #expect(model.showsCrosshair)
     try await render("measure") { PlanViewer(model: model) }
     #expect(model.liveValue?.isConfirmed == false)
   }

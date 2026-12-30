@@ -8,13 +8,6 @@ import SwiftUI
 @MainActor @Observable final class PlanViewerModel {
   enum Mode: Equatable {
     case browse, scale, measure, pin, markup
-
-    var usesCrosshair: Bool {
-      switch self {
-      case .browse, .markup: false
-      case .scale, .measure, .pin: true
-      }
-    }
   }
 
   let camera = PlanCamera()
@@ -44,6 +37,15 @@ import SwiftUI
   var references: [PlanLine] {
     guard mode == .scale, let scale = setup.scale else { return [] }
     return [scale.reference.line] + (scale.check.map { [$0.line] } ?? [])
+  }
+
+  var showsCrosshair: Bool {
+    switch mode {
+    case .browse, .markup: false
+    case .scale: setup.canPlacePoint
+    case .measure: draft.end == nil
+    case .pin: true
+    }
   }
 
   var overlayDraft: LineDraft? {

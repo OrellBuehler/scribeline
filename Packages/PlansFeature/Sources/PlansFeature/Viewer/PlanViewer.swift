@@ -134,7 +134,7 @@ public struct PlanViewer: View {
       pins: showsPins && model.mode != .scale ? model.contents.markers : [],
       references: model.references,
       draft: model.overlayDraft,
-      showsCrosshair: model.mode.usesCrosshair,
+      showsCrosshair: model.showsCrosshair,
       isInteractive: model.mode == .browse
     ) { distance in
       DistanceMenu(distance: distance, model: model)
