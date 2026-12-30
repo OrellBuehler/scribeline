@@ -13,6 +13,7 @@ struct SettingsView: View {
       Form {
         Section {
           Toggle("Sync across devices", isOn: $iCloud.syncs)
+            .tint(.green)
             .disabled(!iCloud.isSignedIn && !iCloud.syncs)
         } header: {
           Text("iCloud")
@@ -23,9 +24,11 @@ struct SettingsView: View {
             Text("Sign in to iCloud in the Settings app to sync. Until then, everything stays on this iPhone.")
           }
         }
+        .listRowBackground(Color.surface)
 
         Section {
           Toggle("Daily backup", isOn: $iCloud.backsUp)
+            .tint(.green)
             .disabled(!iCloud.hasDrive && !iCloud.backsUp)
           if iCloud.backsUp {
             LabeledContent("Last backup") {
@@ -56,7 +59,10 @@ struct SettingsView: View {
             }
           }
         }
+        .listRowBackground(Color.surface)
       }
+      .scrollContentBackground(.hidden)
+      .background(.canvas)
       .navigationTitle("Settings")
       .navigationBarTitleDisplayMode(.inline)
       .toolbar {

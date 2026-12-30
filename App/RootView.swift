@@ -22,7 +22,7 @@ struct RootView: View {
       ProjectsView { project in
         ProjectLinks(project: project)
       } roomPlan: { shape in
-        PlanThumbnail(shape)
+        PlanThumbnail(shape).padding(Space.m)
       } menu: { project in
         Button("Export as ZIP", systemImage: "square.and.arrow.up") { exporting = project }
       } onCreate: { project in
