@@ -30,6 +30,12 @@ struct DimensionValueTests {
     #expect(!value.isConfirmed)
   }
 
+  @Test func unknownSourceIsNotNamed() {
+    #expect(value(2450, .scan).source == MeasurementSource.scan.name)
+    #expect(value(2450, .other).source == nil)
+    #expect(value(2450, .other).needsSourceLabel)
+  }
+
   @Test func unitCanBeChosen() {
     #expect(value(2478.3, .scan, unit: .centimeters).number == "248")
     #expect(value(2478.3, .scan, unit: .millimeters).number == "2480")

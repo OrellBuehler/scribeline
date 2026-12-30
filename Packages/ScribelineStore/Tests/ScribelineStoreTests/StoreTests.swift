@@ -22,6 +22,18 @@ import Testing
     }
   }
 
+  @Test func storesTheArchiveDateAndResultPhotos() throws {
+    let photos = [true, false].map { Photo(projectID: SampleData.floor.id, fileID: UUID(), showsResult: $0) }
+    let date = Date(timeIntervalSince1970: 1_798_000_000)
+    try database.write { db in
+      try Project.find(SampleData.floor.id).update { $0.archivedAt = #bind(date) }.execute(db)
+      try Photo.insert { photos }.execute(db)
+      #expect(try Project.find(SampleData.floor.id).fetchOne(db)?.archivedAt == date)
+      #expect(try Project.find(SampleData.wardrobe.id).fetchOne(db)?.archivedAt == nil)
+      #expect(try Photo.where(\.showsResult).fetchAll(db).map(\.id) == [photos[0].id])
+    }
+  }
+
   @Test func storesEveryRecordType() throws {
     let projectID = SampleData.floor.id
     let plan = Plan(
@@ -260,14 +272,15 @@ import Testing
 
   @Test func namesCannotLeaveTheFolder() async throws {
     let files = try await database.write { db in
-      try ["../../escape.txt", "textures/oak.png", ".."].map {
+      try ["../../escape.txt", "textures/oak.png", "..", "../\u{301}accent.txt"].map {
         try StoredFile.add(Data(), name: $0, to: SampleData.floor.id, in: db)
       }
     }
     let folder = URL.temporaryDirectory.appending(path: UUID().uuidString, directoryHint: .isDirectory)
     let urls = try #require(try await database.copyFiles(files.map(\.id), to: folder))
-    #expect(urls.map { $0.path(percentEncoded: false).replacing(folder.path(percentEncoded: false), with: "") }
-      == ["escape.txt", "textures/oak.png", files[2].id.uuidString])
+    let start = folder.path(percentEncoded: false).unicodeScalars.count
+    #expect(urls.map { String($0.path(percentEncoded: false).unicodeScalars.dropFirst(start)) }
+      == ["escape.txt", "textures/oak.png", files[2].id.uuidString, "\u{301}accent.txt"])
   }
 
   #if canImport(CloudKit)

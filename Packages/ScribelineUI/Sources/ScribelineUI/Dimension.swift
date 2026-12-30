@@ -23,23 +23,28 @@ public struct DimensionText: View {
   }
 
   let value: DimensionValue?
+  let size: Size
   @ScaledMetric private var points: CGFloat
+  @ScaledMetric(relativeTo: .body) private var minimumUnit: CGFloat = 16
 
   public init(_ value: DimensionValue?, size: Size = .regular) {
     self.value = value
+    self.size = size
     _points = ScaledMetric(wrappedValue: size.points, relativeTo: size.textStyle)
   }
 
   public var body: some View {
     Group {
       if let value {
+        let font = Font.system(size: points, weight: .semibold)
         let number = Text(verbatim: value.isConfirmed ? value.number : "≈\u{2009}\(value.number)")
-          .font(.system(size: points, weight: .semibold))
-          .monospacedDigit()
+          .font(size == .hero ? font : font.monospacedDigit())
+        let gap = Text(verbatim: "\u{2009}")
+          .font(.system(size: points))
         let unit = Text(verbatim: value.unit)
-          .font(.system(size: max(points * 0.45, 16), weight: .medium))
+          .font(.system(size: max(points * 0.45, minimumUnit), weight: .medium))
           .foregroundStyle(.inkSecondary)
-        Text("\(number)\u{2009}\(unit)")
+        Text("\(number)\(gap)\(unit)")
           .accessibilityLabel(value.accessibilityText)
       } else {
         Text(verbatim: "–")
@@ -51,6 +56,7 @@ public struct DimensionText: View {
     .foregroundStyle(.ink)
     .lineLimit(1)
     .minimumScaleFactor(0.4)
+    .fixedSize(horizontal: false, vertical: true)
   }
 }
 
@@ -141,6 +147,7 @@ public struct DimensionHero: View {
       }
     }
     .frame(maxWidth: .infinity, alignment: .leading)
+    .fixedSize(horizontal: false, vertical: true)
     .accessibilityElement(children: .combine)
   }
 }
@@ -170,6 +177,7 @@ public struct MeasurementRow: View {
     }
     .padding(.vertical, Space.s)
     .frame(minHeight: TouchTarget.minimum)
+    .fixedSize(horizontal: false, vertical: true)
     .accessibilityElement(children: .combine)
   }
 

@@ -35,6 +35,7 @@ public struct Photo: Identifiable, Hashable, Codable, Sendable {
   public var caption: String
   public var position: Int
   public var takenAt: Date
+  public var showsResult: Bool
 
   public init(
     id: UUID = UUID(),
@@ -45,7 +46,8 @@ public struct Photo: Identifiable, Hashable, Codable, Sendable {
     depthFileID: StoredFile.ID? = nil,
     caption: String = "",
     position: Int = 0,
-    takenAt: Date = Date()
+    takenAt: Date = Date(),
+    showsResult: Bool = false
   ) {
     self.id = id
     self.projectID = projectID
@@ -56,5 +58,6 @@ public struct Photo: Identifiable, Hashable, Codable, Sendable {
     self.caption = caption
     self.position = position
     self.takenAt = takenAt
+    self.showsResult = showsResult
   }
 }

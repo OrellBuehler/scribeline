@@ -29,13 +29,17 @@ jobs:
       - id: changes
         env:
           BASE: ${{ github.base_ref }}
-          LINUX: ScribelineCore ScribelineStore FloorPlanner MeasurementsFeature PlansFeature ShoppingFeature
+          LINUX: ScribelineCore ScribelineStore FloorPlanner MeasurementsFeature PlansFeature ProjectExport ShoppingFeature
         run: |
           all=$(ls -d Packages/*/ | cut -d/ -f2)
           if [ -n "$BASE" ]; then
-            changed=$(git diff --name-only "origin/$BASE...HEAD" | sed -n 's|^Packages/\([^/]*\)/.*|\1|p' | sort -u)
-            all=$(comm -12 <(sort <<< "$all") <(echo "$changed"))
+            files=$(git diff --name-only "origin/$BASE...HEAD")
+            if ! grep -qE '^(Packages/Scribeline|\.github/|Config/CloudKit|Scribeline\.xcodeproj/)' <<< "$files"; then
+              changed=$(sed -n 's|^Packages/\([^/]*\)/.*|\1|p' <<< "$files" | sort -u)
+              all=$(comm -12 <(sort <<< "$all") <(echo "$changed"))
+            fi
           fi
+          all=$(grep '^Scribeline' <<< "$all" || true; grep -v '^Scribeline' <<< "$all" || true)
           packages=$(jq -Rnc '[inputs | select(. != "")]' <<< "$all")
           echo "packages=$packages" >> "$GITHUB_OUTPUT"
           echo "linux=$(jq -c 'map(select(IN(env.LINUX | split(" ")[])))' <<< "$packages")" >> "$GITHUB_OUTPUT"
@@ -50,47 +54,48 @@ jobs:
         package: ${{ fromJSON(needs.changes.outputs.linux) }}
     steps:
       - uses: actions/checkout@v7
-      - run: sudo apt-get update && sudo apt-get install -y libsqlite3-dev
+      - run: sudo apt-get update && sudo apt-get install -y libsqlite3-dev zlib1g-dev
       - run: swift test --package-path Packages/${{ matrix.package }}
 
-  ios:
+  macos:
     needs: changes
-    if: needs.changes.outputs.packages != '[]'
     runs-on: xcode-27
-    strategy:
-      fail-fast: false
-      matrix:
-        package: ${{ fromJSON(needs.changes.outputs.packages) }}
-    env:
-      DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
-      PACKAGE: ${{ matrix.package }}
-    steps:
-      - uses: actions/checkout@v7
-      - working-directory: Packages/${{ matrix.package }}
-        run: |
-          mkdir "$RUNNER_TEMP/screens"
-          export TEST_RUNNER_GALLERY_DIR="$RUNNER_TEMP/screens"
-          scheme=$(xcodebuild -list -json | jq -r '.workspace.schemes as $all | env.PACKAGE + "-Package" | if IN($all[]) then . else env.PACKAGE end')
-          xcodebuild test \
-            -scheme "$scheme" \
-            -destination 'platform=iOS Simulator,name=iPhone 17,OS=latest' \
-            -skipMacroValidation \
-            | xcbeautify --renderer github-actions
-      - uses: actions/upload-artifact@v7
-        if: always()
-        with:
-          name: ${{ matrix.package }}
-          path: ${{ runner.temp }}/screens
-          if-no-files-found: ignore
-
-  app:
-    runs-on: xcode-27
+    timeout-minutes: 120
     env:
       DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
       DEVICE: iPhone 17
+      PACKAGES: ${{ join(fromJSON(needs.changes.outputs.packages), ' ') }}
     steps:
       - uses: actions/checkout@v7
-      - name: Build
+      - name: Test packages
+        run: |
+          failed=()
+          mkdir -p logs
+          for package in $PACKAGES; do
+            echo "::group::$package"
+            log="$GITHUB_WORKSPACE/logs/$package.log"
+            cd "$GITHUB_WORKSPACE/Packages/$package"
+            export TEST_RUNNER_GALLERY_DIR="$GITHUB_WORKSPACE/screenshots/$package"
+            mkdir -p "$TEST_RUNNER_GALLERY_DIR"
+            scheme=$(xcodebuild -list -json | jq -r --arg name "$package" '.workspace.schemes as $all | $name + "-Package" | if IN($all[]) then . else $name end') || {
+              failed+=("$package")
+              echo "::endgroup::"
+              continue
+            }
+            xcodebuild test \
+              -scheme "$scheme" \
+              -destination "platform=iOS Simulator,name=$DEVICE,OS=latest" \
+              -derivedDataPath "$GITHUB_WORKSPACE/build" \
+              -skipMacroValidation 2>&1 \
+              | tee "$log" | xcbeautify --renderer github-actions || failed+=("$package")
+            echo "::endgroup::"
+            if [[ $package == Scribeline* ]] && grep -q "because the build failed" "$log"; then break; fi
+          done
+          echo "Failed: ${failed[*]:-none}"
+          [ ${#failed[@]} -eq 0 ]
+      - name: Build the app
+        id: app
+        if: ${{ !cancelled() }}
         run: |
           xcodebuild build \
             -project Scribeline.xcodeproj \
@@ -99,26 +104,57 @@ jobs:
             -derivedDataPath build \
             -skipMacroValidation \
             CODE_SIGNING_ALLOWED=NO \
-            | xcbeautify --renderer github-actions
+            2>&1 | tee logs/app.log | xcbeautify --renderer github-actions
+      - name: Build for a device
+        if: ${{ !cancelled() }}
+        run: |
+          xcodebuild build \
+            -project Scribeline.xcodeproj \
+            -scheme Scribeline \
+            -configuration Release \
+            -destination generic/platform=iOS \
+            -derivedDataPath build \
+            -skipMacroValidation \
+            CODE_SIGNING_ALLOWED=NO \
+            2>&1 | tee logs/device.log | xcbeautify --renderer github-actions
       - name: Launch and take screenshots
+        if: ${{ !cancelled() && steps.app.outcome == 'success' }}
         run: |
           udid=$(xcrun simctl list devices available --json | jq -r '[.devices | to_entries | sort_by(.key) | .[].value[] | select(.name == env.DEVICE)] | last.udid')
           xcrun simctl bootstatus "$udid" -b
           xcrun simctl install "$udid" build/Build/Products/Debug-iphonesimulator/Scribeline.app
-          mkdir screenshots
+          mkdir -p screenshots
           for style in light dark; do
             xcrun simctl ui "$udid" appearance "$style"
             pid=$(xcrun simctl launch --terminate-running-process "$udid" ch.orellbuehler.scribeline -sampleData | awk '{print $2}')
             sleep 10
             xcrun simctl io "$udid" screenshot "screenshots/$style.png"
             kill -0 "$pid"
+            pid=$(xcrun simctl launch --terminate-running-process "$udid" ch.orellbuehler.scribeline -sampleData -settings | awk '{print $2}')
+            sleep 5
+            xcrun simctl io "$udid" screenshot "screenshots/settings-$style.png"
+            kill -0 "$pid"
           done
           xcrun simctl launch --terminate-running-process "$udid" ch.orellbuehler.scribeline | awk '{print $2}' > pid
           sleep 10
           xcrun simctl io "$udid" screenshot screenshots/empty.png
           kill -0 "$(cat pid)"
+          german=(-sampleData -AppleLanguages "(de)" -AppleLocale de_CH)
+          pid=$(xcrun simctl launch --terminate-running-process "$udid" ch.orellbuehler.scribeline "${german[@]}" | awk '{print $2}')
+          sleep 10
+          xcrun simctl io "$udid" screenshot screenshots/german.png
+          kill -0 "$pid"
+          pid=$(xcrun simctl launch --terminate-running-process "$udid" ch.orellbuehler.scribeline "${german[@]}" -settings | awk '{print $2}')
+          sleep 5
+          xcrun simctl io "$udid" screenshot screenshots/settings-german.png
+          kill -0 "$pid"
       - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: screenshots
           path: screenshots
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: logs
+          path: logs
