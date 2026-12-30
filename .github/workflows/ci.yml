@@ -39,6 +39,7 @@ jobs:
               all=$(comm -12 <(sort <<< "$all") <(echo "$changed"))
             fi
           fi
+          all=$(grep '^Scribeline' <<< "$all" || true; grep -v '^Scribeline' <<< "$all" || true)
           packages=$(jq -Rnc '[inputs | select(. != "")]' <<< "$all")
           echo "packages=$packages" >> "$GITHUB_OUTPUT"
           echo "linux=$(jq -c 'map(select(IN(env.LINUX | split(" ")[])))' <<< "$packages")" >> "$GITHUB_OUTPUT"
@@ -83,9 +84,10 @@ jobs:
               -scheme "$scheme" \
               -destination "platform=iOS Simulator,name=$DEVICE,OS=latest" \
               -derivedDataPath "$GITHUB_WORKSPACE/build" \
-              -skipMacroValidation \
-              | xcbeautify --renderer github-actions || failed+=("$package")
+              -skipMacroValidation 2>&1 \
+              | tee "$RUNNER_TEMP/log" | xcbeautify --renderer github-actions || failed+=("$package")
             echo "::endgroup::"
+            if [[ $package == Scribeline* ]] && grep -q "because the build failed" "$RUNNER_TEMP/log"; then break; fi
           done
           echo "Failed: ${failed[*]:-none}"
           [ ${#failed[@]} -eq 0 ]
