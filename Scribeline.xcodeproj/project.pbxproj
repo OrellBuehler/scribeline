@@ -8,6 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		5C81BE000000000000000015 /* ScribelineStore in Frameworks */ = {isa = PBXBuildFile; productRef = 5C81BE000000000000000014 /* ScribelineStore */; };
+		5C81BE0000000000000000A5 /* ModelsFeature in Frameworks */ = {isa = PBXBuildFile; productRef = 5C81BE0000000000000000A4 /* ModelsFeature */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -25,6 +26,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				5C81BE000000000000000015 /* ScribelineStore in Frameworks */,
+				5C81BE0000000000000000A5 /* ModelsFeature in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -69,6 +71,7 @@
 			name = Scribeline;
 			packageProductDependencies = (
 				5C81BE000000000000000014 /* ScribelineStore */,
+				5C81BE0000000000000000A4 /* ModelsFeature */,
 			);
 			productName = Scribeline;
 			productReference = 5C81BE000000000000000003 /* Scribeline.app */;
@@ -100,6 +103,7 @@
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
 				5C81BE000000000000000013 /* XCLocalSwiftPackageReference "Packages/ScribelineStore" */,
+				5C81BE0000000000000000A3 /* XCLocalSwiftPackageReference "Packages/ModelsFeature" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 5C81BE000000000000000004 /* Products */;
@@ -260,12 +264,20 @@
 			isa = XCLocalSwiftPackageReference;
 			relativePath = Packages/ScribelineStore;
 		};
+		5C81BE0000000000000000A3 /* XCLocalSwiftPackageReference "Packages/ModelsFeature" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/ModelsFeature;
+		};
 /* End XCLocalSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
 		5C81BE000000000000000014 /* ScribelineStore */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = ScribelineStore;
+		};
+		5C81BE0000000000000000A4 /* ModelsFeature */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = ModelsFeature;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};
