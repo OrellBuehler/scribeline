@@ -41,6 +41,7 @@ public struct PlanViewer: View {
       .navigationBarTitleDisplayMode(.inline)
       .navigationBarBackButtonHidden(model.mode != .browse)
       .toolbarColorScheme(model.mode == .markup ? .light : nil, for: .navigationBar)
+      .toolbarBackgroundVisibility(model.mode == .markup ? .visible : .automatic, for: .navigationBar)
       .toolbar {
         if !model.contents.isMissing { toolbar }
       }
