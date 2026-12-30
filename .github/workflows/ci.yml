@@ -70,8 +70,10 @@ jobs:
       - name: Test packages
         run: |
           failed=()
+          mkdir -p logs
           for package in $PACKAGES; do
             echo "::group::$package"
+            log="$GITHUB_WORKSPACE/logs/$package.log"
             cd "$GITHUB_WORKSPACE/Packages/$package"
             export TEST_RUNNER_GALLERY_DIR="$GITHUB_WORKSPACE/screenshots/$package"
             mkdir -p "$TEST_RUNNER_GALLERY_DIR"
@@ -85,9 +87,9 @@ jobs:
               -destination "platform=iOS Simulator,name=$DEVICE,OS=latest" \
               -derivedDataPath "$GITHUB_WORKSPACE/build" \
               -skipMacroValidation 2>&1 \
-              | tee "$RUNNER_TEMP/log" | xcbeautify --renderer github-actions || failed+=("$package")
+              | tee "$log" | xcbeautify --renderer github-actions || failed+=("$package")
             echo "::endgroup::"
-            if [[ $package == Scribeline* ]] && grep -q "because the build failed" "$RUNNER_TEMP/log"; then break; fi
+            if [[ $package == Scribeline* ]] && grep -q "because the build failed" "$log"; then break; fi
           done
           echo "Failed: ${failed[*]:-none}"
           [ ${#failed[@]} -eq 0 ]
@@ -102,7 +104,7 @@ jobs:
             -derivedDataPath build \
             -skipMacroValidation \
             CODE_SIGNING_ALLOWED=NO \
-            | xcbeautify --renderer github-actions
+            2>&1 | tee logs/app.log | xcbeautify --renderer github-actions
       - name: Build for a device
         if: ${{ !cancelled() }}
         run: |
@@ -114,7 +116,7 @@ jobs:
             -derivedDataPath build \
             -skipMacroValidation \
             CODE_SIGNING_ALLOWED=NO \
-            | xcbeautify --renderer github-actions
+            2>&1 | tee logs/device.log | xcbeautify --renderer github-actions
       - name: Launch and take screenshots
         if: ${{ !cancelled() && steps.app.outcome == 'success' }}
         run: |
@@ -151,3 +153,8 @@ jobs:
         with:
           name: screenshots
           path: screenshots
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: logs
+          path: logs
