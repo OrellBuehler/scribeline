@@ -1,0 +1,119 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  changes:
+    runs-on: ubuntu-24.04
+    outputs:
+      packages: ${{ steps.changes.outputs.packages }}
+      linux: ${{ steps.changes.outputs.linux }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - id: changes
+        env:
+          BASE: ${{ github.base_ref }}
+          LINUX: ScribelineCore ScribelineStore FloorPlanner MeasurementsFeature PlansFeature
+        run: |
+          all=$(ls -d Packages/*/ | cut -d/ -f2)
+          if [ -n "$BASE" ]; then
+            changed=$(git diff --name-only "origin/$BASE...HEAD" | sed -n 's|^Packages/\([^/]*\)/.*|\1|p' | sort -u)
+            all=$(comm -12 <(sort <<< "$all") <(echo "$changed"))
+          fi
+          packages=$(jq -Rnc '[inputs | select(. != "")]' <<< "$all")
+          echo "packages=$packages" >> "$GITHUB_OUTPUT"
+          echo "linux=$(jq -c 'map(select(IN(env.LINUX | split(" ")[])))' <<< "$packages")" >> "$GITHUB_OUTPUT"
+
+  linux:
+    needs: changes
+    if: needs.changes.outputs.linux != '[]'
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        package: ${{ fromJSON(needs.changes.outputs.linux) }}
+    steps:
+      - uses: actions/checkout@v7
+      - run: sudo apt-get update && sudo apt-get install -y libsqlite3-dev
+      - run: swift test --package-path Packages/${{ matrix.package }}
+
+  macos:
+    needs: changes
+    runs-on: xcode-27
+    timeout-minutes: 60
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
+      DEVICE: iPhone 17
+      PACKAGES: ${{ join(fromJSON(needs.changes.outputs.packages), ' ') }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Test packages
+        run: |
+          failed=()
+          for package in $PACKAGES; do
+            echo "::group::$package"
+            cd "$GITHUB_WORKSPACE/Packages/$package"
+            export TEST_RUNNER_GALLERY_DIR="$GITHUB_WORKSPACE/screenshots/$package"
+            mkdir -p "$TEST_RUNNER_GALLERY_DIR"
+            scheme=$(xcodebuild -list -json | jq -r --arg name "$package" '.workspace.schemes as $all | $name + "-Package" | if IN($all[]) then . else $name end')
+            xcodebuild test \
+              -scheme "$scheme" \
+              -destination "platform=iOS Simulator,name=$DEVICE,OS=latest" \
+              -derivedDataPath "$GITHUB_WORKSPACE/build" \
+              -skipMacroValidation \
+              | xcbeautify --renderer github-actions || failed+=("$package")
+            echo "::endgroup::"
+          done
+          echo "Failed: ${failed[*]:-none}"
+          [ ${#failed[@]} -eq 0 ]
+      - name: Build the app
+        id: app
+        if: ${{ !cancelled() }}
+        run: |
+          xcodebuild build \
+            -project Scribeline.xcodeproj \
+            -scheme Scribeline \
+            -destination "platform=iOS Simulator,name=$DEVICE,OS=latest" \
+            -derivedDataPath build \
+            -skipMacroValidation \
+            CODE_SIGNING_ALLOWED=NO \
+            | xcbeautify --renderer github-actions
+      - name: Launch and take screenshots
+        if: ${{ !cancelled() && steps.app.outcome == 'success' }}
+        run: |
+          udid=$(xcrun simctl list devices available --json | jq -r '[.devices | to_entries | sort_by(.key) | .[].value[] | select(.name == env.DEVICE)] | last.udid')
+          xcrun simctl bootstatus "$udid" -b
+          xcrun simctl install "$udid" build/Build/Products/Debug-iphonesimulator/Scribeline.app
+          mkdir -p screenshots
+          for style in light dark; do
+            xcrun simctl ui "$udid" appearance "$style"
+            pid=$(xcrun simctl launch --terminate-running-process "$udid" ch.orellbuehler.scribeline -sampleData | awk '{print $2}')
+            sleep 10
+            xcrun simctl io "$udid" screenshot "screenshots/$style.png"
+            kill -0 "$pid"
+          done
+          xcrun simctl launch --terminate-running-process "$udid" ch.orellbuehler.scribeline | awk '{print $2}' > pid
+          sleep 10
+          xcrun simctl io "$udid" screenshot screenshots/empty.png
+          kill -0 "$(cat pid)"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: screenshots
+          path: screenshots
