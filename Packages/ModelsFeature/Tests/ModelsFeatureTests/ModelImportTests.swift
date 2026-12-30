@@ -9,8 +9,8 @@ struct ModelImportTests {
     let folder = try BoxFiles.folder()
     let obj = try BoxFiles.obj(in: folder)
     let picked = try await PickedModel.copy([folder.appending(path: "box.mtl"), obj])
-    #expect(!picked.hasMissingFiles)
     let draft = try await ModelImportDraft(picked)
+    #expect(!draft.hasMissingFiles)
     #expect(draft.name == "box")
     #expect(draft.unit == .millimeters)
     #expect(draft.upAxis == .y)
@@ -25,7 +25,7 @@ struct ModelImportTests {
   @Test func importsUSDZUnchanged() async throws {
     let folder = try BoxFiles.folder()
     let usdz = folder.appending(path: "box.usdz")
-    _ = try await ModelConverter.convert(BoxFiles.obj(in: folder), unit: .millimeters, upAxis: .y, to: usdz)
+    _ = try await ModelConverter.convert(ModelGeometry(contentsOf: BoxFiles.obj(in: folder)), unit: .millimeters, upAxis: .y, to: usdz)
     let draft = try await ModelImportDraft(PickedModel.copy([usdz]))
     #expect(!draft.needsConversion)
     let result = try await draft.finish()

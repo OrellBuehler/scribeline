@@ -40,7 +40,7 @@ struct ModelImportView: View {
           }
           .card()
 
-          if draft.picked.hasMissingFiles {
+          if draft.hasMissingFiles {
             Callout(
               .note,
               title: String(localized: "Some colours are missing", bundle: .module),
