@@ -8,33 +8,58 @@ struct PlanCanvas: View {
 
   var body: some View {
     Canvas { context, _ in
+      var taken: [CGRect] = []
       for item in art.items {
-        switch item {
-        case .fill(let points, let ink):
-          context.fill(Path(points, isClosed: true), with: .color(ink.color))
-        case .line(let points, let ink, let width, let isDashed):
-          context.stroke(
-            Path(points, isClosed: false), with: .color(ink.color),
-            style: StrokeStyle(lineWidth: width, lineCap: isDashed ? .butt : .round, dash: isDashed ? [4, 4] : [])
-          )
-        case .dot(let center, let radius, let ink):
-          let box = CGRect(x: center.x - radius, y: center.y - radius, width: 2 * radius, height: 2 * radius)
-          context.fill(Path(ellipseIn: box), with: .color(ink.color))
-        case .text(let text, let center, let angle, let size, let ink, let room):
-          let label = context.resolve(
-            Text(verbatim: text)
-              .font(.system(size: size, weight: .semibold))
-              .monospacedDigit()
-              .foregroundStyle(ink.color)
-          )
-          guard label.measure(in: CGSize(width: 1000, height: 1000)).width <= room else { continue }
-          var turned = context
-          turned.translateBy(x: center.x, y: center.y)
-          turned.rotate(by: .radians(angle))
-          turned.draw(label, at: .zero, anchor: .center)
-        }
+        context.draw(item)
+        if case .text(let label) = item { taken.append(context.measure(label).box) }
+      }
+      let dimensions = art.dimensions.map { (dimension: $0, label: context.measure($0.label)) }
+      let fitting = dimensions.filter { $0.label.width <= $0.dimension.room }
+      let tight = dimensions.filter { $0.dimension.room < $0.label.width && $0.label.width <= $0.dimension.mostRoom }
+      for (dimension, label) in fitting + tight {
+        guard label.width <= dimension.room || !taken.contains(where: label.box.intersects) else { continue }
+        for line in dimension.lines { context.draw(line) }
+        context.draw(.text(dimension.label))
+        taken.append(label.box)
       }
     }
+  }
+}
+
+extension GraphicsContext {
+  fileprivate func draw(_ item: PlanArt.Item) {
+    switch item {
+    case .fill(let points, let ink):
+      fill(Path(points, isClosed: true), with: .color(ink.color))
+    case .line(let points, let ink, let width, let isDashed):
+      stroke(
+        Path(points, isClosed: false), with: .color(ink.color),
+        style: StrokeStyle(lineWidth: width, lineCap: isDashed ? .butt : .round, dash: isDashed ? [4, 4] : [])
+      )
+    case .dot(let center, let radius, let ink):
+      let box = CGRect(x: center.x - radius, y: center.y - radius, width: 2 * radius, height: 2 * radius)
+      fill(Path(ellipseIn: box), with: .color(ink.color))
+    case .text(let label):
+      var turned = self
+      turned.translateBy(x: label.center.x, y: label.center.y)
+      turned.rotate(by: .radians(label.angle))
+      turned.draw(resolve(label), at: .zero, anchor: .center)
+    }
+  }
+
+  private func resolve(_ label: PlanArt.Label) -> ResolvedText {
+    resolve(
+      Text(verbatim: label.text)
+        .font(.system(size: label.size, weight: .semibold))
+        .monospacedDigit()
+        .foregroundStyle(label.ink.color)
+    )
+  }
+
+  fileprivate func measure(_ label: PlanArt.Label) -> (width: Double, box: CGRect) {
+    let size = resolve(label).measure(in: CGSize(width: 1000, height: 1000))
+    let place = CGAffineTransform(translationX: label.center.x, y: label.center.y).rotated(by: label.angle)
+    return (size.width, CGRect(origin: CGPoint(x: -size.width / 2, y: -size.height / 2), size: size).applying(place))
   }
 }
 

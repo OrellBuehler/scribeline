@@ -1185,6 +1185,16 @@
         }
       }
     },
+    "Values with ≈ are estimated. Tap to measure." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Werte mit ≈ sind geschätzt. Zum Messen antippen."
+          }
+        }
+      }
+    },
     "View" : {
       "localizations" : {
         "de" : {

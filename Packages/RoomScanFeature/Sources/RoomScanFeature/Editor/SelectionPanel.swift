@@ -36,6 +36,8 @@ struct SelectionPanel: View {
       ViewThatFits(in: .horizontal) {
         HStack(spacing: Space.s) { wallActions(id, usesCeiling: usesCeiling) }
         ScrollView(.horizontal) { HStack(spacing: Space.s) { wallActions(id, usesCeiling: usesCeiling) } }
+          .contentMargins(.horizontal, Space.l, for: .scrollContent)
+          .padding(.horizontal, -Space.l)
       }
       if !draft.canMove(wall: index) {
         hint(text("This wall stays where it is, because the length of a wall next to it is confirmed."))
@@ -94,7 +96,7 @@ struct SelectionPanel: View {
       .foregroundStyle(.inkSecondary)
   }
 
-  private func values(_ items: [(name: String, placement: MeasurementPlacement)]) -> some View {
+  @ViewBuilder private func values(_ items: [(name: String, placement: MeasurementPlacement)]) -> some View {
     LazyVGrid(columns: [GridItem(.adaptive(minimum: 140), spacing: Space.s)], spacing: Space.s) {
       ForEach(items, id: \.placement) { item in
         Button { open(item.placement) } label: {
@@ -109,6 +111,9 @@ struct SelectionPanel: View {
         .buttonStyle(.plain)
         .accessibilityHint(Text("Enter or measure this length", bundle: .module))
       }
+    }
+    if !items.allSatisfy({ model.state.isConfirmed($0.placement) }) {
+      hint(text("Values with ≈ are estimated. Tap to measure."))
     }
   }
 

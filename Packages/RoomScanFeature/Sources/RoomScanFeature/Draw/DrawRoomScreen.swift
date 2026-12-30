@@ -87,6 +87,7 @@ struct DrawRoomScreen: View {
       }
       Toggle(isOn: $sketch.isRough) {
         Text("These are rough guesses", bundle: .module)
+          .foregroundStyle(.ink)
       }
       .frame(minHeight: TouchTarget.main)
       Text("Guesses stay marked as estimates until you measure them.", bundle: .module)
