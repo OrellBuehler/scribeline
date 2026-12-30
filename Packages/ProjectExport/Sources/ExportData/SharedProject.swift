@@ -30,7 +30,7 @@ package struct SharedProject: Sendable {
     self.manifest = manifest
     self.url = url
     byteCount = (manifest.files.compactMap(\.path) + manifest.planDrawings.map(\.path))
-      .reduce(0) { $0 + Int(entries[$1]?.uncompressedSize ?? 0) }
+      .reduce(Int(entry.uncompressedSize)) { $0 + Int(entries[$1]?.uncompressedSize ?? 0) }
   }
 }
 
@@ -56,7 +56,7 @@ extension DatabaseWriter {
 private func insert(_ shared: SharedProject, in db: Database, progress: (Double) -> Void) throws -> Project {
   let zip = try Archive(url: shared.url, accessMode: .read)
   let entries = zip.filesByPath
-  var importedSize = 0
+  var importedSize = Int(entries["project.json"]?.uncompressedSize ?? 0)
   func contents(at path: String) throws -> Data {
     guard let entry = entries[path] else { throw ImportError.damaged }
     let data = try zip.contents(of: entry)
