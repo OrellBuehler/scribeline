@@ -107,9 +107,11 @@ struct MeasurementEditor: View {
       } label: {
         Text("Source", bundle: .module)
       }
-      Text(statusText)
-        .font(.footnote)
-        .foregroundStyle(.inkSecondary)
+      if draft.measurement(at: .now) != nil {
+        Text(statusText)
+          .font(.footnote)
+          .foregroundStyle(.inkSecondary)
+      }
       Divider()
       TextField(text: $draft.note, axis: .vertical) { Text("Note", bundle: .module) }
         .focused($focus, equals: .note)

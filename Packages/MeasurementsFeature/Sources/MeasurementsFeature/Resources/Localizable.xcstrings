@@ -141,16 +141,6 @@
         }
       }
     },
-    "Confirm with a tape or laser before you cut." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Miss mit Massband oder Laser nach, bevor du sägst."
-          }
-        }
-      }
-    },
     "Confirm with tape or laser" : {
       "localizations" : {
         "de" : {
@@ -437,6 +427,16 @@
         }
       }
     },
+    "Measure with a tape or laser before you cut." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Miss mit Massband oder Laser nach, bevor du sägst."
+          }
+        }
+      }
+    },
     "Measured from" : {
       "localizations" : {
         "de" : {
@@ -487,12 +487,12 @@
         }
       }
     },
-    "Name, such as “Niche width”" : {
+    "Name" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Name, zum Beispiel «Nischenbreite»"
+            "value" : "Name"
           }
         }
       }
