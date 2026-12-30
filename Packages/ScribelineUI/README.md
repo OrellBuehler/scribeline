@@ -8,7 +8,7 @@ The shared look of Scribeline: colours, spacing and SwiftUI components. It depen
 2. **Solid is certain, dashed is not.** Confirmed values and finished steps have solid lines. Estimates and open steps have dashed ones. Estimates also carry `≈` and a label, so nothing depends on colour alone.
 3. **Numbers lead.** The dimension is the largest text on the screen.
 4. **One main action per screen**, at the bottom, inside `mainActionBar`.
-5. **Standard controls first.** Use `List`, `NavigationStack`, `Form` and `ContentUnavailableView` as they are. Use this package only for what they do not cover.
+5. **Standard controls first.** Use `List`, `NavigationStack`, `Form` and `ContentUnavailableView` as they are. Use this package only for what they do not cover. Give every `List` and `Form` `.scrollContentBackground(.hidden)`, `.background(.canvas)` and `Color.surface` rows. Give switches `.tint(.green)`, because `ink` is nearly white in dark mode, like their knob.
 
 ## Colours
 
