@@ -53,7 +53,7 @@ enum ModelPicture {
     return withExtendedLifetime(renderer) { picture(of: texture) }
   }
 
-  private static let lights: [(SIMD3<Float>, Float)] = [([1, 2, 3], 2500), ([-3, 1, 1], 1000), ([3, 0, -1], 1000)]
+  private static let lights: [(SIMD3<Float>, Float)] = [([1, 2, 3], 2500), ([-3, 1, 1], 1000), ([3, 0, -1], 400)]
 
   private static func picture(of texture: any MTLTexture) -> UIImage? {
     let row = pixels * 4
