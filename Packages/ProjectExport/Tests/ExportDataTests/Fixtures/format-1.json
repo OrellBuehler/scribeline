@@ -1,0 +1,421 @@
+{
+ "exportedAt": "2026-12-29T23:32:55.848Z",
+ "files": [
+  {
+   "addedAt": "2026-12-29T23:32:55.833Z",
+   "id": "B7BCB9CB-7FAF-429B-B020-48C2E4D59A9F",
+   "name": "On its way.pdf"
+  },
+  {
+   "addedAt": "2026-12-29T23:32:55.840Z",
+   "id": "674C49D9-228C-4B82-AEEE-1DBEBCD8413C",
+   "name": "Photo.jpg",
+   "path": "photos/2026-12-23 Lay the underlay.jpg"
+  },
+  {
+   "addedAt": "2026-12-29T23:32:55.840Z",
+   "id": "DB327236-A907-42CC-B071-5A65357FC5ED",
+   "name": "Room scan.json",
+   "path": "scans/Living room/Room scan.json"
+  },
+  {
+   "addedAt": "2026-12-29T23:32:55.840Z",
+   "id": "ED5B5FED-B26B-48F5-9A4C-3486F4CABAA0",
+   "name": "Room scan.usdz",
+   "path": "scans/Living room/Room scan.usdz"
+  },
+  {
+   "addedAt": "2026-12-29T23:32:55.841Z",
+   "id": "29BD83CF-3465-4942-B848-89C005871126",
+   "name": "Photo.jpg",
+   "path": "photos/finished/2026-12-23 Living room.jpg"
+  },
+  {
+   "addedAt": "2026-12-29T23:32:55.841Z",
+   "id": "4CBEB91A-9423-4177-A987-66B4E54FC7A6",
+   "name": "Photo depth.plist",
+   "path": "photos/depth/2026-12-23 Window wall.plist"
+  },
+  {
+   "addedAt": "2026-12-29T23:32:55.841Z",
+   "id": "A75E6004-CD79-4D37-B10B-B847B51F6E43",
+   "name": "Grundriss Küche.pdf",
+   "path": "plans/Grundriss Küche.pdf"
+  },
+  {
+   "addedAt": "2026-12-29T23:32:55.841Z",
+   "id": "F8C05852-BEB9-4669-8B0B-05FF37F6132A",
+   "name": "Photo.jpg",
+   "path": "photos/2026-12-23 Window wall.jpg"
+  },
+  {
+   "addedAt": "2026-12-29T23:32:55.842Z",
+   "id": "19063FF8-0FBF-4EFF-86D7-886EA1D05E6E",
+   "name": "Offer.txt",
+   "path": "files/Offer.txt"
+  },
+  {
+   "addedAt": "2026-12-29T23:32:55.842Z",
+   "id": "20464427-3A29-42AE-BE3D-720871FB3CFE",
+   "name": "chair.usdz",
+   "path": "models/Chair/chair.usdz"
+  },
+  {
+   "addedAt": "2026-12-29T23:32:55.842Z",
+   "id": "2E03B4EC-90B4-4BD6-A383-1C8CF9E79D73",
+   "name": "textures/oak.png",
+   "path": "models/Chair/textures/oak.png"
+  },
+  {
+   "addedAt": "2026-12-29T23:32:55.842Z",
+   "id": "4B512481-8B62-4059-AF8B-61F835534A18",
+   "name": "product.jpg",
+   "path": "purchases/Oak planks.jpg"
+  },
+  {
+   "addedAt": "2026-12-29T23:32:55.842Z",
+   "id": "C564CE87-D198-43E6-ACE0-15C39DDAFFB7",
+   "name": "chair.obj",
+   "path": "models/Chair/chair.obj"
+  }
+ ],
+ "floorCoverings": [
+  {
+   "boardLength": 22000,
+   "boardWidth": 1800,
+   "boardsPerPack": 6,
+   "direction": "lengthwise",
+   "minimumJointOffset": 3000,
+   "minimumPieceLength": 3000,
+   "minimumRowWidth": 500,
+   "name": "Oak",
+   "purchaseID": "7B6DD60D-1638-401B-AE4D-3EE92E36ABD8",
+   "reservePercent": 5,
+   "roomID": "00000000-0000-0000-0000-000000000010",
+   "wallGap": 100
+  }
+ ],
+ "format": 1,
+ "lengthUnit": "0.1 mm",
+ "measurements": [
+  {
+   "deviceName": "GLM 50-27 C",
+   "id": "00000000-0000-0000-0000-000000000060",
+   "label": "Window wall",
+   "length": 52000,
+   "measuredAt": "2026-12-23T04:26:40.000Z",
+   "measuringEdge": "back",
+   "note": "",
+   "placement": {
+    "id": "00000000-0000-0000-0000-000000000020",
+    "kind": "wallLength"
+   },
+   "projectID": "00000000-0000-0000-0000-000000000001",
+   "roomID": "00000000-0000-0000-0000-000000000010",
+   "source": "laser"
+  },
+  {
+   "id": "00000000-0000-0000-0000-000000000061",
+   "label": "Left wall",
+   "length": 46000,
+   "measuredAt": "2026-12-23T04:26:40.000Z",
+   "note": "",
+   "placement": {
+    "id": "00000000-0000-0000-0000-000000000025",
+    "kind": "wallLength"
+   },
+   "projectID": "00000000-0000-0000-0000-000000000001",
+   "roomID": "00000000-0000-0000-0000-000000000010",
+   "source": "scan"
+  }
+ ],
+ "models": [
+  {
+   "addedAt": "2026-12-23T12:00:00.000Z",
+   "depth": 5000,
+   "height": 10000,
+   "id": "F8479CF3-A946-4517-9E02-155526B05F66",
+   "name": "Chair",
+   "originalFileIDs": [
+    "C564CE87-D198-43E6-ACE0-15C39DDAFFB7",
+    "2E03B4EC-90B4-4BD6-A383-1C8CF9E79D73"
+   ],
+   "projectID": "00000000-0000-0000-0000-000000000001",
+   "sourceUnit": "meters",
+   "upAxis": "y",
+   "usdzFileID": "20464427-3A29-42AE-BE3D-720871FB3CFE",
+   "width": 5000
+  }
+ ],
+ "parts": [
+  {
+   "id": "5F65621A-0CD9-4FC5-AC60-DF6894BF8008",
+   "length": 8850,
+   "material": "",
+   "name": "Threshold",
+   "projectID": "00000000-0000-0000-0000-000000000001",
+   "quantity": 1,
+   "thickness": 80,
+   "width": 400
+  }
+ ],
+ "photos": [
+  {
+   "caption": "",
+   "fileID": "674C49D9-228C-4B82-AEEE-1DBEBCD8413C",
+   "id": "6CB6293E-B545-4CB4-AB23-DCE0726DF1FD",
+   "position": 0,
+   "projectID": "00000000-0000-0000-0000-000000000001",
+   "roomID": "00000000-0000-0000-0000-000000000010",
+   "showsResult": false,
+   "stepID": "00000000-0000-0000-0000-000000000041",
+   "takenAt": "2026-12-23T12:00:00.000Z"
+  },
+  {
+   "caption": "",
+   "fileID": "29BD83CF-3465-4942-B848-89C005871126",
+   "id": "B0657FB2-8A0F-4C49-A6B6-47100C2C0E08",
+   "position": 0,
+   "projectID": "00000000-0000-0000-0000-000000000001",
+   "roomID": "00000000-0000-0000-0000-000000000010",
+   "showsResult": true,
+   "takenAt": "2026-12-23T12:00:00.000Z"
+  },
+  {
+   "caption": "Window wall",
+   "depthFileID": "4CBEB91A-9423-4177-A987-66B4E54FC7A6",
+   "fileID": "F8C05852-BEB9-4669-8B0B-05FF37F6132A",
+   "id": "E95E496D-49DA-4E9E-B9AB-28E3464BFAEB",
+   "position": 0,
+   "projectID": "00000000-0000-0000-0000-000000000001",
+   "roomID": "00000000-0000-0000-0000-000000000010",
+   "showsResult": false,
+   "takenAt": "2026-12-23T12:00:00.000Z"
+  }
+ ],
+ "planDrawings": [
+  {
+   "path": "plans/drawings/Upper floor.papermarkup",
+   "planID": "271DC6F3-A856-4772-8349-4D698EE167DF"
+  }
+ ],
+ "planPins": [
+  {
+   "id": "0D4A70A2-C9F0-44A1-8FD4-BC89BA3B78CA",
+   "planID": "88334183-1985-4081-A3E0-6BF8B148E3C2",
+   "stepID": "00000000-0000-0000-0000-000000000041",
+   "x": 10.5,
+   "y": 20
+  }
+ ],
+ "plans": [
+  {
+   "createdAt": "2026-12-23T12:00:00.000Z",
+   "fileID": "A75E6004-CD79-4D37-B10B-B847B51F6E43",
+   "id": "88334183-1985-4081-A3E0-6BF8B148E3C2",
+   "kind": "pdf",
+   "pageHeight": 842,
+   "pageIndex": 0,
+   "pageWidth": 595.5,
+   "projectID": "00000000-0000-0000-0000-000000000001",
+   "title": "Ground floor"
+  },
+  {
+   "createdAt": "2026-12-23T12:00:00.000Z",
+   "fileID": "A75E6004-CD79-4D37-B10B-B847B51F6E43",
+   "id": "271DC6F3-A856-4772-8349-4D698EE167DF",
+   "kind": "pdf",
+   "pageHeight": 842,
+   "pageIndex": 1,
+   "pageWidth": 595.5,
+   "projectID": "00000000-0000-0000-0000-000000000001",
+   "title": "Upper floor"
+  }
+ ],
+ "project": {
+  "createdAt": "2026-12-23T04:26:40.000Z",
+  "id": "00000000-0000-0000-0000-000000000001",
+  "kind": "floor",
+  "name": "Oak floor",
+  "notes": "",
+  "status": "active"
+ },
+ "purchases": [
+  {
+   "id": "7B6DD60D-1638-401B-AE4D-3EE92E36ABD8",
+   "imageFileID": "4B512481-8B62-4059-AF8B-61F835534A18",
+   "name": "Oak planks",
+   "priceInCents": 4990,
+   "projectID": "00000000-0000-0000-0000-000000000001",
+   "quantity": 9,
+   "shop": "",
+   "unit": "packs"
+  }
+ ],
+ "rooms": [
+  {
+   "id": "00000000-0000-0000-0000-000000000010",
+   "name": "Living room",
+   "position": 0,
+   "projectID": "00000000-0000-0000-0000-000000000001",
+   "scanFileID": "DB327236-A907-42CC-B071-5A65357FC5ED",
+   "scanModelFileID": "ED5B5FED-B26B-48F5-9A4C-3486F4CABAA0",
+   "scannedAt": "2026-12-23T12:00:00.000Z",
+   "shape": {
+    "openings": [
+     {
+      "height": 13000,
+      "id": "00000000-0000-0000-0000-000000000030",
+      "kind": "window",
+      "offset": 16000,
+      "sillHeight": 9000,
+      "wallID": "00000000-0000-0000-0000-000000000020",
+      "width": 18000
+     },
+     {
+      "height": 20100,
+      "id": "00000000-0000-0000-0000-000000000031",
+      "kind": "door",
+      "offset": 34000,
+      "sillHeight": 0,
+      "wallID": "00000000-0000-0000-0000-000000000025",
+      "width": 8850
+     }
+    ],
+    "walls": [
+     {
+      "endHeight": 24500,
+      "heightBreaks": [],
+      "id": "00000000-0000-0000-0000-000000000020",
+      "start": {
+       "x": 0,
+       "y": 0
+      },
+      "startHeight": 24500
+     },
+     {
+      "endHeight": 24500,
+      "heightBreaks": [],
+      "id": "00000000-0000-0000-0000-000000000021",
+      "start": {
+       "x": 52000,
+       "y": 0
+      },
+      "startHeight": 24500
+     },
+     {
+      "endHeight": 24500,
+      "heightBreaks": [],
+      "id": "00000000-0000-0000-0000-000000000022",
+      "start": {
+       "x": 52000,
+       "y": 38000
+      },
+      "startHeight": 24500
+     },
+     {
+      "endHeight": 24500,
+      "heightBreaks": [],
+      "id": "00000000-0000-0000-0000-000000000023",
+      "start": {
+       "x": 31000,
+       "y": 38000
+      },
+      "startHeight": 24500
+     },
+     {
+      "endHeight": 24500,
+      "heightBreaks": [],
+      "id": "00000000-0000-0000-0000-000000000024",
+      "start": {
+       "x": 31000,
+       "y": 46000
+      },
+      "startHeight": 24500
+     },
+     {
+      "endHeight": 24500,
+      "heightBreaks": [],
+      "id": "00000000-0000-0000-0000-000000000025",
+      "start": {
+       "x": 0,
+       "y": 46000
+      },
+      "startHeight": 24500
+     }
+    ]
+   }
+  }
+ ],
+ "stepDependencies": [
+  {
+   "id": "00000000-0000-0000-0000-000000000050",
+   "requiredStepID": "00000000-0000-0000-0000-000000000040",
+   "stepID": "00000000-0000-0000-0000-000000000041"
+  },
+  {
+   "id": "00000000-0000-0000-0000-000000000051",
+   "requiredStepID": "00000000-0000-0000-0000-000000000041",
+   "stepID": "00000000-0000-0000-0000-000000000042"
+  },
+  {
+   "id": "00000000-0000-0000-0000-000000000052",
+   "requiredStepID": "00000000-0000-0000-0000-000000000042",
+   "stepID": "00000000-0000-0000-0000-000000000043"
+  }
+ ],
+ "stepMeasurements": [
+  {
+   "id": "00000000-0000-0000-0000-000000000070",
+   "label": "Length of the first row",
+   "measurementID": "00000000-0000-0000-0000-000000000060",
+   "position": 0,
+   "stepID": "00000000-0000-0000-0000-000000000042"
+  },
+  {
+   "id": "00000000-0000-0000-0000-000000000071",
+   "label": "Width of the last row",
+   "position": 1,
+   "stepID": "00000000-0000-0000-0000-000000000042"
+  }
+ ],
+ "steps": [
+  {
+   "completedAt": "2026-12-23T04:26:40.000Z",
+   "id": "00000000-0000-0000-0000-000000000040",
+   "instructions": "",
+   "notes": "",
+   "position": 0,
+   "projectID": "00000000-0000-0000-0000-000000000001",
+   "roomID": "00000000-0000-0000-0000-000000000010",
+   "title": "Check the subfloor"
+  },
+  {
+   "id": "00000000-0000-0000-0000-000000000041",
+   "instructions": "",
+   "notes": "",
+   "position": 1,
+   "projectID": "00000000-0000-0000-0000-000000000001",
+   "roomID": "00000000-0000-0000-0000-000000000010",
+   "title": "Lay the underlay"
+  },
+  {
+   "id": "00000000-0000-0000-0000-000000000042",
+   "instructions": "",
+   "notes": "",
+   "position": 2,
+   "projectID": "00000000-0000-0000-0000-000000000001",
+   "roomID": "00000000-0000-0000-0000-000000000010",
+   "title": "Lay the first row"
+  },
+  {
+   "id": "00000000-0000-0000-0000-000000000043",
+   "instructions": "",
+   "notes": "",
+   "position": 3,
+   "projectID": "00000000-0000-0000-0000-000000000001",
+   "roomID": "00000000-0000-0000-0000-000000000010",
+   "title": "Fit the skirting boards"
+  }
+ ]
+}

@@ -263,7 +263,7 @@ struct FloorPlannerContent: View {
     return Button {
       model.addToShoppingList(
         name: plan.covering.name.isEmpty ? String(localized: "Floor planks", bundle: .module) : plan.covering.name,
-        unit: packUnit(plan.packs)
+        unit: "packs"
       )
     } label: {
       if isBought {

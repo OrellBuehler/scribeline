@@ -39,6 +39,7 @@ public struct Callout: View {
     }
     .padding(Space.l)
     .frame(maxWidth: .infinity, alignment: .leading)
+    .fixedSize(horizontal: false, vertical: true)
     .background(
       kind == .stop ? .laserSoft : .sunken,
       in: .rect(cornerRadius: Radius.control, style: .continuous)
