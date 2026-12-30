@@ -10,7 +10,7 @@ struct RenderedMarkup: Equatable, @unchecked Sendable {
   static let maxScale = 8.0
 
   @concurrent static func render(_ data: Data) async -> RenderedMarkup? {
-    guard var markup = try? PaperMarkup(dataRepresentation: data) else { return nil }
+    guard let markup = try? PaperMarkup(dataRepresentation: data) else { return nil }
     let frame = markup.contentsRenderFrame.intersection(markup.bounds)
     guard !frame.isEmpty else { return nil }
     let scale = min(maxPixel / max(frame.width, frame.height), maxScale)
@@ -25,10 +25,12 @@ struct RenderedMarkup: Equatable, @unchecked Sendable {
         bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
       )
     else { return nil }
-    markup.bounds = frame
+    context.translateBy(x: 0, y: CGFloat(context.height))
+    context.scaleBy(x: scale, y: -scale)
+    context.translateBy(x: -frame.minX, y: -frame.minY)
     await markup.draw(
       in: context,
-      frame: CGRect(x: 0, y: 0, width: context.width, height: context.height),
+      frame: markup.bounds,
       options: RenderingOptions(darkUserInterfaceStyle: false, layoutRightToLeft: false)
     )
     return context.makeImage().map { RenderedMarkup(image: $0, frame: frame) }
