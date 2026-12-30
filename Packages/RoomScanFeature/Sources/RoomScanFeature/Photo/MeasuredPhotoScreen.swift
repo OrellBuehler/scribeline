@@ -148,6 +148,10 @@ public struct MeasuredPhotoScreen: View {
 
   private func start() async {
     guard phase == .starting else { return }
+    guard Self.isSupported else {
+      phase = didNotStart
+      return
+    }
     guard await AVCaptureDevice.requestAccess(for: .video) else {
       phase = .off
       return
