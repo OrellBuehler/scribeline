@@ -23,7 +23,7 @@ struct LengthCard: View {
   var body: some View {
     VStack(alignment: .leading, spacing: Space.m) {
       TextField(text: $draft.label, axis: .vertical) {
-        Text("Name, such as “Niche, width at the bottom”", bundle: .module)
+        Text("Name", bundle: .module)
       }
       .font(.headline)
       .foregroundStyle(.inkSecondary)
@@ -60,9 +60,10 @@ struct LengthCard: View {
         .accessibilityValue(Text(verbatim: draft.entry.unit.symbol))
       }
 
-      DimensionLine(isConfirmed: draft.source.status == .confirmed, isActive: draft.isNew && laser.state == .ready)
+      let measurement = draft.measurement(at: .now)
+      DimensionLine(isConfirmed: measurement?.status == .confirmed, isActive: draft.isNew && laser.state == .ready)
 
-      if let measurement = draft.measurement(at: .now) {
+      if let measurement {
         SourceLabel(DimensionValue(measurement))
       }
 
@@ -75,7 +76,7 @@ struct LengthCard: View {
         LabeledContent {
           DimensionText(DimensionValue(replaced))
         } label: {
-          Text("Before", bundle: .module)
+          Text("Before", bundle: .module).foregroundStyle(.ink)
           Text(replaced.source.name)
         }
       }
