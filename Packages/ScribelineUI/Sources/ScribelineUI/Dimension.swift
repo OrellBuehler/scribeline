@@ -39,7 +39,7 @@ public struct DimensionText: View {
         let font = Font.system(size: points, weight: .semibold)
         let number = Text(verbatim: value.isConfirmed ? value.number : "≈\u{2009}\(value.number)")
           .font(size == .hero ? font : font.monospacedDigit())
-        let gap = Text(verbatim: "\u{2009}")
+        let gap = Text(verbatim: value.unit.isEmpty ? "" : "\u{2009}")
           .font(.system(size: points))
         let unit = Text(verbatim: value.unit)
           .font(.system(size: max(points * 0.45, minimumUnit), weight: .medium))
