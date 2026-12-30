@@ -16,10 +16,7 @@ enum ModelPicture {
     return picture
   }
 
-  static func draw(
-    _ model: Entity, lights: [(SIMD3<Float>, Float)] = ModelPicture.lights, format: MTLPixelFormat = .bgra8Unorm_srgb, frames: Int = 1,
-    toneMapping: Bool? = nil
-  ) async throws -> UIImage? {
+  private static func draw(_ model: Entity) async throws -> UIImage? {
     let stage = Entity()
     stage.addChild(model)
     guard let extents = stage.fit(model) else { return nil }
@@ -39,15 +36,13 @@ enum ModelPicture {
     renderer.activeCamera = camera
     renderer.cameraSettings.colorBackground = .color(CGColor(gray: 0, alpha: 0))
     renderer.cameraSettings.antialiasing = .multisample4X
-    if let toneMapping { renderer.cameraSettings.isToneMappingEnabled = toneMapping }
 
     let descriptor = MTLTextureDescriptor.texture2DDescriptor(
-      pixelFormat: format, width: pixels, height: pixels, mipmapped: false)
+      pixelFormat: .bgra8Unorm_srgb, width: pixels, height: pixels, mipmapped: false)
     descriptor.usage = [.renderTarget, .shaderRead]
     descriptor.storageMode = .shared
     guard let texture = MTLCreateSystemDefaultDevice()?.makeTexture(descriptor: descriptor) else { return nil }
     let output = try RealityRenderer.CameraOutput(.singleProjection(colorTexture: texture))
-    for _ in 0..<frames {
     try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, any Error>) in
       do {
         try renderer.updateAndRender(deltaTime: 0, cameraOutput: output, onComplete: { _ in continuation.resume() })
@@ -55,11 +50,10 @@ enum ModelPicture {
         continuation.resume(throwing: error)
       }
     }
-    }
     return withExtendedLifetime(renderer) { picture(of: texture) }
   }
 
-  static let lights: [(SIMD3<Float>, Float)] = [([1, 2, 3], 2500), ([-3, 1, 1], 1000), ([3, 0, -1], 1000)]
+  private static let lights: [(SIMD3<Float>, Float)] = [([1, 2, 3], 2500), ([-3, 1, 1], 1000), ([3, 0, -1], 1000)]
 
   private static func picture(of texture: any MTLTexture) -> UIImage? {
     let row = pixels * 4
