@@ -23,20 +23,22 @@ public struct DimensionText: View {
   }
 
   let value: DimensionValue?
+  let size: Size
   @ScaledMetric private var points: CGFloat
   @ScaledMetric(relativeTo: .body) private var minimumUnit: CGFloat = 16
 
   public init(_ value: DimensionValue?, size: Size = .regular) {
     self.value = value
+    self.size = size
     _points = ScaledMetric(wrappedValue: size.points, relativeTo: size.textStyle)
   }
 
   public var body: some View {
     Group {
       if let value {
+        let font = Font.system(size: points, weight: .semibold)
         let number = Text(verbatim: value.isConfirmed ? value.number : "≈\u{2009}\(value.number)")
-          .font(.system(size: points, weight: .semibold))
-          .monospacedDigit()
+          .font(size == .hero ? font : font.monospacedDigit())
         let gap = Text(verbatim: "\u{2009}")
           .font(.system(size: points))
         let unit = Text(verbatim: value.unit)
