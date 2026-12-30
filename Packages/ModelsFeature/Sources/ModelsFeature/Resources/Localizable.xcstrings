@@ -411,7 +411,7 @@
         },
         "en" : {
           "stringUnit" : {
-            "state" : "new",
+            "state" : "translated",
             "value" : "Width %1$@, depth %2$@, height %3$@"
           }
         }

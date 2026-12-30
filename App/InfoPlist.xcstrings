@@ -12,7 +12,7 @@
         },
         "en" : {
           "stringUnit" : {
-            "state" : "new",
+            "state" : "translated",
             "value" : "Scribeline uses Bluetooth to receive lengths from your laser measure."
           }
         }
@@ -29,7 +29,7 @@
         },
         "en" : {
           "stringUnit" : {
-            "state" : "new",
+            "state" : "translated",
             "value" : "Scribeline uses the camera to scan rooms, plans and barcodes, place models and take photos of your project."
           }
         }
@@ -46,7 +46,7 @@
         },
         "en" : {
           "stringUnit" : {
-            "state" : "new",
+            "state" : "translated",
             "value" : "Scribeline saves pictures of your project to your photo library when you ask it to."
           }
         }

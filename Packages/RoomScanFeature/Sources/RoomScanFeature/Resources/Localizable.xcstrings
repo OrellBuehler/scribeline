@@ -289,7 +289,7 @@
         },
         "en" : {
           "stringUnit" : {
-            "state" : "new",
+            "state" : "translated",
             "value" : "Corner between wall %1$@ and wall %2$@"
           }
         }

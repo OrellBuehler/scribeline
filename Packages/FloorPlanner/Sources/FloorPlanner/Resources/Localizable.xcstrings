@@ -771,7 +771,7 @@
         },
         "en" : {
           "stringUnit" : {
-            "state" : "new",
+            "state" : "translated",
             "value" : "You bought %1$@, and this layout needs %2$@."
           }
         }
