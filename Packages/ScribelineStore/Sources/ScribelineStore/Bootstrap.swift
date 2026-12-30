@@ -56,7 +56,7 @@ extension DependencyValues {
   extension DatabaseWriter {
     public func sendEverythingToNewAccount() async throws {
       try await Task.detached {
-        try await write { db in
+        try await self.write { db in
           try db.execute(
             sql: """
               DELETE FROM "sqlitedata_icloud_stateSerialization";
