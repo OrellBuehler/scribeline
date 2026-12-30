@@ -181,7 +181,10 @@ struct StepPicker: View {
           .frame(maxWidth: .infinity, minHeight: TouchTarget.minimum, alignment: .leading)
           .contentShape(.rect)
         }
+        .listRowBackground(Color.surface)
       }
+      .scrollContentBackground(.hidden)
+      .background(.canvas)
       .overlay {
         if steps.isEmpty {
           ContentUnavailableView {
