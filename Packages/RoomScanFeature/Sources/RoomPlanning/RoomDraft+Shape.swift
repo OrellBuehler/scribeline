@@ -16,11 +16,15 @@ extension RoomShape {
 }
 
 extension RoomDraft {
-  static let mostWalls = 1000
+  static let mostWalls = 200
+  static let mostParts = 1000
 
   public init?(shape: RoomShape) {
     let greatest = Self.greatestLength * Double(Self.mostWalls)
-    guard (3...Self.mostWalls).contains(shape.walls.count), shape.lengths.allSatisfy({ abs($0.millimeters) <= greatest })
+    guard (3...Self.mostWalls).contains(shape.walls.count),
+      shape.openings.count + shape.walls.map(\.heightBreaks.count).reduce(0, +) <= Self.mostParts,
+      shape.lengths.allSatisfy({ abs($0.millimeters) <= greatest }),
+      zip(shape.walls, shape.walls.dropFirst() + shape.walls.prefix(1)).allSatisfy({ $0.start != $1.start })
     else { return nil }
     let openings = Dictionary(grouping: shape.openings, by: \.wallID)
     self.init(

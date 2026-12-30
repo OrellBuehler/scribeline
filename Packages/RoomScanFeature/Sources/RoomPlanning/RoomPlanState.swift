@@ -291,11 +291,15 @@ public struct RoomPlanState: Hashable, Sendable {
     }
     let gone = Set(measurements.filter(isGone).map(\.id))
     let deleted = Dictionary(
-      uniqueKeysWithValues: measurements.filter { $0.status == .estimated && gone.contains($0.id) }.map { ($0.id, $0) }
+      measurements.filter { $0.status == .estimated && gone.contains($0.id) }.map { ($0.id, $0) },
+      uniquingKeysWith: { first, _ in first }
     )
     measurements.removeAll { deleted[$0.id] != nil }
     for i in measurements.indices {
-      while let old = measurements[i].replacesID.flatMap({ deleted[$0] }) { measurements[i].replacesID = old.replacesID }
+      var seen: Set<MeasuredLength.ID> = []
+      while let old = measurements[i].replacesID.flatMap({ deleted[$0] }) {
+        measurements[i].replacesID = seen.insert(old.id).inserted ? old.replacesID : nil
+      }
     }
     for i in measurements.indices where gone.contains(measurements[i].id) { measurements[i].placement = nil }
     for placement in placements {

@@ -375,6 +375,33 @@ import Testing
     var shape = state.draft.shape
     shape.walls = Array(repeating: shape.walls, count: 400).flatMap(\.self)
     #expect(RoomDraft(shape: shape) == nil)
+    shape = state.draft.shape
+    shape.walls[0].heightBreaks = Array(repeating: WallHeight(offset: .meters(1), height: .meters(2)), count: 2000)
+    #expect(RoomDraft(shape: shape) == nil)
+    shape = state.draft.shape
+    shape.walls[1].start = shape.walls[0].start
+    #expect(RoomDraft(shape: shape) == nil)
+  }
+
+  @Test func circlesOfRemovedEstimatesEnd() throws {
+    let state = try scanned()
+    func scan(_ id: UUID, replaces: UUID?, on placement: MeasurementPlacement) -> MeasuredLength {
+      MeasuredLength(
+        id: id, projectID: state.projectID, roomID: state.roomID, replacesID: replaces, length: .meters(1),
+        source: .scan, placement: placement
+      )
+    }
+    let (a, b, c, d) = (UUID(), UUID(), UUID(), UUID())
+    let rows = [
+      scan(a, replaces: a, on: .wallLength(UUID())),
+      scan(b, replaces: c, on: .wallLength(UUID())),
+      scan(c, replaces: b, on: .wallLength(UUID())),
+      scan(c, replaces: a, on: .wallLength(UUID())),
+      scan(d, replaces: b, on: .ceilingHeight),
+    ]
+    let loaded = try reloaded(state, rows: state.measurements + rows)
+    #expect(loaded.measurements.count == state.measurements.count + 1)
+    #expect(loaded.measurements.first { $0.id == d }?.replacesID == nil)
   }
 
   @Test func confirmedValuesStayTrueThroughAnyEdit() throws {

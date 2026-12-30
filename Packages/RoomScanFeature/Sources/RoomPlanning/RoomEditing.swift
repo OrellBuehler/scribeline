@@ -229,8 +229,9 @@ extension RoomDraft {
     let joint = Vec2(a, max(walls[before].endHeight, walls[corner].startHeight))
     merged.heightBreaks += [joint] + walls[corner].heightBreaks.map { Vec2($0.x + a, $0.y) }
     let top = [Vec2(0, merged.startHeight)] + merged.heightBreaks + [Vec2(a + b, merged.endHeight)]
-    if let i = top.firstIndex(of: joint), abs((top[i + 1] - top[i - 1]).normalized.cross(joint - top[i - 1])) < 1 {
-      merged.heightBreaks.remove(at: i - 1)
+    let i = walls[before].heightBreaks.count
+    if abs((top[i + 2] - top[i]).normalized.cross(joint - top[i])) < 1 {
+      merged.heightBreaks.remove(at: i)
     }
 
     var next = self
