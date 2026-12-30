@@ -13,10 +13,18 @@ import Testing
     try await database.write(SampleData.insert)
     let empty = Room(projectID: SampleData.floor.id, name: "Hall")
     try await database.write { try Room.insert { empty }.execute($0) }
+    let shot = try photo()
+    let photo = try await database.write { db in
+      let photo = try shot.save(to: SampleData.livingRoom, in: db)
+      let line = PhotoLine(start: Vec2(150, 200), end: Vec2(650, 200))
+      try MeasuredLength.insert { line.measurement(.meters(2.08), label: "Window", on: photo) }.execute(db)
+      return photo
+    }
     var sketch = RoomSketch()
     sketch.form = .free
     for corner in [Vec2(500, 500), Vec2(4500, 500), Vec2(4500, 3500)] { _ = sketch.outline.add(corner) }
 
+    await useOutsideOfTasks(database)
     try await withDependencies {
       $0.defaultDatabase = database
     } operation: {
@@ -32,6 +40,9 @@ import Testing
         ("draw-free", AnyView(OutlineCanvas(sketch: .constant(sketch)))),
         ("scan-tips", AnyView(ScanRoomScreen(room: empty) {})),
         ("scan-review", AnyView(ScanReview(imported: try ScanImporter.importScan(Scan.rectangle), room: empty))),
+        ("photo", AnyView(NavigationStack { PhotoLengthsScreen(photoID: photo.id) { _ in EmptyView() } })),
+        ("photo-marking", AnyView(try await marking(photo, in: database))),
+        ("photo-camera", AnyView(MeasuredPhotoScreen(room: empty) { _ in EmptyView() })),
         ("thumbnail", AnyView(PlanThumbnail(SampleData.livingRoom.shape))),
       ]
       for (name, screen) in screens { try await draw(name, screen) }
@@ -60,6 +71,43 @@ import Testing
       renderer.scale = 2
       try save(try #require(renderer.uiImage), as: "\(name)-\(scheme == .dark ? "dark" : "light")")
     }
+  }
+
+  private func useOutsideOfTasks(_ database: any DatabaseWriter) async {
+    await withCheckedContinuation { continuation in
+      DispatchQueue.main.async {
+        prepareDependencies { $0.defaultDatabase = database }
+        continuation.resume()
+      }
+    }
+  }
+
+  private func photo() throws -> PhotoShot {
+    let size = CGSize(width: 800, height: 600)
+    let format = UIGraphicsImageRendererFormat()
+    format.scale = 1
+    let image = UIGraphicsImageRenderer(size: size, format: format).image { context in
+      UIColor.systemGray4.setFill()
+      context.fill(CGRect(origin: .zero, size: size))
+      UIColor.systemTeal.setFill()
+      context.fill(CGRect(x: 150, y: 120, width: 500, height: 300))
+    }
+    let depth = try #require(DepthMap(
+      width: 160, height: 120, meters: Array(repeating: 2.5, count: 160 * 120),
+      lens: .init(focal: Vec2(120, 120), center: Vec2(80, 60))
+    ))
+    return PhotoShot(image: try #require(image.jpegData(compressionQuality: 0.9)), depth: depth)
+  }
+
+  private func marking(_ photo: Photo, in database: any DatabaseReader) async throws -> PhotoLengths {
+    let picture = try #require(try await DepthPicture.load(photo, from: database))
+    var marking = PhotoMarking(imageSize: Vec2(picture.image.size))
+    marking.place(Vec2(150, 120))
+    marking.place(Vec2(650, 420))
+    #expect(picture.depth.flatMap { marking.length(in: $0) } != nil)
+    return PhotoLengths(
+      photo: photo, picture: picture, rows: [], measure: { _ in AnyView(EmptyView()) }, marking: marking
+    )
   }
 
   private func model(_ state: RoomPlanState, _ selection: PlanSelection) -> RoomPlanModel {

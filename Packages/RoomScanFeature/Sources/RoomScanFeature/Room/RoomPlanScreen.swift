@@ -23,10 +23,10 @@ public struct RoomPlanScreen: View {
 
   public var body: some View {
     Group {
-      if let model {
-        RoomPlanView(model: model, measure: measure) { newPlan = $0 }
+      if let model, let room {
+        RoomPlanView(model: model, room: room, measure: measure) { newPlan = $0 }
       } else if hasLoaded {
-        EmptyRoom { newPlan = $0 }
+        EmptyRoom(room: room, measure: measure) { newPlan = $0 }
       } else {
         Color.canvas.ignoresSafeArea()
       }
@@ -75,19 +75,28 @@ private struct Contents: Equatable {
 }
 
 private struct EmptyRoom: View {
+  let room: Room?
+  let measure: (MeasuredLength) -> AnyView
   let start: (NewPlan) -> Void
 
   var body: some View {
-    ContentUnavailableView {
-      Label { Text("No plan yet", bundle: .module) } icon: { Image(systemName: "square.dashed") }
-    } description: {
-      if RoomScan.isSupported {
-        Text("Walk around the room with your phone, or draw it from your own measurements.", bundle: .module)
-      } else {
-        Text("Draw the room from your own measurements. Scanning needs an iPhone or iPad with LiDAR.", bundle: .module)
+    ScrollView {
+      VStack(spacing: Space.l) {
+        ContentUnavailableView {
+          Label { Text("No plan yet", bundle: .module) } icon: { Image(systemName: "square.dashed") }
+        } description: {
+          if RoomScan.isSupported {
+            Text("Walk around the room with your phone, or draw it from your own measurements.", bundle: .module)
+          } else {
+            Text("Draw the room from your own measurements. Scanning needs an iPhone or iPad with LiDAR.", bundle: .module)
+          }
+        }
+        if let room { RoomPhotos(room: room, measure: measure) }
       }
+      .padding(Space.l)
     }
-    .frame(maxWidth: .infinity, maxHeight: .infinity)
+    .defaultScrollAnchor(.center, for: .alignment)
+    .scrollBounceBehavior(.basedOnSize)
     .background(.canvas)
     .mainActionBar {
       if RoomScan.isSupported {

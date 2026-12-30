@@ -27,6 +27,16 @@ public struct PlanViewport: Hashable, Sendable {
   public func panned(by distance: Vec2) -> PlanViewport {
     PlanViewport(scale: scale, offset: offset + distance)
   }
+
+  public func filled(with picture: Vec2, in size: Vec2) -> PlanViewport {
+    func inside(_ offset: Double, _ length: Double, _ available: Double) -> Double {
+      length <= available ? (available - length) / 2 : min(max(offset, available - length), 0)
+    }
+    return PlanViewport(
+      scale: scale,
+      offset: Vec2(inside(offset.x, picture.x * scale, size.x), inside(offset.y, picture.y * scale, size.y))
+    )
+  }
 }
 
 public enum PlanSelection: Hashable, Sendable {
