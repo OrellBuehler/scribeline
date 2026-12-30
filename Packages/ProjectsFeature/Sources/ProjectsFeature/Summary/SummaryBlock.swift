@@ -7,7 +7,7 @@ enum SummaryBlock: View {
   case heading(String)
   case paragraph(String, isIndented: Bool)
   case step(Step, number: Int, room: String?, measurements: [SummaryMeasurement])
-  case photos([UIImage])
+  case photos([UIImage], isIndented: Bool)
 
   static let photosPerRow = 3
   static let photoSize: CGFloat = 150
@@ -48,10 +48,11 @@ enum SummaryBlock: View {
     let available = photos.compactMap { images[$0.id] }
     var blocks = heading.map { [SummaryBlock.heading($0)] } ?? []
     for start in stride(from: 0, to: available.count, by: photosPerRow) {
-      blocks.append(.photos(Array(available[start..<min(start + photosPerRow, available.count)])))
+      let row = Array(available[start..<min(start + photosPerRow, available.count)])
+      blocks.append(.photos(row, isIndented: heading == nil))
     }
     if available.count < photos.count {
-      blocks.append(.paragraph(localized("Photos missing on this device: \(photos.count - available.count)"), isIndented: true))
+      blocks.append(.paragraph(localized("Photos missing on this device: \(photos.count - available.count)"), isIndented: heading == nil))
     }
     return blocks
   }
@@ -90,7 +91,7 @@ enum SummaryBlock: View {
         .padding(.leading, isIndented ? Self.indent : 0)
     case let .step(step, number, room, measurements):
       SummaryStep(step: step, number: number, room: room, measurements: measurements)
-    case let .photos(images):
+    case let .photos(images, isIndented):
       HStack(alignment: .top, spacing: 8) {
         ForEach(images.indices, id: \.self) { index in
           let size = images[index].size
@@ -100,7 +101,7 @@ enum SummaryBlock: View {
             .frame(width: size.width * scale, height: size.height * scale)
         }
       }
-      .padding(.leading, Self.indent)
+      .padding(.leading, isIndented ? Self.indent : 0)
     }
   }
 

@@ -7,20 +7,25 @@ struct NewProjectView: View {
 
   @Dependency(\.defaultDatabase) private var database
   @Environment(\.dismiss) private var dismiss
+  @Environment(\.dynamicTypeSize) private var textSize
   @State private var kind = ProjectKind.floor
   @State private var name = ""
   @State private var roomName = ""
-  @ScaledMetric private var tileWidth: CGFloat = 140
 
   var body: some View {
     NavigationStack {
       Form {
         Section(localized("What are you building?")) {
-          LazyVGrid(columns: [GridItem(.adaptive(minimum: min(tileWidth, 280)), spacing: Space.m)], spacing: Space.m) {
-            ForEach(ProjectKind.allCases, id: \.self) { kind in
-              KindTile(kind: kind, isSelected: kind == self.kind) { self.kind = kind }
+          Grid(horizontalSpacing: Space.m, verticalSpacing: Space.m) {
+            ForEach(tileRows, id: \.self) { row in
+              GridRow {
+                ForEach(row, id: \.self) { kind in
+                  KindTile(kind: kind, isSelected: kind == self.kind) { self.kind = kind }
+                }
+              }
             }
           }
+          .fixedSize(horizontal: false, vertical: true)
           .listRowInsets(EdgeInsets())
           .listRowBackground(Color.clear)
         }
@@ -45,6 +50,12 @@ struct NewProjectView: View {
         Button(localized("Create project"), action: create)
       }
     }
+  }
+
+  private var tileRows: [[ProjectKind]] {
+    let kinds = ProjectKind.allCases
+    let columns = textSize > .xLarge ? 1 : 2
+    return stride(from: 0, to: kinds.count, by: columns).map { Array(kinds[$0..<min($0 + columns, kinds.count)]) }
   }
 
   private func create() {
