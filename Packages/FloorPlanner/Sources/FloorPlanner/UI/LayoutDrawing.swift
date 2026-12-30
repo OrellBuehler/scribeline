@@ -66,7 +66,10 @@ struct LayoutDrawing: View {
         let start = plan.corners(of: piece, in: row)
         let toward = (start[1] - start[0]) * (1 / piece.length)
         let middle = place((start[0] + start[3]) * 0.5)
-        let center = CGPoint(x: middle.x + toward.x * badge, y: middle.y + toward.y * badge)
+        let x = Double(middle.x) + toward.x * badge
+        let y = Double(middle.y) + toward.y * badge
+        let center = CGPoint(
+          x: min(max(x, badge), canvasWidth - badge), y: min(max(y, badge), canvasHeight - badge))
         context.fill(
           Path(ellipseIn: CGRect(x: center.x - badge, y: center.y - badge, width: 2 * badge, height: 2 * badge)),
           with: .color(.action)
