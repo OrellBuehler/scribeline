@@ -34,7 +34,7 @@ struct PagePicker: View {
         Button {
           onChoose(chosen.sorted())
         } label: {
-          Text("Add \(chosen.count) plans", bundle: .module)
+          chosen.isEmpty ? Text("Add plan", bundle: .module) : Text("Add \(chosen.count) plans", bundle: .module)
         }
         .disabled(chosen.isEmpty)
       }

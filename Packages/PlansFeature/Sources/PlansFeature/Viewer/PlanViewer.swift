@@ -40,6 +40,7 @@ public struct PlanViewer: View {
       .navigationTitle(model.contents.plan?.title ?? "")
       .navigationBarTitleDisplayMode(.inline)
       .navigationBarBackButtonHidden(model.mode != .browse)
+      .toolbarColorScheme(model.mode == .markup ? .light : nil, for: .navigationBar)
       .toolbar {
         if !model.contents.isMissing { toolbar }
       }
@@ -180,6 +181,7 @@ public struct PlanViewer: View {
         model.start(.pin)
       }
     }
+    .dynamicTypeSize(...DynamicTypeSize.accessibility1)
     .padding(6)
     .frame(maxWidth: 520)
     .glassEffect(in: .capsule)
@@ -283,12 +285,14 @@ private struct ToolButton: View {
   let symbol: String
   let title: Text
   let action: () -> Void
+  @ScaledMetric(relativeTo: .title2) private var iconHeight = 28.0
 
   var body: some View {
     Button(action: action) {
       VStack(spacing: Space.xs) {
         Image(systemName: symbol)
           .font(.title2)
+          .frame(height: iconHeight)
         title
           .font(.footnote.weight(.semibold))
           .lineLimit(1)
@@ -299,7 +303,6 @@ private struct ToolButton: View {
       .contentShape(.capsule)
     }
     .buttonStyle(.plain)
-    .dynamicTypeSize(...DynamicTypeSize.accessibility1)
     .accessibilityElement(children: .combine)
   }
 }

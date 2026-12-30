@@ -117,6 +117,7 @@ struct ScreenTests {
   @Test func markupEditor() async throws {
     try await fill()
     let model = model()
+    look(at: PagePoint(x: 388, y: 270), in: model)
     let url = try #require(try await database.fileURL(for: plan().fileID))
     try await model.startMarkup(on: PlanPage.load(from: url, pageIndex: 0))
     #expect(model.mode == .markup)

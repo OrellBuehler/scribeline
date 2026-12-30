@@ -121,12 +121,7 @@ private struct LengthEntry: View {
     }
     .onAppear { isFocused = true }
     HStack(spacing: Space.s) {
-      Button(action: onUndo) {
-        Image(systemName: "arrow.uturn.backward")
-      }
-      .buttonStyle(.sideAction)
-      .frame(width: 72)
-      .accessibilityLabel(Text("Undo second point", bundle: .module))
+      UndoButton(label: Text("Undo second point", bundle: .module), action: onUndo)
       Button {
         if let length { onEnter(length) }
       } label: {
