@@ -138,7 +138,17 @@ jobs:
             sleep 5
             xcrun simctl io "$udid" screenshot "screenshots/settings-on-$style.png"
             kill -0 "$pid"
+            pid=$(xcrun simctl launch --terminate-running-process "$udid" ch.orellbuehler.scribeline -sampleData -project | awk '{print $2}')
+            sleep 5
+            xcrun simctl io "$udid" screenshot "screenshots/project-$style.png"
+            kill -0 "$pid"
           done
+          xcrun simctl ui "$udid" content_size accessibility-large
+          pid=$(xcrun simctl launch --terminate-running-process "$udid" ch.orellbuehler.scribeline -sampleData -project | awk '{print $2}')
+          sleep 5
+          xcrun simctl io "$udid" screenshot screenshots/project-largeText.png
+          kill -0 "$pid"
+          xcrun simctl ui "$udid" content_size large
           xcrun simctl launch --terminate-running-process "$udid" ch.orellbuehler.scribeline | awk '{print $2}' > pid
           sleep 10
           xcrun simctl io "$udid" screenshot screenshots/empty.png
