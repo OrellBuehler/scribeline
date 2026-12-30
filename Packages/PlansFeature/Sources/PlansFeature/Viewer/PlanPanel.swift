@@ -37,6 +37,21 @@ struct PanelText: View {
   }
 }
 
+struct UndoButton: View {
+  let label: Text
+  let action: () -> Void
+
+  var body: some View {
+    Button(action: action) {
+      Image(systemName: "arrow.uturn.backward")
+    }
+    .buttonStyle(.sideAction)
+    .frame(minWidth: 72)
+    .fixedSize(horizontal: true, vertical: false)
+    .accessibilityLabel(label)
+  }
+}
+
 struct PointButtons: View {
   let hasStart: Bool
   let onPlace: () -> Void
@@ -45,12 +60,7 @@ struct PointButtons: View {
   var body: some View {
     HStack(spacing: Space.s) {
       if hasStart {
-        Button(action: onUndo) {
-          Image(systemName: "arrow.uturn.backward")
-        }
-        .buttonStyle(.sideAction)
-        .frame(width: 72)
-        .accessibilityLabel(Text("Undo first point", bundle: .module))
+        UndoButton(label: Text("Undo first point", bundle: .module), action: onUndo)
       }
       Button(action: onPlace) {
         hasStart ? Text("Set second point", bundle: .module) : Text("Set first point", bundle: .module)
@@ -93,12 +103,7 @@ struct MeasurePanel: View {
         )
       } else {
         HStack(spacing: Space.s) {
-          Button(action: model.undoMeasurePoint) {
-            Image(systemName: "arrow.uturn.backward")
-          }
-          .buttonStyle(.sideAction)
-          .frame(width: 72)
-          .accessibilityLabel(Text("Undo second point", bundle: .module))
+          UndoButton(label: Text("Undo second point", bundle: .module), action: model.undoMeasurePoint)
           Button {
             label = ""
             isNaming = true

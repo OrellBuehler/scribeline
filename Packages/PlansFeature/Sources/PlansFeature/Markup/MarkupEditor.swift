@@ -2,6 +2,7 @@ import PaperKit
 import PencilKit
 import PlanData
 import ScribelineStore
+import ScribelineUI
 import SwiftUI
 
 struct MarkupEditor: UIViewControllerRepresentable {
@@ -53,8 +54,8 @@ final class MarkupViewController: UIViewController, @MainActor PaperMarkupViewCo
 
   override func viewDidLoad() {
     super.viewDidLoad()
-    overrideUserInterfaceStyle = .light
-    view.backgroundColor = .secondarySystemBackground
+    view.backgroundColor = UIColor(.canvas)
+    paper.overrideUserInterfaceStyle = .light
     addChild(paper)
     paper.view.frame = view.bounds
     paper.view.autoresizingMask = [.flexibleWidth, .flexibleHeight]

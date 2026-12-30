@@ -1,5 +1,6 @@
 import PlanData
 import ScribelineStore
+import ScribelineUI
 import SwiftUI
 
 struct PlanCanvas: UIViewRepresentable {
@@ -41,7 +42,7 @@ final class PlanScrollView: UIScrollView, UIScrollViewDelegate {
     pageView = PlanPageView(page: page, preview: preview)
     super.init(frame: .zero)
     delegate = self
-    backgroundColor = .secondarySystemBackground
+    backgroundColor = UIColor(.canvas)
     contentInsetAdjustmentBehavior = .never
     showsVerticalScrollIndicator = false
     showsHorizontalScrollIndicator = false

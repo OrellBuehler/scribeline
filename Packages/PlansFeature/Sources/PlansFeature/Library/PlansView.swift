@@ -25,7 +25,7 @@ public struct PlansView: View {
 
   public var body: some View {
     ScrollView {
-      LazyVGrid(columns: [GridItem(.adaptive(minimum: 156), spacing: Space.l)], spacing: Space.l) {
+      LazyVGrid(columns: [GridItem(.adaptive(minimum: 156), spacing: Space.l, alignment: .top)], spacing: Space.l) {
         ForEach(plans) { plan in
           Button {
             onOpen(plan.id)
@@ -225,6 +225,7 @@ private struct PlanCard: View {
         .font(.subheadline)
         .foregroundStyle(.inkSecondary)
       }
+      .fixedSize(horizontal: false, vertical: true)
     }
     .contentShape(.rect)
     .accessibilityElement(children: .combine)
