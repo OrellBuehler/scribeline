@@ -147,6 +147,17 @@ import Testing
     #expect(abs(result.shape.height(of: index, at: 0) - 1500) < 1)
   }
 
+  @Test func scansThatCannotBeLoadedAreRefused() throws {
+    func circle(_ count: Int) -> ScannedRoom {
+      ScannedRoom(surfaces: ScanFixture.walls((0..<count).map {
+        Vec2(angle: 2 * .pi * Double($0) / Double(count)) * 20_000
+      }))
+    }
+    let most = try ScanImporter.importScan(circle(RoomDraft.mostWalls)).shape
+    #expect(RoomDraft(shape: most.shape) != nil)
+    #expect(throws: ScanImportError.noClosedOutline) { try ScanImporter.importScan(circle(RoomDraft.mostWalls + 1)) }
+  }
+
   @Test func nothingScanned() {
     #expect(throws: ScanImportError.noClosedOutline) {
       try ScanImporter.importScan(ScannedRoom(surfaces: []))

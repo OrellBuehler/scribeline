@@ -45,6 +45,7 @@ public enum ScanImporter {
     if leftOut > 0 { notes.append(.wallsLeftOut(leftOut)) }
     let lost = place(scan.all(.door, .window, .opening), in: &shape, alignment)
     if lost > 0 { notes.append(.openingsLeftOut(lost)) }
+    guard !shape.isTooBig else { throw .noClosedOutline }
     return ImportedScan(shape: shape, notes: notes, alignment: alignment)
   }
 
