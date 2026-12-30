@@ -145,11 +145,22 @@ struct PhotoLengths: View {
   let rows: [MeasuredLength]
   let measure: (MeasuredLength) -> AnyView
 
-  @State var marking: PhotoMarking?
+  @State private var marking: PhotoMarking?
   @State private var name = ""
   @State private var measured: MeasuredLength?
   @State private var failure: String?
   @Dependency(\.defaultDatabase) private var database
+
+  init(
+    photo: Photo, picture: DepthPicture, rows: [MeasuredLength], measure: @escaping (MeasuredLength) -> AnyView,
+    marking: PhotoMarking? = nil
+  ) {
+    self.photo = photo
+    self.picture = picture
+    self.rows = rows
+    self.measure = measure
+    _marking = State(initialValue: marking)
+  }
 
   var body: some View {
     VStack(spacing: 0) {

@@ -8,13 +8,19 @@ struct ScanRoomScreen: View {
   let room: Room
   let drawInstead: () -> Void
 
-  @State var scan: ScanProgress?
+  @State private var scan: ScanProgress?
   @State private var isCameraOff = false
   @State private var failure: String?
   @Dependency(\.defaultDatabase) private var database
   @Environment(\.dismiss) private var dismiss
   @Environment(\.openURL) private var openURL
   @Environment(\.scenePhase) private var scenePhase
+
+  init(room: Room, drawInstead: @escaping () -> Void, scan: ScanProgress? = nil) {
+    self.room = room
+    self.drawInstead = drawInstead
+    _scan = State(initialValue: scan)
+  }
 
   var body: some View {
     NavigationStack {
