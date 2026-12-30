@@ -1,0 +1,666 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "%lld files are not in iCloud yet." : {
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Datei ist noch nicht in iCloud."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Dateien sind noch nicht in iCloud."
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld file is not in iCloud yet."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld files are not in iCloud yet."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "3D models" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "3D-Modelle"
+          }
+        }
+      }
+    },
+    "A daily backup you can go back to" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein tägliches Backup, zu dem du zurückkehren kannst"
+          }
+        }
+      }
+    },
+    "Another device" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anderes Gerät"
+          }
+        }
+      }
+    },
+    "Back up now" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jetzt sichern"
+          }
+        }
+      }
+    },
+    "Changes made after this backup are removed. The current version is saved as a backup first." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Änderungen nach diesem Backup werden entfernt. Die aktuelle Version wird vorher als Backup gesichert."
+          }
+        }
+      }
+    },
+    "Changes stay on this iPhone and sync again once there is space." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Änderungen bleiben auf diesem iPhone und werden synchronisiert, sobald wieder Platz ist."
+          }
+        }
+      }
+    },
+    "Daily backup" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tägliches Backup"
+          }
+        }
+      }
+    },
+    "Delete all backups of this device?" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle Backups dieses Geräts löschen?"
+          }
+        }
+      }
+    },
+    "Delete backups" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Backups löschen"
+          }
+        }
+      }
+    },
+    "Delete these backups" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Backups löschen"
+          }
+        }
+      }
+    },
+    "Do you want to keep the projects on this iPhone? If you remove them, changes that were not in iCloud yet are lost." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Möchtest du die Projekte auf diesem iPhone behalten? Wenn du sie entfernst, gehen Änderungen verloren, die noch nicht in iCloud waren."
+          }
+        }
+      }
+    },
+    "Done" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fertig"
+          }
+        }
+      }
+    },
+    "Export as ZIP" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Als ZIP exportieren"
+          }
+        }
+      }
+    },
+    "Floor planner" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bodenplaner"
+          }
+        }
+      }
+    },
+    "Floor planner, %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bodenplaner, %@"
+          }
+        }
+      }
+    },
+    "Go back to this version?" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zu dieser Version zurückkehren?"
+          }
+        }
+      }
+    },
+    "iCloud" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloud"
+          }
+        }
+      }
+    },
+    "iCloud storage is full" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der iCloud-Speicher ist voll"
+          }
+        }
+      }
+    },
+    "If you keep the projects on this iPhone, they are also added to the new account. If you remove them, changes that were not in iCloud yet are lost." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wenn du die Projekte auf diesem iPhone behältst, kommen sie auch in den neuen Account. Wenn du sie entfernst, gehen Änderungen verloren, die noch nicht in iCloud waren."
+          }
+        }
+      }
+    },
+    "Import project" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Projekt importieren"
+          }
+        }
+      }
+    },
+    "Keep projects" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Projekte behalten"
+          }
+        }
+      }
+    },
+    "Keep your projects in iCloud?" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Projekte in iCloud sichern?"
+          }
+        }
+      }
+    },
+    "Keeps the last 7 days and 8 weeks in your iCloud, so you can bring back a deleted project or an earlier version." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Behält die letzten 7 Tage und 8 Wochen in deiner iCloud, damit du ein gelöschtes Projekt oder eine frühere Version zurückholen kannst."
+          }
+        }
+      }
+    },
+    "Last backup" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Letztes Backup"
+          }
+        }
+      }
+    },
+    "Measurements" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Messungen"
+          }
+        }
+      }
+    },
+    "No backups yet" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noch keine Backups"
+          }
+        }
+      }
+    },
+    "None yet" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noch keines"
+          }
+        }
+      }
+    },
+    "Not now" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jetzt nicht"
+          }
+        }
+      }
+    },
+    "Not on this iPhone" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nicht auf diesem iPhone"
+          }
+        }
+      }
+    },
+    "OK" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OK"
+          }
+        }
+      }
+    },
+    "On this iPhone" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auf diesem iPhone"
+          }
+        }
+      }
+    },
+    "Plans" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pläne"
+          }
+        }
+      }
+    },
+    "Projects, photos, plans and scans stay the same on all your devices. What you delete here is also deleted there." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Projekte, Fotos, Pläne und Scans sind auf allen deinen Geräten gleich. Was du hier löschst, wird auch dort gelöscht."
+          }
+        }
+      }
+    },
+    "Remove from this iPhone" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Von diesem iPhone entfernen"
+          }
+        }
+      }
+    },
+    "Replace %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ersetzen"
+          }
+        }
+      }
+    },
+    "Restore" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wiederherstellen"
+          }
+        }
+      }
+    },
+    "Restore %lld missing projects" : {
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld fehlendes Projekt wiederherstellen"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld fehlende Projekte wiederherstellen"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Restore %lld missing project"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Restore %lld missing projects"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Restore projects" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Projekte wiederherstellen"
+          }
+        }
+      }
+    },
+    "Settings" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Einstellungen"
+          }
+        }
+      }
+    },
+    "Shopping list" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Einkaufsliste"
+          }
+        }
+      }
+    },
+    "Sign in to iCloud and turn on iCloud Drive in the Settings app." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Melde dich in der App «Einstellungen» bei iCloud an und schalte iCloud Drive ein."
+          }
+        }
+      }
+    },
+    "Sign in to iCloud in the Settings app to sync. Until then, everything stays on this iPhone." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Melde dich in der App «Einstellungen» bei iCloud an, um zu synchronisieren. Bis dahin bleibt alles auf diesem iPhone."
+          }
+        }
+      }
+    },
+    "Sync across devices" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auf allen Geräten synchronisieren"
+          }
+        }
+      }
+    },
+    "The backups could not be deleted" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Backups konnten nicht gelöscht werden"
+          }
+        }
+      }
+    },
+    "The newest one is from %@. Projects that are only in these backups are lost." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das neueste ist vom %@. Projekte, die es nur in diesen Backups gibt, gehen verloren."
+          }
+        }
+      }
+    },
+    "The same projects on all your devices" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieselben Projekte auf allen deinen Geräten"
+          }
+        }
+      }
+    },
+    "This backup was made by a newer version of Scribeline. Update the app to open it." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieses Backup stammt von einer neueren Version von Scribeline. Aktualisiere die App, um es zu öffnen."
+          }
+        }
+      }
+    },
+    "This iPhone" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieses iPhone"
+          }
+        }
+      }
+    },
+    "Turn on iCloud Drive in the Settings app to make backups." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schalte in der App «Einstellungen» iCloud Drive ein, um Backups zu machen."
+          }
+        }
+      }
+    },
+    "Turn on the daily backup to be able to go back later." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schalte das tägliche Backup ein, damit du später zurückkannst."
+          }
+        }
+      }
+    },
+    "Use iCloud" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloud verwenden"
+          }
+        }
+      }
+    },
+    "You can change this at any time in the settings. Without iCloud, everything stays on this iPhone." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du kannst das jederzeit in den Einstellungen ändern. Ohne iCloud bleibt alles auf diesem iPhone."
+          }
+        }
+      }
+    },
+    "Your iCloud account changed" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein iCloud-Account hat gewechselt"
+          }
+        }
+      }
+    },
+    "Your projects are back, but %lld files are not in iCloud yet. Try again later to get them." : {
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Deine Projekte sind wieder da, aber %lld Datei ist noch nicht in iCloud. Versuche es später noch einmal, um sie zu holen."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Deine Projekte sind wieder da, aber %lld Dateien sind noch nicht in iCloud. Versuche es später noch einmal, um sie zu holen."
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Your projects are back, but %lld file is not in iCloud yet. Try again later to get it."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Your projects are back, but %lld files are not in iCloud yet. Try again later to get them."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Your projects are back." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Projekte sind wieder da."
+          }
+        }
+      }
+    },
+    "Your projects could not be opened" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Projekte konnten nicht geöffnet werden"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

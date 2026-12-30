@@ -2,12 +2,31 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>CFBundleDocumentTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleTypeName</key>
+			<string>ZIP archive</string>
+			<key>CFBundleTypeRole</key>
+			<string>Viewer</string>
+			<key>LSHandlerRank</key>
+			<string>Alternate</string>
+			<key>LSItemContentTypes</key>
+			<array>
+				<string>public.zip-archive</string>
+			</array>
+		</dict>
+	</array>
 	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
+	<key>LSSupportsOpeningDocumentsInPlace</key>
 	<false/>
 	<key>NSBluetoothAlwaysUsageDescription</key>
 	<string>Scribeline uses Bluetooth to receive lengths from your laser measure.</string>
 	<key>NSCameraUsageDescription</key>
-	<string>Scribeline uses the camera to scan rooms and plans, place models and take photos of your project.</string>
+	<string>Scribeline uses the camera to scan rooms, plans and barcodes, place models and take photos of your project.</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>Scribeline saves pictures of your project to your photo library when you ask it to.</string>
 	<key>UIBackgroundModes</key>
 	<array>
 		<string>remote-notification</string>

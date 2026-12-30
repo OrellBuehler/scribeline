@@ -11,6 +11,7 @@ let package = Package(
   dependencies: [
     .package(path: "../ScribelineCore"),
     .package(url: "https://github.com/pointfreeco/sqlite-data", from: "1.13.0"),
+    .package(url: "https://github.com/groue/GRDB.swift", from: "7.12.0"),
   ],
   targets: [
     .target(
@@ -18,6 +19,7 @@ let package = Package(
       dependencies: [
         "ScribelineCore",
         .product(name: "SQLiteData", package: "sqlite-data"),
+        .product(name: "GRDB", package: "GRDB.swift"),
       ]
     ),
     .testTarget(name: "ScribelineStoreTests", dependencies: ["ScribelineStore"]),
