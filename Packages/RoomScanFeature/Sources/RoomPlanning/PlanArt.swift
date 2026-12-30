@@ -110,6 +110,7 @@ public struct PlanArt: Hashable, Sendable {
       let feet = [draft.start(of: i), draft.end(of: i)].map(viewport.toScreen)
       let isTight = isInside || gap * viewport.scale < 2 * (beside + textDepth)
       let insets = turns.map { !isInside || $0 == .none ? 0 : $0 == .slanted ? beside : Self.wallThickness }
+      guard feet[0].distance(to: feet[1]) - insets.reduce(0, +) >= 12 else { continue }
       let ends = [feet[0] + direction * insets[0], feet[1] - direction * insets[1]].map { $0 + outward * distance }
       let length = ends[0].distance(to: ends[1])
       var lines = [Item.line(ends, ink, width: 1.5, isDashed: !isConfirmed)]
