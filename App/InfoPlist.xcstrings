@@ -1,0 +1,57 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "NSBluetoothAlwaysUsageDescription" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scribeline benutzt Bluetooth, um Längen von deinem Laser-Messgerät zu empfangen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Scribeline uses Bluetooth to receive lengths from your laser measure."
+          }
+        }
+      }
+    },
+    "NSCameraUsageDescription" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scribeline benutzt die Kamera, um Räume, Pläne und Barcodes zu scannen, Modelle in den Raum zu stellen und Fotos deines Projekts zu machen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Scribeline uses the camera to scan rooms, plans and barcodes, place models and take photos of your project."
+          }
+        }
+      }
+    },
+    "NSPhotoLibraryAddUsageDescription" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scribeline sichert Bilder deines Projekts in deiner Fotomediathek, wenn du das möchtest."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Scribeline saves pictures of your project to your photo library when you ask it to."
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

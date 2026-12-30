@@ -18,6 +18,7 @@ public struct LengthEntry: Equatable, Sendable {
     case empty, unreadable, outOfRange
   }
 
+  public static let shortest = Length(tenthsOfMillimeter: 1)
   public static let longest = Length.meters(1000)
 
   private var typedText = ""

@@ -1,0 +1,312 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "3D models" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "3D-Modelle"
+          }
+        }
+      }
+    },
+    "Adding photos, scans, plans and models" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fotos, Scans, Pläne und Modelle werden hinzugefügt"
+          }
+        }
+      }
+    },
+    "Choose a ZIP that was made with “Export as ZIP” in Scribeline." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wähle ein ZIP, das in Scribeline mit «Als ZIP exportieren» erstellt wurde."
+          }
+        }
+      }
+    },
+    "Export as ZIP" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Als ZIP exportieren"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Export as ZIP"
+          }
+        }
+      }
+    },
+    "Import" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Importieren"
+          }
+        }
+      }
+    },
+    "Import project" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Projekt importieren"
+          }
+        }
+      }
+    },
+    "Measurements" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Messungen"
+          }
+        }
+      }
+    },
+    "Not enough space" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zu wenig Speicherplatz"
+          }
+        }
+      }
+    },
+    "Not everything is in this ZIP, for example files that were still in iCloud. The project is imported without them." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In diesem ZIP ist nicht alles enthalten, zum Beispiel Dateien, die noch in iCloud waren. Das Projekt wird ohne sie importiert."
+          }
+        }
+      }
+    },
+    "Nothing was imported. Ask for the project to be exported and sent again." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Es wurde nichts importiert. Bitte darum, dass dir das Projekt noch einmal exportiert und geschickt wird."
+          }
+        }
+      }
+    },
+    "Nothing was imported. Free up some space on this iPhone and try again." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Es wurde nichts importiert. Schaffe auf diesem iPhone Platz und versuche es noch einmal."
+          }
+        }
+      }
+    },
+    "Packing photos, scans, plans and models" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fotos, Scans, Pläne und Modelle werden gepackt"
+          }
+        }
+      }
+    },
+    "Photos" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fotos"
+          }
+        }
+      }
+    },
+    "Photos, scans, plans and models are normal files. The file project.json holds everything else." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fotos, Scans, Pläne und Modelle sind normale Dateien. Alles andere steht in der Datei project.json."
+          }
+        }
+      }
+    },
+    "Plans" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pläne"
+          }
+        }
+      }
+    },
+    "Room scans" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Raumscans"
+          }
+        }
+      }
+    },
+    "Share" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Teilen"
+          }
+        }
+      }
+    },
+    "Shopping list" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Einkaufsliste"
+          }
+        }
+      }
+    },
+    "Some files are missing" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Einige Dateien fehlen"
+          }
+        }
+      }
+    },
+    "Some files are still in iCloud" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Einige Dateien sind noch in iCloud"
+          }
+        }
+      }
+    },
+    "Steps" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schritte"
+          }
+        }
+      }
+    },
+    "The ZIP couldn’t be imported" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das ZIP konnte nicht importiert werden"
+          }
+        }
+      }
+    },
+    "The ZIP couldn’t be made" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das ZIP konnte nicht erstellt werden"
+          }
+        }
+      }
+    },
+    "The ZIP is damaged" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das ZIP ist beschädigt"
+          }
+        }
+      }
+    },
+    "They aren’t on this iPhone yet, so the ZIP doesn’t have them. Wait for the download and export again." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sie sind noch nicht auf diesem iPhone und fehlen deshalb im ZIP. Warte, bis sie geladen sind, und exportiere noch einmal."
+          }
+        }
+      }
+    },
+    "This ZIP needs a newer Scribeline" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieses ZIP braucht ein neueres Scribeline"
+          }
+        }
+      }
+    },
+    "This becomes a new project. Your other projects stay as they are." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Daraus wird ein neues Projekt. Deine anderen Projekte bleiben, wie sie sind."
+          }
+        }
+      }
+    },
+    "This isn’t a Scribeline project" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das ist kein Projekt aus Scribeline"
+          }
+        }
+      }
+    },
+    "Try again" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noch einmal versuchen"
+          }
+        }
+      }
+    },
+    "Update the app in the App Store, then open the ZIP again." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aktualisiere die App im App Store und öffne das ZIP dann noch einmal."
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

@@ -1,0 +1,812 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "%lld rows" : {
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Reihe"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Reihen"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld row"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld rows"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Add to shopping list" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auf die Einkaufsliste"
+          }
+        }
+      }
+    },
+    "Bought" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gekauft"
+          }
+        }
+      }
+    },
+    "Check joints, short pieces and narrow strips in these rows: %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prüfe Stösse, kurze Stücke und schmale Streifen in diesen Reihen: %@"
+          }
+        }
+      }
+    },
+    "Check the plank size" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prüfe die Dielengrösse"
+          }
+        }
+      }
+    },
+    "Correct the room" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Raum korrigieren"
+          }
+        }
+      }
+    },
+    "Crosswise" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quer"
+          }
+        }
+      }
+    },
+    "Cut list" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zuschnittliste"
+          }
+        }
+      }
+    },
+    "Cutting waste" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verschnitt"
+          }
+        }
+      }
+    },
+    "Diagonal" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diagonal"
+          }
+        }
+      }
+    },
+    "Done" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fertig"
+          }
+        }
+      }
+    },
+    "Draw or scan the room first. The planner works from its walls." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zeichne oder scanne zuerst den Raum. Der Planer rechnet mit seinen Wänden."
+          }
+        }
+      }
+    },
+    "Draw the room" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Raum zeichnen"
+          }
+        }
+      }
+    },
+    "Drawing of the floor with %lld rows" : {
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Zeichnung des Bodens mit %lld Reihe"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Zeichnung des Bodens mit %lld Reihen"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Drawing of the floor with %lld row"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Drawing of the floor with %lld rows"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Each length is the longest side of the piece. Hold it against the wall before you cut. Cut to length first and rip after that, because offcuts go into other rows." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jede Länge ist die längste Seite des Stücks. Halte es vor dem Sägen an die Wand. Säge zuerst auf Länge und erst danach längs, denn die Reststücke kommen in andere Reihen."
+          }
+        }
+      }
+    },
+    "End with" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enden mit"
+          }
+        }
+      }
+    },
+    "Enter plank size" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dielengrösse eingeben"
+          }
+        }
+      }
+    },
+    "Enter size" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grösse eingeben"
+          }
+        }
+      }
+    },
+    "Every row starts on the side of the numbers." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jede Reihe beginnt auf der Seite mit den Zahlen."
+          }
+        }
+      }
+    },
+    "First and last row" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erste und letzte Reihe"
+          }
+        }
+      }
+    },
+    "Floor area" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bodenfläche"
+          }
+        }
+      }
+    },
+    "Floor planks" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bodendielen"
+          }
+        }
+      }
+    },
+    "Floor planner" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bodenplaner"
+          }
+        }
+      }
+    },
+    "For example oak laminate" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zum Beispiel Laminat Eiche"
+          }
+        }
+      }
+    },
+    "Full planks" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ganze Dielen"
+          }
+        }
+      }
+    },
+    "Gap to the wall" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fuge zur Wand"
+          }
+        }
+      }
+    },
+    "Joint offset" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Versatz der Stösse"
+          }
+        }
+      }
+    },
+    "Last row" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Letzte Reihe"
+          }
+        }
+      }
+    },
+    "Laying direction" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verlegerichtung"
+          }
+        }
+      }
+    },
+    "Laying rules" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verlegeregeln"
+          }
+        }
+      }
+    },
+    "Length" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Länge"
+          }
+        }
+      }
+    },
+    "Length and width are in millimetres, as printed on the pack." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Länge und Breite sind in Millimetern, so wie sie auf dem Paket stehen."
+          }
+        }
+      }
+    },
+    "Lengthwise" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Längs"
+          }
+        }
+      }
+    },
+    "Longer than 8 m" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Länger als 8 m"
+          }
+        }
+      }
+    },
+    "Many click floors need an expansion joint at this size. Check the instructions in the pack." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Viele Klickböden brauchen bei dieser Grösse eine Dehnungsfuge. Schau in der Anleitung im Paket nach."
+          }
+        }
+      }
+    },
+    "Measure the walls" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wände messen"
+          }
+        }
+      }
+    },
+    "Measure the walls with a tape or laser before you buy. The cut list appears after that." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Miss die Wände mit Massband oder Laser, bevor du einkaufst. Danach erscheint die Zuschnittliste."
+          }
+        }
+      }
+    },
+    "Narrowest row" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schmalste Reihe"
+          }
+        }
+      }
+    },
+    "Offcut from row %lld" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reststück aus Reihe %lld"
+          }
+        }
+      }
+    },
+    "Offcut from this row" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reststück aus dieser Reihe"
+          }
+        }
+      }
+    },
+    "On the shopping list" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auf der Einkaufsliste"
+          }
+        }
+      }
+    },
+    "One piece" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein Stück"
+          }
+        }
+      }
+    },
+    "pack" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paket"
+          }
+        }
+      }
+    },
+    "packs" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pakete"
+          }
+        }
+      }
+    },
+    "Part of the room is narrower than the gaps to its walls." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein Teil des Raums ist schmaler als die Fugen zu seinen Wänden."
+          }
+        }
+      }
+    },
+    "Planks" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dielen"
+          }
+        }
+      }
+    },
+    "Planks left over" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Übrige Dielen"
+          }
+        }
+      }
+    },
+    "Planks per pack" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dielen pro Paket"
+          }
+        }
+      }
+    },
+    "Planks to lay" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dielen zum Verlegen"
+          }
+        }
+      }
+    },
+    "Printed on the pack" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Steht auf dem Paket"
+          }
+        }
+      }
+    },
+    "Product name" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Produktname"
+          }
+        }
+      }
+    },
+    "Rip to %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Längs auf %@ sägen"
+          }
+        }
+      }
+    },
+    "Row %lld" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reihe %lld"
+          }
+        }
+      }
+    },
+    "Shortest piece" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kürzestes Stück"
+          }
+        }
+      }
+    },
+    "Some laying rules are not kept" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Einige Verlegeregeln sind nicht eingehalten"
+          }
+        }
+      }
+    },
+    "Spare planks" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reserve"
+          }
+        }
+      }
+    },
+    "Spare planks cover wrong cuts and later repairs." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Reserve ist für falsche Schnitte und spätere Reparaturen."
+          }
+        }
+      }
+    },
+    "Start with" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beginnen mit"
+          }
+        }
+      }
+    },
+    "The room is too narrow" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Raum ist zu schmal"
+          }
+        }
+      }
+    },
+    "The room outline is not closed" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Grundriss ist nicht geschlossen"
+          }
+        }
+      }
+    },
+    "Their size is printed on the pack." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ihre Grösse steht auf dem Paket."
+          }
+        }
+      }
+    },
+    "These values suit most laminate. The instructions in the pack come first." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Werte passen für das meiste Laminat. Die Anleitung im Paket geht vor."
+          }
+        }
+      }
+    },
+    "This is an estimate" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das ist eine Schätzung"
+          }
+        }
+      }
+    },
+    "This room has no outline yet" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieser Raum hat noch keinen Grundriss"
+          }
+        }
+      }
+    },
+    "To buy" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zu kaufen"
+          }
+        }
+      }
+    },
+    "Trim to the shape of the wall" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "An den Verlauf der Wand anpassen"
+          }
+        }
+      }
+    },
+    "Two walls cross each other. Correct the room and try again." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zwei Wände kreuzen sich. Korrigiere den Raum und versuche es noch einmal."
+          }
+        }
+      }
+    },
+    "Update shopping list" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Einkaufsliste aktualisieren"
+          }
+        }
+      }
+    },
+    "Walls measured" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wände gemessen"
+          }
+        }
+      }
+    },
+    "Walls not measured" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wände nicht gemessen"
+          }
+        }
+      }
+    },
+    "Which planks do you want to lay?" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Welche Dielen möchtest du verlegen?"
+          }
+        }
+      }
+    },
+    "Width" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Breite"
+          }
+        }
+      }
+    },
+    "You bought %@, and this layout needs %@." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du hast %1$@ gekauft, und dieser Verlegeplan braucht %2$@."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "You bought %1$@, and this layout needs %2$@."
+          }
+        }
+      }
+    },
+    "You need more packs" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du brauchst mehr Pakete"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

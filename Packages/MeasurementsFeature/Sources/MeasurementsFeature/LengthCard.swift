@@ -128,11 +128,18 @@ struct LengthCard: View {
         : String(localized: "Type the length.", bundle: .module)
     case .failure(.unreadable):
       String(
-        localized: "This is not a length in \(draft.entry.unit.symbol). The finest step is 0.1 mm.",
+        localized: """
+          This is not a length in \(draft.entry.unit.symbol). The finest step is \(LengthEntry.shortest.formatted()).
+          """,
         bundle: .module
       )
     case .failure(.outOfRange):
-      String(localized: "Lengths go from 0.1 mm to 1000 m.", bundle: .module)
+      String(
+        localized: """
+          Lengths go from \(LengthEntry.shortest.formatted()) to \(LengthEntry.longest.plainText(in: .meters))\u{00A0}m.
+          """,
+        bundle: .module
+      )
     }
   }
 

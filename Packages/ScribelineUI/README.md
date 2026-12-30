@@ -44,7 +44,7 @@ They work as `Color.ink` and as `.foregroundStyle(.ink)`, and adapt to dark mode
 
 Spacing is in `Space`, corner radii in `Radius`, touch sizes in `TouchTarget`. Text parameters are plain strings, so callers localise them.
 
-`StepRow` draws a line that continues in the next row. Stack the rows in a `VStack(spacing: 0)`, or in a `List` set `.listRowSeparator(.hidden)` and `.listRowInsets(.vertical, 0)`.
+`StepRow` draws a line that continues in the next row. Stack the rows in a `VStack(spacing: 0)`, or in a `List` set `.listRowSeparator(.hidden)` and `.listRowInsets(.vertical, 0)` on the row and `.environment(\.defaultMinListRowHeight, 0)` on the list. Without the last one the line has a gap below short rows.
 
 ```swift
 ScrollView {

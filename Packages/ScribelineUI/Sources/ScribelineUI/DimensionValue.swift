@@ -32,7 +32,7 @@ public struct DimensionValue: Equatable, Sendable {
         .number.precision(.fractionLength(digits)).grouping(.never).locale(locale)
       ),
       unit: unit.symbol,
-      source: measured.source.name,
+      source: measured.source == .other ? nil : measured.source.name,
       isConfirmed: isConfirmed
     )
   }
