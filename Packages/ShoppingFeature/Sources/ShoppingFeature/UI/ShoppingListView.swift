@@ -116,7 +116,6 @@ public struct ShoppingListView: View {
           .accessibilityHidden(true)
       }
     }
-    .listRowInsets(EdgeInsets())
     .listRowBackground(Color.clear)
   }
 
