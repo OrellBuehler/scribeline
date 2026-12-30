@@ -13,6 +13,8 @@ struct PlankView: View {
           Text("Product name", bundle: .module)
         }
         .focused($isEditing)
+        .foregroundStyle(.ink)
+        .frame(minHeight: TouchTarget.minimum)
         NumberField(
           label: Text("Length", bundle: .module), unit: "mm", example: "1285", text: $draft.boardLength,
           isEditing: $isEditing)
@@ -28,8 +30,10 @@ struct PlankView: View {
             DimensionText(DimensionValue(draft.reservePercent.formatted(), unit: "%"))
           } label: {
             Text("Spare planks", bundle: .module)
+              .foregroundStyle(.ink)
           }
         }
+        .frame(minHeight: TouchTarget.minimum)
       } header: {
         Text("Printed on the pack", bundle: .module)
       } footer: {
@@ -85,23 +89,30 @@ private struct NumberField: View {
   var keyboard = UIKeyboardType.decimalPad
   @Binding var text: String
   let isEditing: FocusState<Bool>.Binding
+  @Environment(\.dynamicTypeSize) private var typeSize
 
   var body: some View {
-    HStack(spacing: Space.s) {
+    let layout =
+      typeSize.isAccessibilitySize
+      ? AnyLayout(VStackLayout(alignment: .leading, spacing: Space.xs)) : AnyLayout(HStackLayout(spacing: Space.m))
+    layout {
       label
         .foregroundStyle(.ink)
         .accessibilityHidden(true)
-      Spacer(minLength: Space.m)
-      TextField(text: $text, prompt: Text(verbatim: example)) { label }
-        .focused(isEditing)
-        .keyboardType(keyboard)
-        .multilineTextAlignment(.trailing)
-        .font(.title3.weight(.semibold).monospacedDigit())
-        .foregroundStyle(.ink)
-        .frame(minWidth: 80, maxWidth: 140)
-      if !unit.isEmpty {
-        Text(verbatim: unit)
-          .foregroundStyle(.inkSecondary)
+        .layoutPriority(1)
+      HStack(spacing: Space.s) {
+        TextField(text: $text, prompt: Text(verbatim: example)) { label }
+          .focused(isEditing)
+          .keyboardType(keyboard)
+          .multilineTextAlignment(.trailing)
+          .font(.title3.weight(.semibold).monospacedDigit())
+          .foregroundStyle(.ink)
+          .frame(minWidth: 80)
+        if !unit.isEmpty {
+          Text(verbatim: unit)
+            .foregroundStyle(.inkSecondary)
+            .fixedSize()
+        }
       }
     }
     .frame(minHeight: TouchTarget.minimum)
