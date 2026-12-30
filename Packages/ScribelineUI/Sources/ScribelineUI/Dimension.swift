@@ -74,10 +74,11 @@ public struct SourceLabel: View {
       .padding(.horizontal, 10)
       .padding(.vertical, 5)
       .background {
+        let shape = RoundedRectangle(cornerRadius: Radius.control, style: .continuous)
         if value.isConfirmed {
-          Capsule().fill(.sunken)
+          shape.fill(.sunken)
         } else {
-          Capsule().strokeBorder(.mark, style: StrokeStyle(lineWidth: 1, dash: [3, 3]))
+          shape.strokeBorder(.mark, style: StrokeStyle(lineWidth: 1, dash: [3, 3]))
         }
       }
       .accessibilityLabel(value.source.map { Text("\(status), \($0)") } ?? status)
@@ -91,7 +92,7 @@ public struct SourceLabel: View {
     let symbol = value.isConfirmed ? Text(Image(systemName: "checkmark")) : Text(verbatim: "≈")
     let start = Text("\(symbol) \(status)").fontWeight(.semibold)
     return if let source = value.source {
-      Text("\(start) · \(source)")
+      Text("\(start)\u{00A0}· \(source)")
     } else {
       start
     }
