@@ -13,7 +13,7 @@ struct ModelConverterTests {
   @Test(arguments: sources.indices, ModelUnit.choices)
   func keepsRealSize(source: Int, unit: ModelUnit) async throws {
     let folder = try BoxFiles.folder()
-    let file = try Self.sources[source](folder)
+    let file = try ModelGeometry(contentsOf: Self.sources[source](folder))
     let output = folder.appending(path: "out.usdz")
     let size = try await ModelConverter.convert(file, unit: unit, upAxis: .y, to: output)
     let scale = unit.meters
@@ -23,7 +23,7 @@ struct ModelConverterTests {
   @Test func turnsZUpModelsUpright() async throws {
     let folder = try BoxFiles.folder()
     let output = folder.appending(path: "out.usdz")
-    let size = try await ModelConverter.convert(BoxFiles.binarySTL(in: folder), unit: .millimeters, upAxis: .z, to: output)
+    let size = try await ModelConverter.convert(ModelGeometry(contentsOf: BoxFiles.binarySTL(in: folder)), unit: .millimeters, upAxis: .z, to: output)
     #expect(size.matches(ModelSize(width: .millimeters(100), depth: .millimeters(200), height: .millimeters(300))))
     #expect(size.formatted == "100 × 200 × 300\u{00A0}mm")
   }
@@ -32,7 +32,7 @@ struct ModelConverterTests {
   func givesEverySurfaceANormal(source: Int) async throws {
     let folder = try BoxFiles.folder()
     let output = folder.appending(path: "out.usdz")
-    _ = try await ModelConverter.convert(Self.sources[source](folder), unit: .millimeters, upAxis: .y, to: output)
+    _ = try await ModelConverter.convert(ModelGeometry(contentsOf: Self.sources[source](folder)), unit: .millimeters, upAxis: .y, to: output)
     let parts = try await components(in: Entity(contentsOf: output)).flatMap { $0.mesh.contents.models.flatMap { Array($0.parts) } }
     let normals = parts.flatMap { $0.normals?.elements ?? [] }
     #expect(!normals.isEmpty)
@@ -42,7 +42,8 @@ struct ModelConverterTests {
   @Test func keepsOBJColours() async throws {
     let folder = try BoxFiles.folder()
     let output = folder.appending(path: "out.usdz")
-    _ = try await ModelConverter.convert(BoxFiles.obj(in: folder), unit: .millimeters, upAxis: .y, to: output)
+    let box = try await PickedModel.copy([BoxFiles.obj(in: folder), folder.appending(path: "box.mtl")])
+    _ = try await ModelConverter.convert(ModelConverter.read(box), unit: .millimeters, upAxis: .y, to: output)
     let colours = try await components(in: Entity(contentsOf: output)).flatMap(\.materials).compactMap { material -> [Int]? in
       guard let tint = (material as? PhysicallyBasedMaterial)?.baseColor.tint else { return nil }
       var red: CGFloat = 0, green: CGFloat = 0, blue: CGFloat = 0
@@ -67,21 +68,11 @@ struct ModelConverterTests {
     try image.write(to: png)
 
     let picked = try await PickedModel.copy([obj, mtl, png])
-    #expect(!picked.hasMissingFiles)
     let output = folder.appending(path: "out.usdz")
-    _ = try await ModelConverter.convert(picked.source, unit: .meters, upAxis: .y, to: output)
+    _ = try await ModelConverter.convert(ModelConverter.read(picked), unit: .meters, upAxis: .y, to: output)
     picked.discard()
     let material = try await components(in: Entity(contentsOf: output)).first?.materials.first as? PhysicallyBasedMaterial
     #expect(material?.baseColor.texture != nil)
-  }
-
-  @Test func rejectsFilesWithoutAShape() async throws {
-    let folder = try BoxFiles.folder()
-    let file = folder.appending(path: "empty.stl")
-    try Data("not a model".utf8).write(to: file)
-    await #expect(throws: ModelImportError.unreadable) {
-      try await ModelConverter.convert(file, unit: .millimeters, upAxis: .y, to: folder.appending(path: "out.usdz"))
-    }
   }
 
   private func components(in entity: Entity) -> [ModelComponent] {

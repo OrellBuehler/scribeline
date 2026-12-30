@@ -10,7 +10,9 @@ final class ModelImportDraft: Identifiable {
   var name: String
   var unit: ModelUnit
   var upAxis: UpAxis
+  private(set) var hasMissingFiles: Bool
   private let rawExtents: SIMD3<Float>
+  private let geometry: ModelGeometry?
 
   var needsConversion: Bool { picked.needsConversion }
 
@@ -22,14 +24,18 @@ final class ModelImportDraft: Identifiable {
     let extents: SIMD3<Float>
     let guess: ModelUnit
     let preview: Entity
+    let geometry: ModelGeometry?
     if picked.needsConversion {
-      extents = try await ModelConverter.rawExtents(of: picked.source)
+      let read = try await ModelConverter.read(picked)
+      geometry = read
+      extents = read.extents
       guess = .guess(for: extents)
       let file = picked.folder.appending(path: "preview.usdz")
       try? FileManager.default.removeItem(at: file)
-      _ = try await ModelConverter.convert(picked.source, unit: guess, upAxis: .y, to: file)
+      _ = try await ModelConverter.convert(read, unit: guess, upAxis: .y, to: file)
       preview = try await Entity(contentsOf: file)
     } else {
+      geometry = nil
       preview = try await Entity(contentsOf: picked.model)
       extents = preview.visualBounds(relativeTo: nil).extents
       guess = .meters
@@ -37,6 +43,8 @@ final class ModelImportDraft: Identifiable {
     guard ModelSize(extents: extents) != nil else { throw ModelImportError.unreadable }
     self.picked = picked
     self.preview = preview
+    self.geometry = geometry
+    hasMissingFiles = geometry?.isMissingFiles ?? false
     rawExtents = extents
     name = picked.model.deletingPathExtension().lastPathComponent
     unit = guess
@@ -47,6 +55,7 @@ final class ModelImportDraft: Identifiable {
     name = model.name
     unit = model.sourceUnit
     upAxis = model.upAxis
+    hasMissingFiles = false
   }
 
   func finish() async throws -> ImportedModel {
@@ -54,12 +63,12 @@ final class ModelImportDraft: Identifiable {
     let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
     var usdz = picked.model
     guard var size else { throw ModelImportError.unreadable }
-    if needsConversion {
+    if let geometry {
       let folder = picked.folder.appending(path: "converted")
       try? FileManager.default.removeItem(at: folder)
       try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
       usdz = folder.appending(path: "\(fileName).usdz")
-      size = try await ModelConverter.convert(picked.source, unit: unit, upAxis: upAxis, to: usdz)
+      size = try await ModelConverter.convert(geometry, unit: unit, upAxis: upAxis, to: usdz)
     }
     return ImportedModel(
       name: trimmed.isEmpty ? fileName : trimmed,

@@ -5,15 +5,14 @@ import UniformTypeIdentifiers
 struct PickedModel: Sendable {
   let folder: URL
   let model: URL
-  let source: URL
-  let names: [String]
-  private(set) var hasMissingFiles: Bool
+  let companions: [URL]
 
   static let modelExtensions = ["usdz", "obj", "stl"]
   static let companionExtensions = ["mtl", "png", "jpg", "jpeg"]
   static let contentTypes = (modelExtensions + companionExtensions).compactMap { UTType(filenameExtension: $0) }
 
   var needsConversion: Bool { !model.hasExtension("usdz") }
+  var names: [String] { ([model] + companions).map(\.lastPathComponent) }
 
   @concurrent
   static func copy(_ urls: [URL]) async throws -> PickedModel {
@@ -38,9 +37,7 @@ struct PickedModel: Sendable {
       guard let files = try await database.copyFiles(model.originalFileIDs, to: folder) else {
         throw ModelImportError.notDownloaded
       }
-      var picked = try PickedModel(files, in: folder)
-      picked.hasMissingFiles = false
-      return picked
+      return try PickedModel(files, in: folder)
     } catch {
       try? FileManager.default.removeItem(at: folder)
       throw error
@@ -53,15 +50,7 @@ struct PickedModel: Sendable {
     }
     self.folder = folder
     self.model = model
-    names = files.map(\.lastPathComponent)
-    if model.hasExtension("obj") {
-      let readable = try ReadableOBJ(model, companions: files.filter { $0 != model }, in: folder.appending(path: "source"))
-      source = readable.url
-      hasMissingFiles = readable.isMissingFiles
-    } else {
-      source = model
-      hasMissingFiles = false
-    }
+    companions = files.filter { $0 != model }
   }
 
   func discard() {
