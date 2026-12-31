@@ -67,6 +67,10 @@ jobs:
       PACKAGES: ${{ join(fromJSON(needs.changes.outputs.packages), ' ') }}
     steps:
       - uses: actions/checkout@v7
+      - name: Start the simulator
+        run: |
+          udid=$(xcrun simctl list devices available --json | jq -r '[.devices | to_entries | sort_by(.key) | .[].value[] | select(.name == env.DEVICE)] | last.udid')
+          xcrun simctl bootstatus "$udid" -b
       - name: Test packages
         run: |
           failed=()
