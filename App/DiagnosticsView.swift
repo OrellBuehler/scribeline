@@ -4,7 +4,8 @@ import SwiftUI
 
 struct DiagnosticsView: View {
   private struct Contents {
-    let entries: [LogEntry]
+    let problems: [LogEntry]
+    let everything: [LogEntry]
     let file: URL
   }
 
@@ -13,7 +14,7 @@ struct DiagnosticsView: View {
   @State private var showsAll = false
 
   private var entries: [LogEntry] {
-    Array((log?.entries ?? []).reversed().filter { showsAll || $0.isProblem }.prefix(500))
+    (showsAll ? log?.everything : log?.problems) ?? []
   }
 
   var body: some View {
@@ -72,7 +73,12 @@ struct DiagnosticsView: View {
 
   @concurrent private static func read() async throws -> Contents {
     await SystemLog.shared.copyProblems()
-    return Contents(entries: LogFiles.shared.entries(), file: try LogFiles.shared.export())
+    let entries = LogFiles.shared.entries()
+    return Contents(
+      problems: entries.filter(\.isProblem).suffix(300).reversed(),
+      everything: entries.suffix(300).reversed(),
+      file: try LogFiles.shared.export()
+    )
   }
 }
 
@@ -81,15 +87,16 @@ private struct LogRow: View {
 
   var body: some View {
     VStack(alignment: .leading, spacing: Space.xs) {
-      HStack(spacing: Space.s) {
-        if entry.isProblem {
-          Image(systemName: entry.level == .error ? "xmark.octagon" : "exclamationmark.triangle")
-            .accessibilityLabel(entry.level == .error ? Text("Error") : Text("Warning"))
+      ViewThatFits(in: .horizontal) {
+        HStack(spacing: Space.s) {
+          area
+          Spacer()
+          date
         }
-        Text(verbatim: entry.area)
-        Spacer()
-        Text(entry.date, format: .dateTime.day().month().hour().minute().second())
-          .monospacedDigit()
+        VStack(alignment: .leading, spacing: Space.xs) {
+          area
+          date
+        }
       }
       .font(.footnote)
       .foregroundStyle(.inkSecondary)
@@ -98,5 +105,21 @@ private struct LogRow: View {
         .textSelection(.enabled)
     }
     .accessibilityElement(children: .combine)
+  }
+
+  private var area: some View {
+    HStack(spacing: Space.s) {
+      if entry.isProblem {
+        Image(systemName: entry.level == .error ? "xmark.octagon" : "exclamationmark.triangle")
+          .accessibilityLabel(entry.level == .error ? Text("Error") : Text("Warning"))
+      }
+      Text(verbatim: entry.area)
+    }
+  }
+
+  private var date: some View {
+    Text(entry.date, format: .dateTime.day().month().hour().minute().second())
+      .monospacedDigit()
+      .lineLimit(1)
   }
 }

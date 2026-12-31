@@ -29,12 +29,12 @@ jobs:
       - id: changes
         env:
           BASE: ${{ github.base_ref }}
-          LINUX: ScribelineCore ScribelineStore FloorPlanner MeasurementsFeature PlansFeature ProjectExport ShoppingFeature
+          LINUX: ScribelineCore ScribelineStore Diagnostics FloorPlanner MeasurementsFeature PlansFeature ProjectExport ShoppingFeature
         run: |
           all=$(ls -d Packages/*/ | cut -d/ -f2)
           if [ -n "$BASE" ]; then
             files=$(git diff --name-only "origin/$BASE...HEAD")
-            if ! grep -qE '^(Packages/Scribeline|\.github/|Config/CloudKit|Scribeline\.xcodeproj/)' <<< "$files"; then
+            if ! grep -qE '^(Packages/Scribeline|\.github/|Config/CloudKit)' <<< "$files"; then
               changed=$(sed -n 's|^Packages/\([^/]*\)/.*|\1|p' <<< "$files" | sort -u)
               all=$(comm -12 <(sort <<< "$all") <(echo "$changed"))
             fi

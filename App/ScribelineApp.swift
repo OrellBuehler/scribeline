@@ -50,8 +50,8 @@ struct ScribelineApp: App {
             await withErrorReporting {
               let counts = try await database.recordCounts()
               Log.storage.info("database: \(counts)")
-              try await database.removeCachedFilesWithoutRecord()
             }
+            await withErrorReporting { try await database.removeCachedFilesWithoutRecord() }
           }
           .task(id: scenePhase) {
             guard scenePhase == .active else { return }

@@ -24,10 +24,10 @@ The app calls `Log.start()` first thing. Without that call, as in tests and prev
 - app version, iPhone model, iOS version, language, free space, heat
 - how the last run ended, and each change between active, inactive and background
 - low memory, heat, low power mode, camera interruptions
-- a screen that does not react for 2 seconds
+- a screen that does not react for 2 seconds, from the start of the app until it goes to the background
 - errors that iOS frameworks such as RoomPlan, ARKit and CloudKit write to the system log. They are copied when the app leaves the screen, when it hangs, and before an export.
 - crash and hang reports from iOS. They arrive after the next start, sometimes a day later.
 
 ## Files
 
-Each line is written at once, so it survives a crash or a force quit. `Application Support/Diagnostics` keeps the newest 20 files of up to 500 kB each, without a backup. `LogFiles.export()` joins them into one text file.
+Each line is written at once, so it survives a crash or a force quit. `Application Support/Diagnostics` keeps the newest 20 files of up to 500 kB each, without a backup. A new run continues the last file until it is full. `LogFiles.export()` joins them into one text file.

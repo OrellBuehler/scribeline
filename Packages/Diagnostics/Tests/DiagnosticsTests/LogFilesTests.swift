@@ -67,6 +67,17 @@ struct LogFilesTests {
     #expect(try FileManager.default.contentsOfDirectory(atPath: folder.path()).count == 3)
   }
 
+  @Test func continuesTheLastFileWhileItIsSmall() throws {
+    for run in 0..<30 {
+      let files = LogFiles(folder: folder)
+      files.start()
+      write("run \(run)", to: files)
+    }
+    let files = LogFiles(folder: folder)
+    #expect(files.entries().map(\.message) == (0..<30).map { "run \($0)" })
+    #expect(try FileManager.default.contentsOfDirectory(atPath: folder.path()).count == 1)
+  }
+
   @Test func exportsRunsAndReports() throws {
     let files = LogFiles(folder: folder)
     files.start()
@@ -79,12 +90,23 @@ struct LogFilesTests {
     let url = try files.export(to: exports)
     let text = try String(contentsOf: url, encoding: .utf8)
     #expect(text.contains(" info    scan         scan started\n"))
-    #expect(!text.contains(#"{"crash": 1}"#))
-    #expect(text.contains(#"{"crash": 2}"#) && text.contains(#"{"crash": 6}"#))
+    #expect(!text.contains(#"{"crash":1}"#))
+    #expect(text.contains(#"{"crash":2}"#) && text.contains(#"{"crash":6}"#))
     #expect(url.lastPathComponent.wholeMatch(of: /Scribeline diagnostics \d{4}-\d\d-\d\d \d\d\.\d\d\.txt/) != nil)
 
     _ = try files.export(to: exports, at: Date(timeIntervalSince1970: 0))
     #expect(try FileManager.default.contentsOfDirectory(atPath: exports.path()).count == 1)
+  }
+
+  @Test func hidesNamesInReports() throws {
+    let files = LogFiles(folder: folder)
+    files.start()
+    let json = ##"{"crash": [{"reason": "No file \/var\/mobile\/Küche.pdf", "signal": 6}]}"##
+    files.addReport(Data(json.utf8))
+    let text = try String(contentsOf: files.export(to: folder.appending(path: "export")), encoding: .utf8)
+    #expect(text.contains("No file <file>.pdf"))
+    #expect(text.contains(##""signal":6"##))
+    #expect(!text.contains("Küche"))
   }
 
   @Test func manyThreadsCanWrite() async {

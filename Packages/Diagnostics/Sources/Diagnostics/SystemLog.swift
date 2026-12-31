@@ -4,7 +4,7 @@
   public actor SystemLog {
     public static let shared = SystemLog()
 
-    private var end = Date()
+    private var end = Date.distantPast
 
     public func copyProblems() {
       let start = end
@@ -25,7 +25,7 @@
           }
         }
         for (message, (date, count)) in found.sorted(by: { $0.value.date < $1.value.date }) {
-          let text = String(message.text.prefix(2000)).redacted + (count > 1 ? " (\(count) times)" : "")
+          let text = message.text.redacted + (count > 1 ? " (\(count) times)" : "")
           LogFiles.shared.write(LogEntry(date: date, level: message.level, area: "system", message: text))
         }
       } catch {
