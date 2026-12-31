@@ -44,6 +44,32 @@ jobs:
       ARCHIVE: build/Scribeline.xcarchive
     steps:
       - uses: actions/checkout@v7
+      - name: Get the certificate and the profile
+        env:
+          APP_STORE_CONNECT_KEY: ${{ secrets.APP_STORE_CONNECT_KEY }}
+          APP_STORE_CONNECT_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
+          APP_STORE_CONNECT_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+          IOS_DIST_CERT_P12_BASE64: ${{ secrets.IOS_DIST_CERT_P12_BASE64 }}
+          IOS_DIST_CERT_PASSWORD: ${{ secrets.IOS_DIST_CERT_PASSWORD }}
+        run: |
+          keychain="$RUNNER_TEMP/signing.keychain-db"
+          password=$(uuidgen)
+          security create-keychain -p "$password" "$keychain"
+          security set-keychain-settings "$keychain"
+          security unlock-keychain -p "$password" "$keychain"
+          base64 -d <<< "$IOS_DIST_CERT_P12_BASE64" > "$RUNNER_TEMP/certificate.p12"
+          security import "$RUNNER_TEMP/certificate.p12" -k "$keychain" -P "$IOS_DIST_CERT_PASSWORD" -T /usr/bin/codesign
+          rm "$RUNNER_TEMP/certificate.p12"
+          security set-key-partition-list -S apple-tool:,apple: -s -k "$password" "$keychain" > /dev/null
+          security list-keychains -d user -s "$keychain" login.keychain-db
+          security find-identity -v -p codesigning "$keychain"
+          security find-certificate -c "Apple Distribution" -p "$keychain" > "$RUNNER_TEMP/certificate.pem"
+
+          PROFILE_NAME=$(/usr/libexec/PlistBuddy -c "Print :provisioningProfiles:$BUNDLE_ID" Config/ExportOptions.plist)
+          export PROFILE_NAME
+          profiles="$HOME/Library/MobileDevice/Provisioning Profiles"
+          mkdir -p "$profiles"
+          node .github/testflight/profile.js "$RUNNER_TEMP/certificate.pem" "$profiles"
       - name: Archive
         run: |
           xcodebuild archive \
@@ -80,7 +106,6 @@ jobs:
               -archivePath "$ARCHIVE" \
               -exportOptionsPlist "$options" \
               -exportPath "build/$1" \
-              -allowProvisioningUpdates \
               -authenticationKeyPath "$key" \
               -authenticationKeyID "$key_id" \
               -authenticationKeyIssuerID "$issuer" && return
@@ -90,6 +115,7 @@ jobs:
 
           export_archive export
           unzip -q build/export/*.ipa -d build/ipa
+          codesign --verify --verbose=2 build/ipa/Payload/Scribeline.app
           codesign -d --entitlements - --xml build/ipa/Payload/Scribeline.app > build/signed.plist
           check() {
             value=$(/usr/libexec/PlistBuddy -c "Print :$1" build/signed.plist) || true
