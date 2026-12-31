@@ -10,6 +10,7 @@ let package = Package(
     .library(name: "RoomScanFeature", targets: ["RoomScanFeature"])
   ],
   dependencies: [
+    .package(path: "../Diagnostics"),
     .package(path: "../ScribelineStore"),
     .package(path: "../ScribelineUI"),
   ],
@@ -21,7 +22,7 @@ let package = Package(
     ),
     .target(
       name: "RoomScanFeature",
-      dependencies: ["RoomPlanning", "ScribelineStore", "ScribelineUI"],
+      dependencies: ["Diagnostics", "RoomPlanning", "ScribelineStore", "ScribelineUI"],
       resources: [.process("Resources")]
     ),
     .testTarget(name: "RoomPlanningTests", dependencies: ["RoomPlanning"]),

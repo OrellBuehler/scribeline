@@ -1,4 +1,5 @@
 #if canImport(RoomPlan) && !targetEnvironment(simulator)
+  import Diagnostics
   import RoomPlan
   import RoomPlanning
   import SwiftUI
@@ -31,6 +32,7 @@
 
     override func didMoveToWindow() {
       super.didMoveToWindow()
+      Log.scan.debug("camera view in a window: \(window != nil)")
       setNeedsLayout()
     }
 
@@ -43,10 +45,12 @@
     func stop() {
       guard !isStopped else { return }
       isStopped = true
+      Log.scan.info("stop the session, was started: \(camera != nil)")
       camera?.captureSession.stop()
     }
 
     private func start() {
+      Log.scan.info("start the session in a view of \(Int(bounds.width)) × \(Int(bounds.height))")
       let camera = RoomCaptureView(frame: bounds)
       camera.isModelEnabled = false
       camera.delegate = capture
@@ -69,13 +73,29 @@
 
     func encode(with coder: NSCoder) {}
 
+    func captureSession(
+      _ session: RoomCaptureSession, didStartWith configuration: RoomCaptureSession.Configuration
+    ) {
+      Log.scan.info("session started")
+    }
+
+    func captureSession(_ session: RoomCaptureSession, didProvide instruction: RoomCaptureSession.Instruction) {
+      Log.scan.debug("instruction \(instruction)")
+    }
+
     func captureSession(_ session: RoomCaptureSession, didUpdate room: CapturedRoom) {
       let found = ScannedRoom(room)
-      Task { @MainActor [scan] in scan.found = found }
+      Task { @MainActor [scan] in
+        if scan.found.surfaces.count != found.surfaces.count {
+          Log.scan.debug("\(found.surfaces.count) surfaces, \(found.count(of: .wall)) walls")
+        }
+        scan.found = found
+      }
     }
 
     func captureSession(_ session: RoomCaptureSession, didEndWith data: CapturedRoomData, error: (any Error)?) {
-      guard let error else { return }
+      guard let error else { return Log.scan.info("session ended") }
+      Log.scan.warning("session ended", error)
       Task { @MainActor [scan] in scan.stop(because: error) }
     }
 
@@ -85,6 +105,7 @@
     }
 
     func captureView(didPresent processedResult: CapturedRoom, error: (any Error)?) {
+      if let error { Log.scan.warning("result shown", error) }
       Task { @MainActor [scan] in
         do {
           let files = try await RoomCapture.files(of: processedResult)

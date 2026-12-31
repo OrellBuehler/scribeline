@@ -1,4 +1,5 @@
 import AVFoundation
+import Diagnostics
 import RoomPlanning
 import ScribelineStore
 import ScribelineUI
@@ -127,7 +128,9 @@ struct ScanRoomScreen: View {
 
   private func start() {
     Task {
-      if await AVCaptureDevice.requestAccess(for: .video) {
+      let isAllowed = await AVCaptureDevice.requestAccess(for: .video)
+      Log.scan.info("start, camera allowed: \(isAllowed), RoomPlan supported: \(RoomScan.isSupported)")
+      if isAllowed {
         scan = ScanProgress()
       } else {
         isCameraOff = true
@@ -139,8 +142,10 @@ struct ScanRoomScreen: View {
     let state = imported.state(for: room)
     do {
       try database.write { try RoomPlanStore.create(state, for: room, scan: files, in: $0) }
+      Log.scan.info("scan saved")
       return true
     } catch {
+      Log.scan.error("scan not saved", error)
       failure = error.localizedDescription
       return false
     }

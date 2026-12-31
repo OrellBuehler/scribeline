@@ -1,3 +1,4 @@
+import Diagnostics
 import RoomPlanning
 import ScribelineStore
 import ScribelineUI
@@ -46,7 +47,9 @@ public struct RoomPlanScreen: View {
   }
 
   private func open(_ kind: NewPlan) {
-    if let room { opened = OpenPlan(kind: kind, room: room) }
+    guard let room else { return Log.scan.error("the room to open is not in the database") }
+    Log.scan.info("open \(kind)")
+    opened = OpenPlan(kind: kind, room: room)
   }
 
   private func reload() {
@@ -54,6 +57,7 @@ public struct RoomPlanScreen: View {
       let (state, isGone) = try database.write { db in
         (try RoomPlanStore.refresh(roomID, in: db), try Room.find(roomID).fetchOne(db) == nil)
       }
+      if isGone, !self.isGone { Log.scan.warning("the room on screen is not in the database") }
       self.isGone = isGone
       if let state {
         if let model {
