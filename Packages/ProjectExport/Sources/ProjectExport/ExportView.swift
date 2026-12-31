@@ -1,3 +1,4 @@
+import Diagnostics
 import ExportData
 import ScribelineStore
 import ScribelineUI
@@ -70,9 +71,12 @@ public struct ExportView: View {
       let export = try await database.exportProject(project.id) { value in
         Task { @MainActor in progress = value }
       }
+      Log.export.info("ZIP made, \(export.byteCount) bytes, \(export.manifest.missingFileCount) files missing")
       result = .success(export)
     } catch {
-      if !Task.isCancelled { result = .failure(error) }
+      guard !Task.isCancelled else { return }
+      Log.export.error("ZIP not made", error)
+      result = .failure(error)
     }
   }
 }

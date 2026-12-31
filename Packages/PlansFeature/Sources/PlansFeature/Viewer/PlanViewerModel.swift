@@ -1,3 +1,4 @@
+import Diagnostics
 import Observation
 import PaperKit
 import PlanData
@@ -170,6 +171,7 @@ import SwiftUI
         ?? PaperMarkup(bounds: page.bounds)
       start(.markup)
     } catch {
+      Log.plans.error("markup can't be opened", error)
       problem = String(
         localized: "This markup cannot be opened here. It may come from a newer iOS version. It stays saved.",
         bundle: .module
@@ -245,6 +247,7 @@ import SwiftUI
   }
 
   private func report(_ error: any Error) {
+    Log.plans.error("change not saved", error)
     problem =
       if error is PlanEdits.Problem {
         String(localized: "The scale of this plan is not confirmed. Set it again before you measure.", bundle: .module)

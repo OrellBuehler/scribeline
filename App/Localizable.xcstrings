@@ -141,6 +141,16 @@
         }
       }
     },
+    "Diagnostics" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diagnose"
+          }
+        }
+      }
+    },
     "Do you want to keep the projects on this iPhone? If you remove them, changes that were not in iCloud yet are lost." : {
       "localizations" : {
         "de" : {
@@ -157,6 +167,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fertig"
+          }
+        }
+      }
+    },
+    "Error" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fehler"
+          }
+        }
+      }
+    },
+    "Everything" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alles"
           }
         }
       }
@@ -301,6 +331,16 @@
         }
       }
     },
+    "No warnings or errors" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine Warnungen oder Fehler"
+          }
+        }
+      }
+    },
     "None yet" : {
       "localizations" : {
         "de" : {
@@ -357,6 +397,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pläne"
+          }
+        }
+      }
+    },
+    "Problems" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Probleme"
           }
         }
       }
@@ -451,6 +501,16 @@
         }
       }
     },
+    "Scribeline writes down what happens in the app and what goes wrong. The log stays on this iPhone until you share it. It leaves out the names, notes and pictures of your projects." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scribeline hält fest, was in der App passiert und was schiefgeht. Das Protokoll bleibt auf diesem iPhone, bis du es teilst. Namen, Notizen und Bilder deiner Projekte stehen nicht darin."
+          }
+        }
+      }
+    },
     "Settings" : {
       "localizations" : {
         "de" : {
@@ -461,12 +521,32 @@
         }
       }
     },
+    "Share the log" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Protokoll teilen"
+          }
+        }
+      }
+    },
     "Shopping list" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Einkaufsliste"
+          }
+        }
+      }
+    },
+    "Show" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anzeigen"
           }
         }
       }
@@ -487,6 +567,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Melde dich in der App «Einstellungen» bei iCloud an, um zu synchronisieren. Bis dahin bleibt alles auf diesem iPhone."
+          }
+        }
+      }
+    },
+    "Something does not work? Share the log to help find the cause." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Etwas funktioniert nicht? Teile das Protokoll, damit sich die Ursache finden lässt."
           }
         }
       }
@@ -577,6 +667,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "iCloud verwenden"
+          }
+        }
+      }
+    },
+    "Warning" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Warnung"
           }
         }
       }

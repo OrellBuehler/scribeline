@@ -1,3 +1,4 @@
+import Diagnostics
 import PhotosUI
 import PlanData
 import ScribelineStore
@@ -177,6 +178,7 @@ public struct PlansView: View {
       do {
         try await action()
       } catch {
+        Log.plans.error("import failed", error)
         problem = (error as? PlanFileError)?.message ?? error.localizedDescription
       }
     }
@@ -184,7 +186,9 @@ public struct PlansView: View {
 
   private func add(_ pages: [Int], of file: PlanFile) async throws -> [Plan.ID] {
     defer { file.discard() }
-    return try await PlanLibrary(projectID: projectID, database: database).add(file.newPlans(from: pages))
+    let plans = try await PlanLibrary(projectID: projectID, database: database).add(file.newPlans(from: pages))
+    Log.plans.info("imported \(pages.count) of \(file.pageCount) pages, \(file.kind)")
+    return plans
   }
 }
 

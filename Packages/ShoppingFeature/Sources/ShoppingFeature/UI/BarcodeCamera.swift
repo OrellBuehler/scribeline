@@ -1,4 +1,5 @@
 #if os(iOS)
+import Diagnostics
 import SwiftUI
 import VisionKit
 
@@ -23,7 +24,12 @@ struct BarcodeCamera: UIViewControllerRepresentable {
   func updateUIViewController(_ scanner: DataScannerViewController, context: Context) {
     context.coordinator.onScan = onScan
     if isScanning, !scanner.isScanning {
-      try? scanner.startScanning()
+      do {
+        try scanner.startScanning()
+        Log.shopping.info("barcode camera started")
+      } catch {
+        Log.shopping.error("barcode camera can't start", error)
+      }
     } else if !isScanning, scanner.isScanning {
       scanner.stopScanning()
     }

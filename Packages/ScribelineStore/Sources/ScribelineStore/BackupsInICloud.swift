@@ -1,4 +1,5 @@
 #if canImport(CloudKit)
+  import Diagnostics
   import Foundation
   import Observation
   import SQLiteData
@@ -60,7 +61,10 @@
       found.sort { $0.madeAt > $1.madeAt }
       if found != backups { backups = found }
       if waiting != filesToUpload { filesToUpload = waiting }
-      if problem != uploadProblem { uploadProblem = problem }
+      if problem != uploadProblem {
+        uploadProblem = problem
+        if let problem { Log.iCloud.warning("backup not uploaded: \(problem)") }
+      }
       if isLoading, !query.isGathering { isLoading = false }
     }
   }

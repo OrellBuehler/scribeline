@@ -1,3 +1,4 @@
+import Diagnostics
 import ScribelineStore
 import ScribelineUI
 import SwiftUI
@@ -75,6 +76,7 @@ public struct ModelsLibraryView: View {
       defer { isLoading = false }
       do {
         let picked = try await PickedModel.copy(result.get())
+        Log.models.info("picked a \(picked.model.pathExtension.lowercased()) file with \(picked.companions.count) more")
         do {
           draft = try await ModelImportDraft(picked)
         } catch {
@@ -82,6 +84,7 @@ public struct ModelsLibraryView: View {
           throw error
         }
       } catch {
+        Log.models.error("model can't be read", error)
         self.error = error
       }
     }

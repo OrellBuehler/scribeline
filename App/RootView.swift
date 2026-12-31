@@ -1,3 +1,4 @@
+import Diagnostics
 import FloorPlanner
 import MeasurementsFeature
 import ModelsFeature
@@ -36,9 +37,12 @@ struct RootView: View {
           Button("Import project", systemImage: "square.and.arrow.down") { isPickingZIP = true }
         }
       }
-      .navigationDestination(for: Destination.self, destination: view)
+      .navigationDestination(for: Destination.self) { destination in
+        view(for: destination).onAppear { Log.app.info("screen: \(destination)") }
+      }
       .navigationDestination(for: Room.self) { room in
         RoomPlanScreen(roomID: room.id) { MeasureAgainView($0) }
+          .onAppear { Log.app.info("screen: room(\(room.id))") }
       }
       .navigationDestination(for: StepMeasurement.self) { StepMeasurementView($0) }
     }

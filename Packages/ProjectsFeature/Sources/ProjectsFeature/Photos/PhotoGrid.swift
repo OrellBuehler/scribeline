@@ -1,3 +1,4 @@
+import Diagnostics
 import QuickLook
 import ScribelineStore
 import ScribelineUI
@@ -91,6 +92,7 @@ struct StoredImage: View {
       .task(id: id) {
         while !Task.isCancelled {
           image = await storedImage(id, maximumPixelSize: maximumPixelSize, in: database)
+          if image == nil, !isMissing { Log.photos.warning("a photo can't be shown, its file may still be in iCloud") }
           isMissing = image == nil
           if !isMissing { return }
           try? await Task.sleep(for: .seconds(5))

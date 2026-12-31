@@ -60,6 +60,13 @@ struct SettingsView: View {
           }
         }
         .listRowBackground(Color.surface)
+
+        Section {
+          NavigationLink("Diagnostics") { DiagnosticsView() }
+        } footer: {
+          Text("Something does not work? Share the log to help find the cause.")
+        }
+        .listRowBackground(Color.surface)
       }
       .scrollContentBackground(.hidden)
       .background(.canvas)

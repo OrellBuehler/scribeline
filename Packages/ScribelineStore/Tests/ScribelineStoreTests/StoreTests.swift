@@ -22,6 +22,14 @@ import Testing
     }
   }
 
+  @Test func countsRecordsWithoutTheirContent() async throws {
+    let counts = try await database.recordCounts()
+    #expect(counts.hasPrefix("projects 2, "))
+    #expect(counts.contains("steps \(SampleData.steps.count), "))
+    #expect(counts.hasSuffix(" bytes in files"))
+    #expect(!counts.contains(SampleData.floor.name))
+  }
+
   @Test func storesTheArchiveDateAndResultPhotos() throws {
     let photos = [true, false].map { Photo(projectID: SampleData.floor.id, fileID: UUID(), showsResult: $0) }
     let date = Date(timeIntervalSince1970: 1_798_000_000)

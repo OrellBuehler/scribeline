@@ -1,3 +1,4 @@
+import Diagnostics
 import ScribelineStore
 import ScribelineUI
 import SwiftUI
@@ -52,7 +53,12 @@ struct BackupsView: View {
     ) { backup in
       Button("Delete backups", role: .destructive) {
         Task {
-          do { try await iCloud.deleteBackups(ofDeviceWith: backup) } catch { problem = error.localizedDescription }
+          do {
+            try await iCloud.deleteBackups(ofDeviceWith: backup)
+          } catch {
+            Log.iCloud.error("backups not deleted", error)
+            problem = error.localizedDescription
+          }
         }
       }
     } message: { newest in
@@ -125,6 +131,7 @@ private struct BackupView: View {
       do {
         projects = try await backup.projects()
       } catch {
+        Log.iCloud.error("backup can't be read", error)
         projects = []
         message = describe(error)
       }
@@ -152,11 +159,13 @@ private struct BackupView: View {
       defer { isRestoring = false }
       do {
         let missing = try await iCloud.restore(projects.map(\.id), from: backup, savingFirst: savingFirst)
+        Log.iCloud.info("restored \(projects.count) projects, \(missing) files missing")
         message =
           missing == 0
           ? String(localized: "Your projects are back.")
           : String(localized: "Your projects are back, but \(missing) files are not in iCloud yet. Try again later to get them.")
       } catch {
+        Log.iCloud.error("projects not restored", error)
         message = describe(error)
       }
     }

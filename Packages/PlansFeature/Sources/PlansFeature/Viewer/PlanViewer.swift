@@ -1,3 +1,4 @@
+import Diagnostics
 import PaperKit
 import PlanData
 import ScribelineStore
@@ -268,12 +269,14 @@ public struct PlanViewer: View {
     guard loaded == nil, let plan = model.contents.plan, let file = model.contents.file else { return }
     do {
       isWaitingForFile = try await database.fileURL(for: file.id) == nil
+      if isWaitingForFile { Log.plans.warning("the file of a plan is not on this iPhone yet") }
       let page = try await PlanPage.load(from: database.waitForFile(file.id), pageIndex: plan.pageIndex)
       let preview = await page.preview(maxPixel: 1600)
       loaded = LoadedPage(page: page, preview: preview)
       loadError = nil
     } catch {
       guard !Task.isCancelled else { return }
+      Log.plans.error("plan can't be opened", error)
       loadError = error as? PlanFileError ?? .unreadable
     }
   }

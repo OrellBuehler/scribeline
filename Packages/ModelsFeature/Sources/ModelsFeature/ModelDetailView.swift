@@ -1,3 +1,4 @@
+import Diagnostics
 import RealityKit
 import ScribelineStore
 import ScribelineUI
@@ -159,6 +160,7 @@ struct ModelDetailView: View {
           throw error
         }
       } catch {
+        Log.models.error("original can't be opened", error)
         self.error = error
       }
     }
@@ -170,6 +172,7 @@ struct ModelDetailView: View {
     originals = []
     do {
       guard let id = model.usdzFileID, let file = try await database.fileURL(for: id) else {
+        Log.models.warning("the file of a model is not on this iPhone yet")
         problem = .notDownloaded
         return
       }
@@ -180,6 +183,7 @@ struct ModelDetailView: View {
     } catch is CancellationError {
       return
     } catch {
+      Log.models.error("model can't be shown", error)
       problem = .unreadable
       return
     }
@@ -202,6 +206,7 @@ struct ModelDetailView: View {
           try ModelAsset.find(id).update { $0.name = name }.execute(db)
         }
       } catch {
+        Log.models.error("model not renamed", error)
         self.error = error
       }
     }
@@ -216,6 +221,7 @@ struct ModelDetailView: View {
         }
         dismiss()
       } catch {
+        Log.models.error("model not deleted", error)
         self.error = error
       }
     }

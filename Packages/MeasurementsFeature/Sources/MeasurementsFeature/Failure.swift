@@ -1,3 +1,4 @@
+import Diagnostics
 import SwiftUI
 
 struct Failure {
@@ -8,6 +9,7 @@ struct Failure {
   }
 
   init(_ error: any Error) {
+    Log.measurements.error("change failed", error)
     message = error.localizedDescription
   }
 

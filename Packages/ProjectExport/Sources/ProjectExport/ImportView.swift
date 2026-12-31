@@ -1,3 +1,4 @@
+import Diagnostics
 import ExportData
 import ScribelineStore
 import ScribelineUI
@@ -116,7 +117,9 @@ struct ImportView: View {
     do {
       shared = try await SharedProject.open(copy(of: source))
     } catch {
-      if !Task.isCancelled { self.error = error }
+      guard !Task.isCancelled else { return }
+      Log.export.error("ZIP can't be opened", error)
+      self.error = error
     }
   }
 
@@ -128,11 +131,15 @@ struct ImportView: View {
       let project = try await database.importProject(shared) { value in
         Task { @MainActor in progress = value }
       }
+      Log.export.info("ZIP imported, \(shared.byteCount) bytes, \(shared.missingFileCount) files missing")
       guard !Task.isCancelled else { return }
       onImport(project)
       dismiss()
     } catch {
-      if !Task.isCancelled { self.error = error }
+      if !Task.isCancelled {
+        Log.export.error("ZIP not imported", error)
+        self.error = error
+      }
       isImporting = false
     }
   }

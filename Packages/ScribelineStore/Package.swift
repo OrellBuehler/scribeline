@@ -9,6 +9,7 @@ let package = Package(
     .library(name: "ScribelineStore", targets: ["ScribelineStore"])
   ],
   dependencies: [
+    .package(path: "../Diagnostics"),
     .package(path: "../ScribelineCore"),
     .package(url: "https://github.com/pointfreeco/sqlite-data", from: "1.13.0"),
     .package(url: "https://github.com/groue/GRDB.swift", from: "7.12.0"),
@@ -17,6 +18,7 @@ let package = Package(
     .target(
       name: "ScribelineStore",
       dependencies: [
+        "Diagnostics",
         "ScribelineCore",
         .product(name: "SQLiteData", package: "sqlite-data"),
         .product(name: "GRDB", package: "GRDB.swift"),

@@ -1,5 +1,6 @@
 #if !targetEnvironment(simulator)
 import ARKit
+import Diagnostics
 import Observation
 import RealityKit
 import SwiftUI
@@ -38,6 +39,7 @@ final class RoomScene: NSObject {
     }
     view.session.delegate = self
     view.session.run(configuration)
+    Log.models.info("room view started")
 
     let coaching = ARCoachingOverlayView(frame: view.bounds)
     coaching.session = view.session
@@ -55,6 +57,7 @@ final class RoomScene: NSObject {
       self.model = model
       isLoaded = true
     } catch {
+      Log.models.error("model can't be shown in the room", error)
       problem = .unreadable
     }
   }
@@ -93,6 +96,7 @@ final class RoomScene: NSObject {
 
 extension RoomScene: ARSessionDelegate {
   nonisolated func session(_ session: ARSession, didFailWithError error: any Error) {
+    Log.models.error("room view stopped", error)
     let isDenied = (error as? ARError)?.code == .cameraUnauthorized
     Task { @MainActor in
       problem = isDenied ? .noCamera : .stopped

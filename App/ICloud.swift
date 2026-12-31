@@ -1,4 +1,5 @@
 import CloudKit
+import Diagnostics
 import ScribelineStore
 import SwiftUI
 
@@ -43,13 +44,15 @@ final class ICloud: SyncEngineDelegate {
 
   private var work: Task<Void, Never>?
   @ObservationIgnored private var syncChange: Task<Void, Never>?
+  @ObservationIgnored private var lastSyncState: String?
   @ObservationIgnored @Dependency(\.defaultDatabase) private var database
   @ObservationIgnored @Dependency(\.defaultSyncEngine) private var syncEngine
 
   func updateAccount() async {
     hasDrive = FileManager.default.ubiquityIdentityToken != nil
     guard canSync else { return }
-    isSignedIn = (try? await CKContainer.default().accountStatus()) == .available
+    isSignedIn = await accountStatus() == .available
+    Log.iCloud.info("signed in: \(isSignedIn), Drive: \(hasDrive), sync: \(syncs), backup: \(backsUp)")
   }
 
   func updateSync() {
@@ -69,6 +72,7 @@ final class ICloud: SyncEngineDelegate {
   func keepSyncRunning() async {
     while !Task.isCancelled {
       if canSync, syncs, accountChange == nil, !syncEngine.isRunning { updateSync() }
+      await logSync()
       try? await Task.sleep(for: .seconds(60))
     }
   }
@@ -100,12 +104,14 @@ final class ICloud: SyncEngineDelegate {
     do {
       try await oneAtATime { [self] in
         let folder = try await saveBackup()
+        Log.iCloud.info("backup made")
         await withErrorReporting {
           try await Backup.removeOld(in: folder, keeping: openBackup)
           try await Backup.freeLocalCopies(in: folder)
         }
       }
     } catch {
+      Log.iCloud.error("backup not made", error)
       problem = error.localizedDescription
     }
   }
@@ -125,6 +131,7 @@ final class ICloud: SyncEngineDelegate {
     _ syncEngine: SyncEngine,
     accountChanged changeType: CKSyncEngine.Event.AccountChange.ChangeType
   ) async {
+    Log.iCloud.info("account changed")
     switch changeType {
     case .signIn(let user), .switchAccounts(_, let user):
       if let account, account != user.recordName { syncEngine.stop() }
@@ -138,12 +145,39 @@ final class ICloud: SyncEngineDelegate {
 
   nonisolated func syncEngine(_ syncEngine: SyncEngine, quotaExceeded: Bool, scope: CKDatabase.Scope) {
     guard quotaExceeded else { return }
+    Log.iCloud.warning("iCloud storage is full")
     Task { @MainActor in isStorageFull = true }
   }
 
   private func currentAccount() async -> String? {
-    guard (try? await CKContainer.default().accountStatus()) == .available else { return nil }
-    return try? await CKContainer.default().userRecordID().recordName
+    guard await accountStatus() == .available else { return nil }
+    do {
+      return try await CKContainer.default().userRecordID().recordName
+    } catch {
+      Log.iCloud.error("account can't be read", error)
+      return nil
+    }
+  }
+
+  private func accountStatus() async -> CKAccountStatus? {
+    do {
+      return try await CKContainer.default().accountStatus()
+    } catch {
+      Log.iCloud.error("account status can't be read", error)
+      return nil
+    }
+  }
+
+  private func logSync() async {
+    guard canSync, syncs else { return }
+    do {
+      let waiting = try await database.recordsNotInICloud()
+      let state = "sync running: \(syncEngine.isRunning), not in iCloud yet: \(waiting.isEmpty ? "nothing" : waiting)"
+      if state != lastSyncState { Log.iCloud.info(state) }
+      lastSyncState = state
+    } catch {
+      Log.iCloud.error("sync state can't be read", error)
+    }
   }
 
   private func changeSync(_ change: @escaping @MainActor () async throws -> Void) {

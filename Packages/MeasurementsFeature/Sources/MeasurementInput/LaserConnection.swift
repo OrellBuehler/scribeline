@@ -1,5 +1,6 @@
 #if canImport(CoreBluetooth)
 import CoreBluetooth
+import Diagnostics
 import Observation
 
 @MainActor
@@ -135,6 +136,7 @@ public final class LaserConnection: NSObject {
 
   private func giveUp(on peripheral: CBPeripheral) {
     guard peripheral.identifier == current?.id, peripheral.state == .connected else { return }
+    Log.laser.error("this laser can't be used")
     UserDefaults.standard.removeObject(forKey: Self.rememberedKey)
     current = nil
     wantsLaser = false
@@ -144,6 +146,7 @@ public final class LaserConnection: NSObject {
 
   private func note(_ event: String, _ error: (any Error)? = nil) {
     report.add(error.map { "\(event), error: \($0.localizedDescription)" } ?? event)
+    if let error { Log.laser.warning(event, error) } else { Log.laser.debug(event) }
   }
 
   func receive(_ bytes: [UInt8], using driver: any LaserDriver) {

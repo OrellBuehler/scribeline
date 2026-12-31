@@ -17,11 +17,11 @@ let package = Package(
 
 #if !os(Linux)
   package.products.append(.library(name: "PlansFeature", targets: ["PlansFeature"]))
-  package.dependencies.append(.package(path: "../ScribelineUI"))
+  package.dependencies += [.package(path: "../Diagnostics"), .package(path: "../ScribelineUI")]
   package.targets += [
     .target(
       name: "PlansFeature",
-      dependencies: ["PlanData", "ScribelineUI"],
+      dependencies: ["Diagnostics", "PlanData", "ScribelineUI"],
       resources: [.process("Resources")]
     ),
     .testTarget(name: "PlansFeatureTests", dependencies: ["PlansFeature"]),

@@ -10,6 +10,7 @@ let package = Package(
     .library(name: "ProjectsFeature", targets: ["ProjectsFeature"])
   ],
   dependencies: [
+    .package(path: "../Diagnostics"),
     .package(path: "../ScribelineCore"),
     .package(path: "../ScribelineStore"),
     .package(path: "../ScribelineUI"),
@@ -17,7 +18,7 @@ let package = Package(
   targets: [
     .target(
       name: "ProjectsFeature",
-      dependencies: ["ScribelineCore", "ScribelineStore", "ScribelineUI"],
+      dependencies: ["Diagnostics", "ScribelineCore", "ScribelineStore", "ScribelineUI"],
       resources: [.process("Resources")]
     ),
     .testTarget(name: "ProjectsFeatureTests", dependencies: ["ProjectsFeature"]),
