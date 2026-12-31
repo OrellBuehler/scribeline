@@ -13,7 +13,7 @@
       do {
         let store = try OSLogStore(scope: .currentProcessIdentifier)
         var found: [Message: (date: Date, count: Int)] = [:]
-        for case let entry as OSLogEntryLog in try store.getEntries(at: start.map(store.position)) {
+        for case let entry as OSLogEntryLog in try store.getEntries(at: start.map { store.position(date: $0) }) {
           guard entry.date > start ?? .distantPast, entry.date <= now, entry.isProblem else { continue }
           let message = Message(
             level: entry.level == .error || entry.level == .fault ? .error : .info,
