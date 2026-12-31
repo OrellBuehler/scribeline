@@ -1,0 +1,67 @@
+import Foundation
+import Testing
+
+@testable import Diagnostics
+
+struct RedactionTests {
+  @Test(arguments: [
+    (
+      "copy /private/var/mobile/Containers/Data/Küche Müller.pdf, then stop",
+      "copy <file>.pdf, then stop"
+    ),
+    (
+      #"Error UserInfo={NSFilePath=/var/mobile/Containers/Haus am See.usdz, NSURL=file:///var/mobile/Haus%20am%20See.usdz}"#,
+      "Error UserInfo={NSFilePath=<file>.usdz, NSURL=<file>.usdz}"
+    ),
+    ("open /Users/someone/Library: not found", "open <file>: not found"),
+    ("The file “Küche.pdf” couldn’t be opened.", "The file “…” couldn’t be opened."),
+    ("Die Datei „Küche.pdf“ konnte nicht geöffnet werden.", "Die Datei “…” konnte nicht geöffnet werden."),
+    ("Le fichier «Küche.pdf» manque", "Le fichier «…» manque"),
+    ("got https://www.shop.ch/oak-floor?id=12&user=me (404)", "got https://www.shop.ch/… (404)"),
+    ("got https://me:secret@shop.ch:8080/a", "got https://shop.ch:8080/…"),
+    ("sent to some.one@example.com", "sent to <email>"),
+    ("owner _0123456789abcdef0123456789abcdef", "owner <user>"),
+    (
+      #"SQLite error 19: UNIQUE constraint failed: rooms.id - while executing `INSERT INTO "rooms" ("id") VALUES (?)`"#,
+      #"SQLite error 19: UNIQUE constraint failed: rooms.id - while executing `INSERT INTO "rooms" ("id") VALUES (?)`"#
+    ),
+    ("3/4 of the scan, 2 walls / 1 door", "3/4 of the scan, 2 walls / 1 door"),
+  ])
+  func hidesWhatIsPrivate(_ text: String, _ expected: String) {
+    #expect(text.redacted == expected)
+  }
+}
+
+struct ErrorDescriptionTests {
+  private enum ScanError: Error { case noWalls }
+
+  @Test func namesSwiftErrors() {
+    #expect(describe(ScanError.noWalls).hasSuffix("ScanError noWalls"))
+  }
+
+  @Test func showsCodeReasonAndCause() {
+    let cause = NSError(domain: "AVFoundationErrorDomain", code: -11852, userInfo: [NSLocalizedDescriptionKey: "No access"])
+    let error = NSError(
+      domain: "RoomCaptureErrorDomain", code: 3,
+      userInfo: [NSLocalizedDescriptionKey: "The scan failed", "NSDebugDescription": "No camera", NSUnderlyingErrorKey: cause])
+    #expect(
+      describe(error)
+        == "RoomCaptureErrorDomain 3, The scan failed, No camera, caused by [AVFoundationErrorDomain -11852, No access]")
+  }
+
+  @Test func countsRefusedRecords() {
+    let refused = NSError(domain: "CKErrorDomain", code: 15, userInfo: [NSLocalizedDescriptionKey: "Refused"])
+    let error = NSError(
+      domain: "CKErrorDomain", code: 2,
+      userInfo: [NSLocalizedDescriptionKey: "Partial failure", "CKPartialErrors": [AnyHashable("a"): refused, "b": refused]])
+    #expect(describe(error) == "CKErrorDomain 2, Partial failure, 2 × [CKErrorDomain 15, Refused]")
+  }
+
+  @Test func endsWithErrorsThatCauseEachOther() {
+    var error = NSError(domain: "a", code: 0, userInfo: [NSLocalizedDescriptionKey: "last"])
+    for code in 1...50 {
+      error = NSError(domain: "a", code: code, userInfo: [NSLocalizedDescriptionKey: "next", NSUnderlyingErrorKey: error])
+    }
+    #expect(describe(error).count < 200)
+  }
+}
