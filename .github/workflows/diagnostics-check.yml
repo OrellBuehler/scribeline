@@ -72,6 +72,8 @@ jobs:
           xcrun simctl ui "$udid" appearance dark
           shot settings-german-dark -sampleData -settings "${german[@]}"
           shot diagnostics-dark -sampleData -settings -diagnostics -everything
+          xcrun simctl ui "$udid" content_size accessibility-extra-large
+          shot diagnostics-large -sampleData -settings -diagnostics "${german[@]}"
           data=$(xcrun simctl get_app_container "$udid" "$app" data)
           cp -R "$data/Library/Application Support/Diagnostics" screenshots/files
           cp -R "$data/tmp/Diagnostics" screenshots/export
