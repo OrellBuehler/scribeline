@@ -9,6 +9,7 @@ struct ScanRoomScreen: View {
   let drawInstead: () -> Void
 
   @State private var scan: ScanProgress?
+  @State private var kept: ScanProgress?
   @State private var isCameraOff = false
   @State private var failure: String?
   @Dependency(\.defaultDatabase) private var database
@@ -16,9 +17,17 @@ struct ScanRoomScreen: View {
   @Environment(\.openURL) private var openURL
   @Environment(\.scenePhase) private var scenePhase
 
+  init(room: Room, drawInstead: @escaping () -> Void, scan: ScanProgress? = nil) {
+    self.room = room
+    self.drawInstead = drawInstead
+    _scan = State(initialValue: scan)
+  }
+
+  private var isKept: Bool { kept != nil && kept === scan }
+
   var body: some View {
     NavigationStack {
-      Group {
+      ZStack {
         switch scan?.phase {
         case nil: ScanTips()
         case .scanning, .processing: camera
@@ -32,7 +41,9 @@ struct ScanRoomScreen: View {
       .navigationBarTitleDisplayMode(.inline)
       .toolbar {
         ToolbarItem(placement: .cancellationAction) {
-          Button { dismiss() } label: { Text("Cancel", bundle: .module) }
+          if !isKept {
+            Button { dismiss() } label: { Text("Cancel", bundle: .module) }
+          }
         }
       }
       .mainActionBar { actions }
@@ -56,6 +67,10 @@ struct ScanRoomScreen: View {
       }
     }
     .onChange(of: scenePhase) { if scenePhase == .background { scan?.stop() } }
+    .onChange(of: scan?.phase) {
+      guard room.shape == nil, kept == nil, case .done(let imported, let files) = scan?.phase else { return }
+      if save(imported, files) { kept = scan }
+    }
     .onChange(of: scan?.phase == .scanning) { _, isScanning in
       UIApplication.shared.isIdleTimerDisabled = isScanning
     }
@@ -100,7 +115,11 @@ struct ScanRoomScreen: View {
       }
       .buttonStyle(.sideAction)
     case .done(let imported, let files):
-      Button { save(imported, files) } label: { Text("Keep this plan", bundle: .module) }
+      Button {
+        if isKept || save(imported, files) { dismiss() }
+      } label: {
+        Text("Keep this plan", bundle: .module)
+      }
       Button { start() } label: { Text("Scan again", bundle: .module) }
         .buttonStyle(.sideAction)
     }
@@ -116,13 +135,14 @@ struct ScanRoomScreen: View {
     }
   }
 
-  private func save(_ imported: ImportedScan, _ files: ScanFiles) {
+  private func save(_ imported: ImportedScan, _ files: ScanFiles) -> Bool {
     let state = imported.state(for: room)
     do {
-      try database.write { try RoomPlanStore.create(state, scan: files, in: $0) }
-      dismiss()
+      try database.write { try RoomPlanStore.create(state, for: room, scan: files, in: $0) }
+      return true
     } catch {
       failure = error.localizedDescription
+      return false
     }
   }
 }

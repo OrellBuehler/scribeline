@@ -12,7 +12,8 @@ public struct RoomPlanScreen: View {
   @Dependency(\.defaultDatabase) private var database
   @State private var model: RoomPlanModel?
   @State private var hasLoaded = false
-  @State private var newPlan: NewPlan?
+  @State private var isGone = false
+  @State private var opened: OpenPlan?
 
   public init(roomID: Room.ID, @ViewBuilder measure: @escaping (MeasuredLength) -> some View) {
     self.roomID = roomID
@@ -22,11 +23,13 @@ public struct RoomPlanScreen: View {
   }
 
   public var body: some View {
-    Group {
+    ZStack {
       if let model {
-        RoomPlanView(model: model, measure: measure) { newPlan = $0 }
+        RoomPlanView(model: model, measure: measure) { open($0) }
+      } else if isGone {
+        MissingRoom()
       } else if hasLoaded {
-        EmptyRoom { newPlan = $0 }
+        EmptyRoom { open($0) }
       } else {
         Color.canvas.ignoresSafeArea()
       }
@@ -34,19 +37,24 @@ public struct RoomPlanScreen: View {
     .navigationTitle(room?.name ?? "")
     .navigationBarTitleDisplayMode(.inline)
     .onChange(of: Contents(room: room, measurements: measurements), initial: true) { reload() }
-    .fullScreenCover(item: $newPlan) { kind in
-      if let room {
-        switch kind {
-        case .scan: ScanRoomScreen(room: room) { newPlan = .drawing }
-        case .drawing: DrawRoomScreen(room: room)
-        }
+    .fullScreenCover(item: $opened) { plan in
+      switch plan.kind {
+      case .scan: ScanRoomScreen(room: plan.room) { opened = OpenPlan(kind: .drawing, room: plan.room) }
+      case .drawing: DrawRoomScreen(room: plan.room)
       }
     }
   }
 
+  private func open(_ kind: NewPlan) {
+    if let room { opened = OpenPlan(kind: kind, room: room) }
+  }
+
   private func reload() {
     withErrorReporting {
-      let state = try database.write { try RoomPlanStore.refresh(roomID, in: $0) }
+      let (state, isGone) = try database.write { db in
+        (try RoomPlanStore.refresh(roomID, in: db), try Room.find(roomID).fetchOne(db) == nil)
+      }
+      self.isGone = isGone
       if let state {
         if let model {
           model.reload(state)
@@ -63,15 +71,32 @@ public struct RoomPlanScreen: View {
   }
 }
 
-enum NewPlan: String, Identifiable {
+enum NewPlan {
   case scan, drawing
+}
 
-  var id: String { rawValue }
+private struct OpenPlan: Identifiable {
+  let kind: NewPlan
+  let room: Room
+
+  var id: NewPlan { kind }
 }
 
 private struct Contents: Equatable {
   let room: Room?
   let measurements: [MeasuredLength]
+}
+
+private struct MissingRoom: View {
+  var body: some View {
+    ContentUnavailableView {
+      Label { Text("This room is gone", bundle: .module) } icon: { Image(systemName: "square.slash") }
+    } description: {
+      Text("It was deleted here or on another device. Go back to add it again.", bundle: .module)
+    }
+    .frame(maxWidth: .infinity, maxHeight: .infinity)
+    .background(.canvas)
+  }
 }
 
 private struct EmptyRoom: View {

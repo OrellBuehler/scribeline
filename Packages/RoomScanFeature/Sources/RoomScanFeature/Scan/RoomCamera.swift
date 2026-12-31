@@ -7,32 +7,59 @@
     let scan: ScanProgress
     let isFinished: Bool
 
-    func makeCoordinator() -> RoomCapture { RoomCapture(scan) }
+    func makeUIView(context: Context) -> RoomCameraView { RoomCameraView(RoomCapture(scan)) }
 
-    func makeUIView(context: Context) -> RoomCaptureView {
-      let view = RoomCaptureView(frame: .zero)
-      view.isModelEnabled = false
-      view.delegate = context.coordinator
-      view.captureSession.delegate = context.coordinator
-      view.captureSession.run(configuration: RoomCaptureSession.Configuration())
-      return view
+    func updateUIView(_ view: RoomCameraView, context: Context) {
+      if isFinished { view.stop() }
     }
 
-    func updateUIView(_ view: RoomCaptureView, context: Context) {
-      guard isFinished, !context.coordinator.isStopped else { return }
-      context.coordinator.isStopped = true
-      view.captureSession.stop()
+    static func dismantleUIView(_ view: RoomCameraView, coordinator: Void) { view.stop() }
+  }
+
+  final class RoomCameraView: UIView {
+    private let capture: RoomCapture
+    private var camera: RoomCaptureView?
+    private var isStopped = false
+
+    init(_ capture: RoomCapture) {
+      self.capture = capture
+      super.init(frame: .zero)
+      backgroundColor = .black
     }
 
-    static func dismantleUIView(_ view: RoomCaptureView, coordinator: RoomCapture) {
-      view.captureSession.stop()
+    required init?(coder: NSCoder) { nil }
+
+    override func didMoveToWindow() {
+      super.didMoveToWindow()
+      setNeedsLayout()
+    }
+
+    override func layoutSubviews() {
+      super.layoutSubviews()
+      if camera == nil, !isStopped, window != nil, !bounds.isEmpty { start() }
+      camera?.frame = bounds
+    }
+
+    func stop() {
+      guard !isStopped else { return }
+      isStopped = true
+      camera?.captureSession.stop()
+    }
+
+    private func start() {
+      let camera = RoomCaptureView(frame: bounds)
+      camera.isModelEnabled = false
+      camera.delegate = capture
+      camera.captureSession.delegate = capture
+      addSubview(camera)
+      self.camera = camera
+      camera.captureSession.run(configuration: RoomCaptureSession.Configuration())
     }
   }
 
   @objc(ScribelineRoomCapture)
   nonisolated final class RoomCapture: NSObject, RoomCaptureViewDelegate, RoomCaptureSessionDelegate {
     private let scan: ScanProgress
-    var isStopped = false
 
     init(_ scan: ScanProgress) {
       self.scan = scan
@@ -45,6 +72,11 @@
     func captureSession(_ session: RoomCaptureSession, didUpdate room: CapturedRoom) {
       let found = ScannedRoom(room)
       Task { @MainActor [scan] in scan.found = found }
+    }
+
+    func captureSession(_ session: RoomCaptureSession, didEndWith data: CapturedRoomData, error: (any Error)?) {
+      guard let error else { return }
+      Task { @MainActor [scan] in scan.stop(because: error) }
     }
 
     func captureView(shouldPresent roomDataForProcessing: CapturedRoomData, error: (any Error)?) -> Bool {
