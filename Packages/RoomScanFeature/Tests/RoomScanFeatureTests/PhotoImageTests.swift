@@ -14,7 +14,8 @@ import UIKit
       context.fill(CGRect(x: 0, y: 0, width: 2000, height: 3000))
     }
     let turned = UIImage(cgImage: try #require(wide.cgImage), scale: 1, orientation: .right)
-    let data = try #require(PhotoImage.jpeg(from: try #require(turned.jpegData(compressionQuality: 0.8))))
+    let original = try #require(turned.jpegData(compressionQuality: 0.8))
+    let data = try #require(PhotoImage.jpeg(from: original))
     let stored = try #require(PhotoImage.upright(data, maximumPixelSize: PhotoImage.maximumPixelSize))
     #expect(stored.width == 1800 && stored.height == 2400)
     #expect(UIImage(data: data)?.imageOrientation == .up)
