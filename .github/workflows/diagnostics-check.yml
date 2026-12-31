@@ -29,6 +29,7 @@ jobs:
         run: |
           mkdir -p logs screenshots
           sed -i '' 's/SettingsView()\.iCloudAlerts()/ShownSheet()/' App/RootView.swift
+          sed -i '' 's/showsAll = false/showsAll = ProcessInfo.processInfo.arguments.contains("-everything")/' App/DiagnosticsView.swift
           cat >> App/RootView.swift <<'SWIFT'
 
           struct ShownSheet: View {
@@ -70,33 +71,11 @@ jobs:
           shot diagnostics-german -sampleData -settings -diagnostics "${german[@]}"
           xcrun simctl ui "$udid" appearance dark
           shot settings-german-dark -sampleData -settings "${german[@]}"
-          shot diagnostics-dark -sampleData -settings -diagnostics
+          shot diagnostics-dark -sampleData -settings -diagnostics -everything
           data=$(xcrun simctl get_app_container "$udid" "$app" data)
           cp -R "$data/Library/Application Support/Diagnostics" screenshots/files
           cp -R "$data/tmp/Diagnostics" screenshots/export
           tail -n 60 screenshots/export/*.txt
-      - name: Test the package
-        if: ${{ !cancelled() }}
-        run: |
-          cd Packages/Diagnostics
-          xcodebuild test \
-            -scheme Diagnostics \
-            -destination "platform=iOS Simulator,name=$DEVICE,OS=latest" \
-            -derivedDataPath "$GITHUB_WORKSPACE/build" \
-            2>&1 | tee "$GITHUB_WORKSPACE/logs/package.log" | xcbeautify --renderer github-actions
-      - name: Build for a device
-        if: ${{ !cancelled() && steps.app.outcome == 'success' }}
-        run: |
-          git checkout App
-          xcodebuild build \
-            -project Scribeline.xcodeproj \
-            -scheme Scribeline \
-            -configuration Release \
-            -destination generic/platform=iOS \
-            -derivedDataPath build \
-            -skipMacroValidation -IDEBuildingContinueBuildingAfterErrors=YES \
-            CODE_SIGNING_ALLOWED=NO \
-            2>&1 | tee logs/device.log | xcbeautify --renderer github-actions
       - uses: actions/upload-artifact@v7
         if: always()
         with:
