@@ -104,7 +104,7 @@ struct DrawRoomScreen: View {
   private func save() {
     guard let state = sketch.state(projectID: room.projectID, roomID: room.id) else { return }
     do {
-      try database.write { try RoomPlanStore.create(state, scan: nil, in: $0) }
+      try database.write { try RoomPlanStore.create(state, for: room, scan: nil, in: $0) }
       dismiss()
     } catch {
       failure = error.localizedDescription

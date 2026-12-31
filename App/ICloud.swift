@@ -15,6 +15,7 @@ final class ICloud: SyncEngineDelegate {
   private(set) var isSignedIn = false
   private(set) var hasDrive = false
   private(set) var problem: String?
+  private(set) var isWaitingForSync = false
   @ObservationIgnored var openBackup: Backup?
 
   var syncs = UserDefaults.standard.bool(forKey: "syncsWithICloud") {
@@ -57,14 +58,17 @@ final class ICloud: SyncEngineDelegate {
 
   func updateSync() {
     changeSync { [self] in
-      guard syncs else { return syncEngine.stop() }
+      guard syncs else {
+        isWaitingForSync = false
+        return syncEngine.stop()
+      }
       guard let current = await currentAccount() else { return }
       if let account, account != current {
         syncEngine.stop()
         accountChange = .switched
       } else {
         account = current
-        try await syncEngine.start()
+        try await startSync()
       }
     }
   }
@@ -82,15 +86,16 @@ final class ICloud: SyncEngineDelegate {
     changeSync { [self] in
       try await database.sendEverythingToNewAccount()
       account = await currentAccount()
-      if syncs { try await syncEngine.start() }
+      if syncs { try await startSync() }
     }
   }
 
   func removeProjects() {
     changeSync { [self] in
       try await syncEngine.deleteLocalData()
+      syncEngine.stop()
       account = await currentAccount()
-      if !syncs { syncEngine.stop() }
+      if syncs, account != nil { try await startSync() }
     }
   }
 
@@ -180,6 +185,32 @@ final class ICloud: SyncEngineDelegate {
     }
   }
 
+  private func startSync() async throws {
+    guard !syncEngine.isRunning else { return }
+    isWaitingForSync = true
+    if !UserDefaults.standard.bool(forKey: "canSaveInICloud") {
+      let isSaved = try await savesTestRecord()
+      try await database.sendEverythingAgain()
+      UserDefaults.standard.set(isSaved, forKey: "canSaveInICloud")
+    }
+    guard syncs else { return }
+    try await syncEngine.start()
+    isWaitingForSync = false
+  }
+
+  private func savesTestRecord() async throws -> Bool {
+    let cloud = CKContainer.default().privateCloudDatabase
+    let record = CKRecord(recordType: Project.tableName)
+    let id = record.recordID
+    do {
+      _ = try await cloud.save(record)
+    } catch let error as CKError where error.code == .quotaExceeded {
+      return false
+    }
+    _ = try? await cloud.deleteRecord(withID: id)
+    return true
+  }
+
   private func changeSync(_ change: @escaping @MainActor () async throws -> Void) {
     guard canSync else { return }
     let previous = syncChange
@@ -206,6 +237,21 @@ final class ICloud: SyncEngineDelegate {
     try await database.makeBackup(in: folder)
     lastBackup = Date()
     return folder
+  }
+}
+
+extension DatabaseWriter {
+  fileprivate func sendEverythingAgain() async throws {
+    try await Task.detached {
+      try await self.write { db in
+        try db.execute(
+          sql: """
+            UPDATE "sqlitedata_icloud_metadata"
+            SET "lastKnownServerRecord" = NULL, "_lastKnownServerRecordAllFields" = NULL
+            WHERE NOT "_isDeleted"
+            """)
+      }
+    }.value
   }
 }
 

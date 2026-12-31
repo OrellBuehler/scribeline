@@ -535,6 +535,16 @@
         }
       }
     },
+    "It was deleted here or on another device. Go back to add it again." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Er wurde hier oder auf einem anderen Gerät gelöscht. Geh zurück, um ihn neu hinzuzufügen."
+          }
+        }
+      }
+    },
     "Keep it under five minutes. Rooms up to 9 × 9 m work best." : {
       "localizations" : {
         "de" : {
@@ -1151,6 +1161,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dieser Raum ist voll"
+          }
+        }
+      }
+    },
+    "This room is gone" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diesen Raum gibt es nicht mehr"
           }
         }
       }
