@@ -82,6 +82,28 @@ jobs:
           codesign --force --sign "$IDENTITY" --timestamp=none --entitlements build/exported.plist "$app"
           codesign -d -r- "$app" 2>/dev/null | xxd
           codesign --verify --deep --strict --verbose=2 "$app" || true
+          echo "== the same after an ad hoc signature, with everything kept that Xcode keeps"
+          codesign --force --sign - --entitlements build/exported.plist "$app"
+          codesign -dvvv "$app" 2>&1 | grep -E 'Identifier|flags|Signature'
+          codesign --force --sign "$IDENTITY" --timestamp=none --entitlements build/exported.plist \
+            --preserve-metadata=identifier,flags,runtime,launch-constraints,library-constraints --generate-entitlement-der "$app"
+          codesign -dvvv "$app" 2>&1 | grep -E 'Identifier|flags|Signature|Authority'
+          codesign --verify --deep --strict --verbose=2 "$app" || true
+          echo "== requirement handed over by a Swift process"
+          cat > build/sign.swift <<END
+          import Foundation
+          let codesign = Process()
+          codesign.executableURL = URL(filePath: "/usr/bin/codesign")
+          codesign.arguments = [
+            "--force", "--sign", "$IDENTITY", "--timestamp=none", "--requirements",
+            "=designated => certificate leaf[subject.CN] = \"Apple Distribution: Jürg Müller ($TEAM)\"", "$app",
+          ]
+          try codesign.run()
+          codesign.waitUntilExit()
+          END
+          xcrun swift build/sign.swift
+          codesign -d -r- "$app" 2>/dev/null | xxd
+          codesign --verify --deep --strict --verbose=2 "$app" || true
           echo "== own requirement without Apple's anchor"
           echo "designated => certificate leaf[subject.OU] = \"$TEAM\"" > build/plain.txt
           codesign --force --sign "$IDENTITY" --timestamp=none --requirements build/plain.txt --entitlements build/exported.plist "$app"
