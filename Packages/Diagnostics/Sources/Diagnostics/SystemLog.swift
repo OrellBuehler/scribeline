@@ -42,7 +42,7 @@
 
   extension OSLogEntryLog {
     fileprivate var text: String {
-      composedMessage.contains("<compose failure") ? "iOS gives no text, from \(sender)" : composedMessage
+      composedMessage.contains("<compose failure") ? "iOS gives no text" : composedMessage
     }
 
     fileprivate var isProblem: Bool {
