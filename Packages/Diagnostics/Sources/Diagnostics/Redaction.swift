@@ -20,12 +20,13 @@ private struct Rule: Sendable {
   }
 }
 
-private let fileTypes = "(?i:pdf|jpe?g|png|heic|tiff?|usdz|usda|usdc|reality|obj|mtl|stl|zip|scribeline|db|txt)"
+private let fileTypes = "(?i:pdf|jpe?g|png|heic|tiff?|usdz|usda|usdc|reality|obj|mtl|stl|zip|db|sqlite|json|txt)"
 
 private let rules = [
-  Rule(#"(https?://)(?:[^/\s@"'“”]*@)?([^/\s?#"'“”<>\\]+)[^\s"'“”<>]*"#, "$1$2/…"),
-  Rule(#"\b(www\.[^/\s"'“”<>]+)/[^\s"'“”<>]*"#, "$1/…"),
-  Rule(#"(?:file://)?/(?:private|var|Users|Volumes|tmp|home)/[^"“”„«»<>\\\n{}]*?(\.\w{1,12})?(?=["“”„«»<>\\\n{}]|$|: |, \w+=)"#, "<file>$1"),
+  Rule(#"(https?://)(?:[^/\s@"“”]*@)?([^/\s?#"'“”<>\\]+)[^\s"“”<>]*"#, "$1$2/…"),
+  Rule(#"\b(www\.[^/\s"'“”<>]+)/[^\s"“”<>]*"#, "$1/…"),
+  Rule(#"(?:file://)?/(?:private|var|Users|Volumes|tmp|home)/[^"“”„«»<>\\\n{}]*?\.(\#(fileTypes))\b"#, "<file>.$1"),
+  Rule(#"(?:file://)?/(?:private|var|Users|Volumes|tmp|home)/[^"“”„«»<>\\\n{}]*?(\.\w{1,12})?(?=["“”„«»<>\\\n{}]|$|: |[,.;]? \w+=)"#, "<file>$1"),
   Rule(#"“[^“”\n]*”|„[^“”\n]*[“”]"#, "“…”"),
   Rule(#"«[^«»\n]*»"#, "«…»"),
   Rule(#"‘[^‘’\n]*’|‚[^‚‘’\n]*[‘’]"#, "‘…’"),

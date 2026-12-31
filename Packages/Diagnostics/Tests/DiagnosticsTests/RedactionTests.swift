@@ -7,6 +7,9 @@ struct RedactionTests {
   @Test(arguments: [
     ("copy /private/var/mobile/Containers/Data/Küche Müller.pdf", "copy <file>.pdf"),
     ("copy /var/mobile/Haus (Müller).pdf", "copy <file>.pdf"),
+    ("cannot read /var/mobile/x/a.pdf (errno 2), then retrying", "cannot read <file>.pdf (errno 2), then retrying"),
+    ("see /var/log/x. Code=102 reason=1", "see <file>. Code=102 reason=1"),
+    ("in <iCloud.ch.orellbuehler.scribeline>", "in <iCloud.ch.orellbuehler.scribeline>"),
     ("copy /var/mobile/Dr. Müller Küche.pdf", "copy <file>.pdf"),
     ("copy /var/mobile/Bad, Müller = neu.pdf", "copy <file>.pdf"),
     ("open PickedModel/Haus Müller.usdz", "open <file>.usdz"),
@@ -25,6 +28,7 @@ struct RedactionTests {
     ("got https://www.shop.ch/oak-floor?id=12&user=me (404)", "got https://www.shop.ch/… (404)"),
     ("got https://me:secret@shop.ch:8080/a", "got https://shop.ch:8080/…"),
     ("got https://shop.ch/p/a,geheim)mehr", "got https://shop.ch/…"),
+    ("got https://shop.ch/a'Müller/geheim now", "got https://shop.ch/… now"),
     ("got www.shop.ch/list/123", "got www.shop.ch/…"),
     ("Scribeline/ICloud.swift:154 failed", "Scribeline/ICloud.swift:154 failed"),
     ("sent to some.one@example.com", "sent to <email>"),

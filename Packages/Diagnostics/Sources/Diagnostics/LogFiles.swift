@@ -31,6 +31,7 @@ public final class LogFiles: Sendable {
       if let last = files.last, let file = try? FileHandle(forWritingTo: last), let size = try? file.seekToEnd(), size < maxFileSize {
         current.file = file
         current.size = Int(size)
+        try? file.write(contentsOf: Data("\n".utf8))
       } else {
         openFile(&current)
       }
@@ -79,8 +80,10 @@ public final class LogFiles: Sendable {
   func addReport(_ json: Data, at date: Date = Date()) {
     let name = date.formatted(Date.ISO8601FormatStyle(timeSeparator: .omitted, includingFractionalSeconds: true))
     let url = folder.appending(path: "\(name).json", directoryHint: .notDirectory)
-    guard let report = try? JSONSerialization.jsonObject(with: json) else { return }
-    try? JSONSerialization.data(withJSONObject: redacted(report), options: .withoutEscapingSlashes).write(to: url)
+    let report = (try? JSONSerialization.jsonObject(with: json)).flatMap {
+      try? JSONSerialization.data(withJSONObject: redacted($0), options: .withoutEscapingSlashes)
+    }
+    try? (report ?? Data(String(decoding: json, as: UTF8.self).redacted.utf8)).write(to: url)
     remove(reports.dropLast(5))
   }
 

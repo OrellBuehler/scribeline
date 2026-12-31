@@ -34,7 +34,7 @@ jobs:
           all=$(ls -d Packages/*/ | cut -d/ -f2)
           if [ -n "$BASE" ]; then
             files=$(git diff --name-only "origin/$BASE...HEAD")
-            if ! grep -qE '^(Packages/Scribeline|\.github/|Config/CloudKit)' <<< "$files"; then
+            if ! grep -qE '^(Packages/(Scribeline|Diagnostics)|\.github/|Config/CloudKit)' <<< "$files"; then
               changed=$(sed -n 's|^Packages/\([^/]*\)/.*|\1|p' <<< "$files" | sort -u)
               all=$(comm -12 <(sort <<< "$all") <(echo "$changed"))
             fi

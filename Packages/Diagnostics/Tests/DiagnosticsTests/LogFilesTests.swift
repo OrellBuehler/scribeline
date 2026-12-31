@@ -98,6 +98,25 @@ struct LogFilesTests {
     #expect(try FileManager.default.contentsOfDirectory(atPath: exports.path()).count == 1)
   }
 
+  @Test func startsANewLineAfterAnUnfinishedOne() throws {
+    let files = LogFiles(folder: folder)
+    files.start()
+    write("complete", to: files)
+    let file = folder.appending(path: "00000001.log")
+    try Data(contentsOf: file).dropLast(4).write(to: file)
+    files.start()
+    write("next run", to: files)
+    #expect(files.entries().map(\.message) == ["compl", "next run"])
+  }
+
+  @Test func keepsReportsItCannotRead() throws {
+    let files = LogFiles(folder: folder)
+    files.start()
+    files.addReport(Data("crash in /var/mobile/Küche.pdf".utf8))
+    let text = try String(contentsOf: files.export(to: folder.appending(path: "export")), encoding: .utf8)
+    #expect(text.contains("crash in <file>.pdf"))
+  }
+
   @Test func hidesNamesInReports() throws {
     let files = LogFiles(folder: folder)
     files.start()
