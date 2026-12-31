@@ -25,7 +25,7 @@ The app calls `Log.start()` first thing. Without that call, as in tests and prev
 - how the last run ended, and each change between active, inactive and background
 - low memory, heat, low power mode, camera interruptions
 - a screen that does not react for 2 seconds, from the start of the app until it goes to the background
-- errors that iOS frameworks such as RoomPlan, ARKit and CloudKit write to the system log. They are copied when the app leaves the screen, when it hangs, and before an export.
+- errors that iOS frameworks such as RoomPlan, ARKit and CloudKit write to the system log. They are copied when the app leaves the screen, when it hangs, and before an export. Many of them are harmless, so the app lists them under "Everything" and not under "Problems". The simulator gives most of them without their text.
 - crash and hang reports from iOS. They arrive after the next start, sometimes a day later.
 
 ## Files

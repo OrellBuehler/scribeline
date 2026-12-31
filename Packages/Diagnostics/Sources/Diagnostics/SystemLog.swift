@@ -17,7 +17,7 @@
           guard entry.date > start ?? .distantPast, entry.date <= now, entry.isProblem else { continue }
           let message = Message(
             level: entry.level == .error || entry.level == .fault ? .error : .info,
-            text: "[\(entry.subsystem):\(entry.category)] \(entry.composedMessage)"
+            text: "[\(entry.subsystem):\(entry.category)] \(entry.text)"
           )
           if let known = found[message] {
             found[message] = (known.date, known.count + 1)
@@ -41,6 +41,10 @@
   }
 
   extension OSLogEntryLog {
+    fileprivate var text: String {
+      composedMessage.contains("<compose failure") ? "iOS gives no text, from \(sender)" : composedMessage
+    }
+
     fileprivate var isProblem: Bool {
       if subsystem == Log.subsystem { return false }
       if subsystem == "com.apple.runtime-issues", composedMessage.hasPrefix("Caught error") { return false }
