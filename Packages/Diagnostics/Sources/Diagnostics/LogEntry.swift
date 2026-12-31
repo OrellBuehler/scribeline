@@ -10,7 +10,7 @@ public struct LogEntry: Equatable, Sendable {
   public let area: String
   public let message: String
 
-  public var isProblem: Bool { area != "system" && (level == .warning || level == .error) }
+  public var isProblem: Bool { level == .warning || level == .error }
 
   init(date: Date = Date(), level: Level, area: String, message: String) {
     self.date = date

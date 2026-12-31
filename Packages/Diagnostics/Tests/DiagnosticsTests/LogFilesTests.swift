@@ -57,11 +57,6 @@ struct LogFilesTests {
     #expect(files.entries().map(\.message) == ["first run", "first", "second"])
   }
 
-  @Test func problemsAreThoseOfTheApp() {
-    let areas = ["app", "system"].map { LogEntry(level: .error, area: $0, message: "") }
-    #expect(areas.map(\.isProblem) == [true, false])
-  }
-
   @Test func removesTheOldestFiles() throws {
     let files = LogFiles(folder: folder, maxFileSize: 1000, maxFileCount: 3)
     files.start()

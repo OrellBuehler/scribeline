@@ -75,7 +75,7 @@ struct DiagnosticsView: View {
     await SystemLog.shared.copyProblems()
     let entries = LogFiles.shared.entries()
     return Contents(
-      problems: entries.filter(\.isProblem).suffix(300).reversed(),
+      problems: entries.filter { $0.isProblem && $0.area != "system" }.suffix(300).reversed(),
       everything: entries.suffix(300).reversed(),
       file: try LogFiles.shared.export()
     )
