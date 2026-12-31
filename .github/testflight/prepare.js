@@ -1,7 +1,7 @@
-const { sign } = require("crypto");
 const { readFileSync } = require("fs");
 const { CKEnvironment, PromisesApi } = require("@apple/cktool.database");
 const { File, createConfiguration } = require("@apple/cktool.target.nodejs");
+const { readEnv, appStoreConnect } = require("./app-store-connect");
 
 const names = [
   "BUNDLE_ID",
@@ -11,27 +11,6 @@ const names = [
   "APP_STORE_CONNECT_ISSUER_ID",
   "CLOUDKIT_MANAGEMENT_TOKEN",
 ];
-
-function appStoreConnect(env) {
-  const now = Math.floor(Date.now() / 1000);
-  const parts = [
-    { alg: "ES256", kid: env.APP_STORE_CONNECT_KEY_ID, typ: "JWT" },
-    { iss: env.APP_STORE_CONNECT_ISSUER_ID, iat: now, exp: now + 300, aud: "appstoreconnect-v1" },
-  ];
-  const content = parts.map((part) => Buffer.from(JSON.stringify(part)).toString("base64url")).join(".");
-  const signature = sign("sha256", Buffer.from(content), {
-    key: env.APP_STORE_CONNECT_KEY,
-    dsaEncoding: "ieee-p1363",
-  }).toString("base64url");
-  return async (path, hint) => {
-    const response = await fetch(`https://api.appstoreconnect.apple.com/v1/${path}`, {
-      headers: { Authorization: `Bearer ${content}.${signature}` },
-    });
-    const body = await response.text();
-    if (!response.ok) throw new Error(`${hint} ${body.replace(/\s+/g, " ")}`);
-    return JSON.parse(body);
-  };
-}
 
 async function checkApp(env) {
   const get = appStoreConnect(env);
@@ -71,9 +50,7 @@ async function importSchema(env, path) {
 }
 
 async function main() {
-  const env = Object.fromEntries(names.map((name) => [name, process.env[name]?.trim()]));
-  const missing = names.filter((name) => !env[name]);
-  if (missing.length) throw new Error(`Missing: ${missing.join(", ")}`);
+  const env = readEnv(names);
   await checkApp(env);
   await importSchema(env, process.argv[2]);
 }
