@@ -1,4 +1,5 @@
 #if os(iOS)
+import Diagnostics
 import ImageIO
 import ScribelineStore
 import ScribelineUI
