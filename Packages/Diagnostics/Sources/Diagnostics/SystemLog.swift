@@ -1,0 +1,50 @@
+#if canImport(OSLog)
+  import OSLog
+
+  public actor SystemLog {
+    public static let shared = SystemLog()
+
+    private var end = Date()
+
+    public func copyProblems() {
+      let start = end
+      end = Date()
+      do {
+        let store = try OSLogStore(scope: .currentProcessIdentifier)
+        var found: [Message: (date: Date, count: Int)] = [:]
+        for case let entry as OSLogEntryLog in try store.getEntries(at: store.position(date: start)) {
+          guard entry.date > start, entry.date <= end, entry.isProblem else { continue }
+          let message = Message(
+            level: entry.level == .error || entry.level == .fault ? .error : .info,
+            text: "[\(entry.subsystem):\(entry.category)] \(entry.composedMessage)"
+          )
+          if let known = found[message] {
+            found[message] = (known.date, known.count + 1)
+          } else if found.count < 200 {
+            found[message] = (entry.date, 1)
+          }
+        }
+        for (message, (date, count)) in found.sorted(by: { $0.value.date < $1.value.date }) {
+          let text = String(message.text.prefix(2000)).redacted + (count > 1 ? " (\(count) times)" : "")
+          LogFiles.shared.write(LogEntry(date: date, level: message.level, area: "system", message: text))
+        }
+      } catch {
+        Log.app.warning("the system log can't be read", error)
+      }
+    }
+
+    private struct Message: Hashable {
+      let level: LogEntry.Level
+      let text: String
+    }
+  }
+
+  extension OSLogEntryLog {
+    fileprivate var isProblem: Bool {
+      if subsystem == Log.subsystem { return false }
+      if subsystem == "com.apple.runtime-issues", composedMessage.hasPrefix("Caught error") { return false }
+      if level == .error || level == .fault { return true }
+      return subsystem == "com.apple.cloudkit" && composedMessage.localizedStandardContains("error")
+    }
+  }
+#endif
