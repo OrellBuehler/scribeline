@@ -1,5 +1,6 @@
 import ScribelineStore
 import ScribelineUI
+import ShoppingFeature
 import SwiftUI
 
 struct SettingsView: View {
@@ -56,12 +57,14 @@ struct SettingsView: View {
             }
             if iCloud.hasDrive {
               Text("Keeps the last 7 days and 8 weeks in your iCloud, so you can bring back a deleted project or an earlier version.")
-            } else {
+            } else if iCloud.problem == nil {
               Text("Turn on iCloud Drive in the Settings app to make backups.")
             }
           }
         }
         .listRowBackground(Color.surface)
+
+        ShoppingSettings()
       }
       .scrollContentBackground(.hidden)
       .background(.canvas)

@@ -5,6 +5,7 @@ import SwiftUI
 
 struct RoomPlanView: View {
   let model: RoomPlanModel
+  let room: Room
   let measure: (MeasuredLength) -> AnyView
   let replace: (NewPlan) -> Void
 
@@ -78,6 +79,7 @@ struct RoomPlanView: View {
         PlanWarnings(model: model)
         rows(state.placements.filter { !state.isConfirmed($0) }, title: text("Still to measure"))
         rows(state.placements.filter(state.isConfirmed), title: text("Measured"))
+        RoomPhotos(room: room, measure: measure)
       }
       .padding(Space.l)
     }

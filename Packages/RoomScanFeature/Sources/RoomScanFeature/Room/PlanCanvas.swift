@@ -16,13 +16,28 @@ struct PlanCanvas: View {
       let dimensions = art.dimensions.map { (dimension: $0, label: context.measure($0.label)) }
       let fitting = dimensions.filter { $0.label.width <= $0.dimension.room }
       let tight = dimensions.filter { $0.dimension.room < $0.label.width && $0.label.width <= $0.dimension.mostRoom }
+      var withoutNumber = dimensions.filter { $0.dimension.mostRoom < $0.label.width }.map(\.dimension)
       for (dimension, label) in fitting + tight {
-        guard label.width <= dimension.room || !taken.contains(where: label.box.intersects) else { continue }
+        guard label.width <= dimension.room || !taken.contains(where: label.box.intersects) else {
+          withoutNumber.append(dimension)
+          continue
+        }
         for line in dimension.lines { context.draw(line) }
         context.draw(.text(dimension.label))
         taken.append(label.box)
       }
+      for dimension in withoutNumber where !dimension.lines.contains(where: { $0.touches(taken) }) {
+        for line in dimension.lines { context.draw(line) }
+      }
     }
+  }
+}
+
+extension PlanArt.Item {
+  fileprivate func touches(_ boxes: [CGRect]) -> Bool {
+    guard case .line(let points, _, _, _) = self else { return false }
+    let box = Path(points, isClosed: false).boundingRect.insetBy(dx: -1, dy: -1)
+    return boxes.contains(where: box.intersects)
   }
 }
 

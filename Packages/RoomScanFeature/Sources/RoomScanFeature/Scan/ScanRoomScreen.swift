@@ -25,6 +25,7 @@ struct ScanRoomScreen: View {
   }
 
   private var isKept: Bool { kept != nil && kept === scan }
+  private var showsCamera: Bool { scan?.phase == .scanning || scan?.phase == .processing }
 
   var body: some View {
     NavigationStack {
@@ -38,7 +39,7 @@ struct ScanRoomScreen: View {
       }
       .frame(maxWidth: .infinity, maxHeight: .infinity)
       .background(.canvas)
-      .navigationTitle(Text("Scan the room", bundle: .module))
+      .navigationTitle(showsCamera ? Text(verbatim: "") : Text("Scan the room", bundle: .module))
       .navigationBarTitleDisplayMode(.inline)
       .toolbar {
         ToolbarItem(placement: .cancellationAction) {
@@ -199,8 +200,10 @@ struct ScanCard: View {
         Text("Making the plan…", bundle: .module)
           .font(.headline)
       } else {
-        WallsFound(room: scan.found)
-          .frame(width: 88, height: 88)
+        if !scan.found.wallLines.isEmpty {
+          WallsFound(room: scan.found)
+            .frame(width: 88, height: 88)
+        }
         VStack(alignment: .leading, spacing: Space.xs) {
           Text(summary)
             .font(.headline)

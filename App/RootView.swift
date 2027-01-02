@@ -11,7 +11,7 @@ import ShoppingFeature
 import SwiftUI
 
 struct RootView: View {
-  @State private var path = NavigationPath()
+  @State private var path = NavigationPath(ProcessInfo.processInfo.arguments.contains("-project") ? [SampleData.floor] : [])
   @State private var isShowingSettings = ProcessInfo.processInfo.arguments.contains("-settings")
   @State private var exporting: Project?
   @State private var isPickingZIP = false

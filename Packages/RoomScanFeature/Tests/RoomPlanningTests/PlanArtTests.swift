@@ -132,6 +132,14 @@ import Testing
     #expect(art.dimensions.count == dimensions)
   }
 
+  @Test func tinyWallsHaveNoDimension() {
+    let corners = [Vec2(0, 0), Vec2(4000, 0), Vec2(4000, 2000), Vec2(3950, 2000), Vec2(3950, 3000), Vec2(0, 3000)]
+    let (art, _) = art(RoomPlanState(
+      projectID: UUID(), roomID: UUID(), draft: RoomDraft(corners: corners, height: 2400), isScanned: true
+    ))
+    #expect(art.dimensions.count == 5)
+  }
+
   @Test func writesPreviewWhenAsked() throws {
     guard let folder = ProcessInfo.processInfo.environment["PLAN_PREVIEW_DIR"] else { return }
     let state = try sample()

@@ -33,7 +33,7 @@ Requires iOS 26. Scanning needs a device with a LiDAR sensor.
 
 ## Run the app
 
-Open `Scribeline.xcodeproj` in Xcode 27 and run it on an iPhone 17 simulator. The launch argument `-sampleData` starts with sample projects in a temporary database, without sync. `-settings` opens the settings.
+Open `Scribeline.xcodeproj` in Xcode 27 and run it on an iPhone 17 simulator. The launch argument `-sampleData` starts with sample projects in a temporary database, without sync. `-settings` opens the settings, `-project` the first sample project.
 
 To run it on an iPhone, create `Config/Local.xcconfig`. Git ignores this file.
 

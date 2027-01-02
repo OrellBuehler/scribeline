@@ -32,7 +32,9 @@ final class PlanPage: @unchecked Sendable {
   ) async throws -> PlanPage {
     if let document = PDFDocument(url: url) {
       guard !document.isLocked else { throw PlanFileError.passwordProtected }
-      guard pageIndex < document.pageCount, let page = document.page(at: pageIndex) else { throw PlanFileError.unreadable }
+      guard pageIndex < document.pageCount, let page = document.page(at: pageIndex) else {
+        throw PlanFileError.unreadable
+      }
       return try PlanPage(page: page, document: document)
     }
     return try PlanPage(imageAt: url, maxPixel: imageMaxPixel)

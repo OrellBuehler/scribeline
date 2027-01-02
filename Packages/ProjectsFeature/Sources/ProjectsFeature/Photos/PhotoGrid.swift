@@ -44,6 +44,10 @@ struct PhotoGrid: View {
         }
       }
       Button(localized("Cancel"), role: .cancel) {}
+    } message: { photo in
+      if photo.depthFileID != nil {
+        Text(localized("Its estimates go too. Lengths you measured with a tape or a laser stay."))
+      }
     }
   }
 

@@ -19,6 +19,14 @@ import Testing
     #expect(zoomed.toPlan(Vec2(100, 90)).distance(to: view.toPlan(Vec2(100, 90))) < 1e-9)
   }
 
+  @Test func aPictureCannotLeaveTheScreen() {
+    let size = Vec2(400, 600)
+    let picture = Vec2(800, 600)
+    #expect(PlanViewport(scale: 0.5, offset: Vec2(90, -40)).filled(with: picture, in: size).offset == Vec2(0, 150))
+    #expect(PlanViewport(scale: 2, offset: Vec2(50, -9000)).filled(with: picture, in: size).offset == Vec2(0, -600))
+    #expect(PlanViewport(scale: 2, offset: Vec2(-300, -100)).filled(with: picture, in: size).offset == Vec2(-300, -100))
+  }
+
   @Test func selectsWhatIsUnderTheFinger() throws {
     var draft = draft
     let door = OpeningDraft(kind: .door, offset: 1000, width: 900, height: 2000, sill: 0)

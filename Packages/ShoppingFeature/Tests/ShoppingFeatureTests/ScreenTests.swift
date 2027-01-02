@@ -58,6 +58,25 @@ struct ScreenTests {
     }
   }
 
+  @Test(arguments: ["", "4006381333931"]) func scanChecksOff(code: String) async throws {
+    try await render("scan-checks-off-\(code)") {
+      let model = ScanModel(projectID: SampleData.floor.id, checksOff: true)
+      return ScanView(model: model)
+        .task {
+          try? await model.$purchases.load()
+          model.scan(code)
+        }
+    }
+  }
+
+  @Test(arguments: [ColorScheme.light, .dark]) func settings(scheme: ColorScheme) async throws {
+    try await render("settings-\(scheme)", scheme: scheme) {
+      Form { ShoppingSettings() }
+        .scrollContentBackground(.hidden)
+        .background(.canvas)
+    }
+  }
+
   @Test func picturesAreMadeSmaller() throws {
     let image = UIGraphicsImageRenderer(size: CGSize(width: 1200, height: 600)).image { _ in }
     let picture = try #require(image.pngData())

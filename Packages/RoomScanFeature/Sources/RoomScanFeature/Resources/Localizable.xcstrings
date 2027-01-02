@@ -159,6 +159,16 @@
         }
       }
     },
+    "A photo gives estimates" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein Foto liefert Schätzungen"
+          }
+        }
+      }
+    },
     "A room needs three corners" : {
       "localizations" : {
         "de" : {
@@ -219,6 +229,26 @@
         }
       }
     },
+    "Allow the camera in Settings to take photos." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erlaube in den Einstellungen die Kamera, um Fotos aufzunehmen."
+          }
+        }
+      }
+    },
+    "Camera picture" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kamerabild"
+          }
+        }
+      }
+    },
     "Cancel" : {
       "localizations" : {
         "de" : {
@@ -255,6 +285,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Prüfe diese Länge und dann die Längen daneben."
+          }
+        }
+      }
+    },
+    "Close it and open it again. If that does not help, take a new one." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schliesse es und öffne es noch einmal. Wenn das nicht hilft, nimm ein neues auf."
           }
         }
       }
@@ -311,6 +351,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Löschen"
+          }
+        }
+      }
+    },
+    "Delete the photo" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Foto löschen"
+          }
+        }
+      }
+    },
+    "Delete this length" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Länge löschen"
+          }
+        }
+      }
+    },
+    "Delete this photo" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieses Foto löschen"
+          }
+        }
+      }
+    },
+    "Delete this photo?" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieses Foto löschen?"
           }
         }
       }
@@ -475,6 +555,16 @@
         }
       }
     },
+    "Get both ends of what you want to measure into the picture. Glass and mirrors give no depth." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nimm beide Enden dessen, was du messen willst, ins Bild. Glas und Spiegel liefern keine Tiefe."
+          }
+        }
+      }
+    },
     "Guesses stay marked as estimates until you measure them." : {
       "localizations" : {
         "de" : {
@@ -515,12 +605,32 @@
         }
       }
     },
+    "It comes back when no other app uses it and the phone is not too hot." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sie läuft weiter, sobald keine andere App sie braucht und das iPhone nicht zu heiss ist."
+          }
+        }
+      }
+    },
     "It could not be matched to a wall. You can add it in the plan." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sie liess sich keiner Wand zuordnen. Du kannst sie im Plan ergänzen."
+          }
+        }
+      }
+    },
+    "It has no depth. Take a new one with an iPhone or iPad that has LiDAR." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Es hat keine Tiefe. Nimm ein neues mit einem iPhone oder iPad mit LiDAR auf."
           }
         }
       }
@@ -545,12 +655,52 @@
         }
       }
     },
+    "It was taken on another device and shows here once it has arrived." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Es wurde auf einem anderen Gerät aufgenommen und erscheint hier, sobald es angekommen ist."
+          }
+        }
+      }
+    },
+    "Its confirmed lengths are still in your measurements." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die nachgemessenen Längen sind weiterhin bei deinen Massen."
+          }
+        }
+      }
+    },
+    "Its estimates go too. Lengths you measured with a tape or a laser stay." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Schätzungen darin werden auch gelöscht. Längen, die du mit Massband oder Laser gemessen hast, bleiben."
+          }
+        }
+      }
+    },
     "Keep it under five minutes. Rooms up to 9 × 9 m work best." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bleib unter fünf Minuten. Räume bis 9 × 9 m funktionieren am besten."
+          }
+        }
+      }
+    },
+    "Keep this length" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Länge behalten"
           }
         }
       }
@@ -595,6 +745,16 @@
         }
       }
     },
+    "Lengths in the photo" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Längen im Foto"
+          }
+        }
+      }
+    },
     "Make a new plan" : {
       "localizations" : {
         "de" : {
@@ -625,12 +785,32 @@
         }
       }
     },
+    "Mark two points in a photo later and see about how far apart they are." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Markiere später zwei Punkte im Foto und sieh, wie weit sie etwa auseinanderliegen."
+          }
+        }
+      }
+    },
     "Measure" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Messen"
+          }
+        }
+      }
+    },
+    "Measure a length" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Länge messen"
           }
         }
       }
@@ -665,12 +845,52 @@
         }
       }
     },
+    "More than 5 m away" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mehr als 5 m entfernt"
+          }
+        }
+      }
+    },
+    "Move the ends a little. Glass, mirrors and very dark things often give no depth." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verschiebe die Enden ein wenig. Glas, Spiegel und sehr dunkle Dinge liefern oft keine Tiefe."
+          }
+        }
+      }
+    },
     "Move this corner instead of deleting it." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Verschiebe diese Ecke, statt sie zu löschen."
+          }
+        }
+      }
+    },
+    "Name" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Name"
+          }
+        }
+      }
+    },
+    "No depth here" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hier fehlt die Tiefe"
           }
         }
       }
@@ -735,6 +955,26 @@
         }
       }
     },
+    "One end sits on an edge" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein Ende liegt auf einer Kante"
+          }
+        }
+      }
+    },
+    "One end sits on an edge. Move it onto the thing you mean." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein Ende liegt auf einer Kante. Verschiebe es auf das, was du meinst."
+          }
+        }
+      }
+    },
     "Open Settings" : {
       "localizations" : {
         "de" : {
@@ -761,6 +1001,106 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Durchgang"
+          }
+        }
+      }
+    },
+    "Photo from %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Foto vom %@"
+          }
+        }
+      }
+    },
+    "Photo length %lld" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fotolänge %lld"
+          }
+        }
+      }
+    },
+    "Photo to measure in" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Foto zum Ausmessen"
+          }
+        }
+      }
+    },
+    "Photo with %lld lengths" : {
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Foto mit %lld Länge"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Foto mit %lld Längen"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Photo with %lld length"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Photo with %lld lengths"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Photos to measure in" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fotos zum Ausmessen"
+          }
+        }
+      }
+    },
+    "Photos to measure in need an iPhone or iPad with LiDAR, and no other app may use the camera." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Für Fotos zum Ausmessen brauchst du ein iPhone oder iPad mit LiDAR, und keine andere App darf die Kamera verwenden."
+          }
+        }
+      }
+    },
+    "Pinch to zoom in first." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zoome zuerst mit zwei Fingern hinein."
           }
         }
       }
@@ -915,6 +1255,16 @@
         }
       }
     },
+    "Stand 1 to 4 m away" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Steh 1 bis 4 m entfernt"
+          }
+        }
+      }
+    },
     "Start the scan" : {
       "localizations" : {
         "de" : {
@@ -935,12 +1285,52 @@
         }
       }
     },
+    "Take a photo" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Foto aufnehmen"
+          }
+        }
+      }
+    },
+    "Take the photo" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Foto aufnehmen"
+          }
+        }
+      }
+    },
     "Tap a wall, corner, door or window. Then drag it, measure it or change it." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tippe auf eine Wand, eine Ecke, eine Tür oder ein Fenster. Dann kannst du ziehen, messen oder ändern."
+          }
+        }
+      }
+    },
+    "Tap where it ends" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tippe auf das Ende"
+          }
+        }
+      }
+    },
+    "Tap where the length starts" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tippe auf den Anfang der Länge"
           }
         }
       }
@@ -965,12 +1355,52 @@
         }
       }
     },
+    "The camera did not start" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Kamera ist nicht gestartet"
+          }
+        }
+      }
+    },
+    "The camera gave no picture with depth. Hold the phone still and try again." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Kamera hat kein Bild mit Tiefe geliefert. Halte das iPhone ruhig und versuche es noch einmal."
+          }
+        }
+      }
+    },
     "The camera is off" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Die Kamera ist aus"
+          }
+        }
+      }
+    },
+    "The camera is paused" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Kamera ist pausiert"
+          }
+        }
+      }
+    },
+    "The camera is too coarse for lengths this short. Use a tape." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Für so kurze Längen ist die Kamera zu ungenau. Nimm ein Massband."
           }
         }
       }
@@ -1011,6 +1441,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Der alte Plan wird gelöscht, sobald du den neuen behältst. Gemessene Längen bleiben im Projekt, gehören aber zu keiner Wand mehr."
+          }
+        }
+      }
+    },
+    "The photo is still on its way" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Foto ist noch unterwegs"
           }
         }
       }
@@ -1135,6 +1575,16 @@
         }
       }
     },
+    "This is more than 5 m away. Step closer for a better estimate." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das ist mehr als 5 m entfernt. Geh für eine bessere Schätzung näher heran."
+          }
+        }
+      }
+    },
     "This is too long" : {
       "localizations" : {
         "de" : {
@@ -1151,6 +1601,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Das ist zu klein"
+          }
+        }
+      }
+    },
+    "This photo cannot be opened" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieses Foto lässt sich nicht öffnen"
+          }
+        }
+      }
+    },
+    "This photo did not work" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieses Foto hat nicht geklappt"
+          }
+        }
+      }
+    },
+    "This photo was deleted" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieses Foto wurde gelöscht"
           }
         }
       }
@@ -1181,6 +1661,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Diese Wand bleibt, wo sie ist, weil die Länge einer Wand daneben bestätigt ist."
+          }
+        }
+      }
+    },
+    "Too short for the camera" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zu kurz für die Kamera"
+          }
+        }
+      }
+    },
+    "Try again" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noch einmal versuchen"
           }
         }
       }
@@ -1291,6 +1791,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mit diesen Längen schliesst sich der Raum nicht. Miss diese Wand und die Wände daneben noch einmal."
+          }
+        }
+      }
+    },
+    "You can still move both ends." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du kannst beide Enden noch verschieben."
+          }
+        }
+      }
+    },
+    "You cannot measure in this photo" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In diesem Foto kannst du nicht messen"
           }
         }
       }

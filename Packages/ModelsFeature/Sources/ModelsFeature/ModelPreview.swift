@@ -2,6 +2,7 @@ import RealityKit
 import ScribelineStore
 import ScribelineUI
 import SwiftUI
+import simd
 
 struct ModelPreview: View {
   let entity: Entity
@@ -12,58 +13,75 @@ struct ModelPreview: View {
   @State private var stage = Entity()
   @State private var holder = Entity()
   @State private var dimensions = Entity()
+  @State private var camera = PerspectiveCamera()
+  @State private var radius: Float = 1
+  @State private var aspect: Float = 1
+  @State private var viewpoint = Viewpoint()
+  @GestureState private var drag = CGSize.zero
+  @GestureState private var magnification: CGFloat = 1
 
   var body: some View {
+    let eye = viewpoint.turned(by: drag).zoomed(by: magnification).eye(showing: radius, aspect: aspect)
     RealityView { content in
       content.camera = .virtual
-      let root = Entity()
-      let camera = PerspectiveCamera()
-      camera.look(at: .zero, from: [1.1, 0.8, 1.7], relativeTo: nil)
       holder.addChild(entity)
       stage.addChild(holder)
-      root.addChild(stage)
-      root.addChild(dimensions)
-      content.add(root)
+      content.add(stage)
+      content.add(dimensions)
+      camera.camera.fieldOfViewInDegrees = Viewpoint.fieldOfView
       content.add(camera)
-      content.cameraTarget = root
-      update()
+      arrange()
     } update: { _ in
-      update()
+      camera.look(at: .zero, from: eye, relativeTo: nil)
     }
-    .realityViewCameraControls(.orbit)
+    .onChange(of: size) { arrange() }
+    .onChange(of: upAxis) { arrange() }
+    .onChange(of: colorScheme) { arrange() }
+    .onGeometryChange(for: Float.self) {
+      Float($0.size.width / max($0.size.height, 1))
+    } action: {
+      aspect = $0
+    }
+    .contentShape(.rect)
+    .gesture(
+      DragGesture(minimumDistance: 0)
+        .updating($drag) { value, drag, _ in drag = value.translation }
+        .onEnded { viewpoint = viewpoint.turned(by: $0.translation) }
+        .simultaneously(
+          with: MagnifyGesture()
+            .updating($magnification) { value, magnification, _ in magnification = value.magnification }
+            .onEnded { viewpoint = viewpoint.zoomed(by: $0.magnification) })
+    )
     .accessibilityElement()
     .accessibilityLabel(Text("3D preview", bundle: .module))
   }
 
-  private func update() {
+  private func arrange() {
     holder.orientation = upAxis.rotation
-    let bounds = holder.visualBounds(relativeTo: stage)
-    let largest = bounds.extents.max()
-    guard largest > 0 else { return }
-    stage.scale = SIMD3(repeating: 1 / largest)
-    stage.position = -bounds.center / largest
-
     dimensions.children.removeAll()
+    guard let extents = stage.fit(holder) else { return }
+    let half = extents / 2
+    radius = simd_length(half) + (size == nil ? 0.05 : 0.25)
     guard let size else { return }
     let color = UIColor(.action).resolvedColor(with: UITraitCollection(userInterfaceStyle: colorScheme == .dark ? .dark : .light))
-    let half = bounds.extents / largest / 2
     let gap: Float = 0.08
     dimensions.addChild(DimensionEntity.make(
       size.width, from: [-half.x, -half.y, half.z + gap], to: [half.x, -half.y, half.z + gap],
-      label: [0, -0.07, 0], color: color))
+      text: [0, -0.1, 0], color: color))
     dimensions.addChild(DimensionEntity.make(
       size.depth, from: [half.x + gap, -half.y, half.z], to: [half.x + gap, -half.y, -half.z],
-      label: [0.1, -0.05, 0], color: color))
+      text: [0.1, -0.07, 0], color: color))
     dimensions.addChild(DimensionEntity.make(
       size.height, from: [-half.x - gap, -half.y, half.z], to: [-half.x - gap, half.y, half.z],
-      label: [-0.12, 0, 0], color: color))
+      label: [-0.12, 0, 0.12], color: color))
   }
 }
 
 @MainActor
 private enum DimensionEntity {
   static func make(
-    _ length: Length, from start: SIMD3<Float>, to end: SIMD3<Float>, label offset: SIMD3<Float>, color: UIColor
+    _ length: Length, from start: SIMD3<Float>, to end: SIMD3<Float>,
+    label labelOffset: SIMD3<Float> = .zero, text textOffset: SIMD3<Float> = .zero, color: UIColor
   ) -> Entity {
     let material = UnlitMaterial(color: color)
     let entity = Entity()
@@ -82,9 +100,9 @@ private enum DimensionEntity {
     let mesh = MeshResource.generateText(
       ModelSize.millimeters(length), extrusionDepth: 0.0005, font: .systemFont(ofSize: 0.07, weight: .semibold))
     let text = ModelEntity(mesh: mesh, materials: [material])
-    text.position = -mesh.bounds.center
+    text.position = textOffset - mesh.bounds.center
     let label = Entity()
-    label.position = offset
+    label.position = labelOffset
     label.components.set(BillboardComponent())
     label.addChild(text)
     entity.addChild(label)

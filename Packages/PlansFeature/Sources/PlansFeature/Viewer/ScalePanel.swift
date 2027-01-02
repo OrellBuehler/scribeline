@@ -102,31 +102,38 @@ private struct LengthEntry: View {
     Text("How long is it in reality?", bundle: .module)
       .font(.headline)
       .foregroundStyle(.ink)
-    HStack(spacing: Space.m) {
-      TextField(text: $text) { Text("Length", bundle: .module) }
-        .keyboardType(.decimalPad)
-        .focused($isFocused)
-        .font(.system(.largeTitle, weight: .semibold))
-        .monospacedDigit()
-        .foregroundStyle(.ink)
-      Picker(selection: $unit) {
-        ForEach(LengthUnit.allCases, id: \.self) { unit in
-          Text(verbatim: unit.symbol)
+    HStack(alignment: .firstTextBaseline, spacing: Space.s) {
+      TextField(text: $text, prompt: Text(verbatim: "0").foregroundStyle(.mark)) {
+        Text("Length", bundle: .module)
+      }
+      .keyboardType(.decimalPad)
+      .focused($isFocused)
+      .font(.system(.largeTitle, weight: .semibold))
+      .monospacedDigit()
+      .foregroundStyle(.ink)
+      Menu {
+        Picker(selection: $unit) {
+          ForEach(LengthUnit.allCases, id: \.self) { unit in
+            Text(verbatim: unit.symbol)
+          }
+        } label: {
+          Text("Unit", bundle: .module)
         }
       } label: {
-        Text("Unit", bundle: .module)
+        HStack(spacing: Space.xs) {
+          Text(verbatim: unit.symbol).font(.title.weight(.medium))
+          Image(systemName: "chevron.up.chevron.down").imageScale(.small)
+        }
+        .foregroundStyle(.inkSecondary)
+        .frame(minWidth: TouchTarget.minimum, minHeight: TouchTarget.minimum)
       }
-      .pickerStyle(.segmented)
-      .fixedSize()
+      .buttonStyle(.plain)
+      .accessibilityLabel(Text("Unit", bundle: .module))
+      .accessibilityValue(Text(verbatim: unit.symbol))
     }
     .onAppear { isFocused = true }
     HStack(spacing: Space.s) {
-      Button(action: onUndo) {
-        Image(systemName: "arrow.uturn.backward")
-      }
-      .buttonStyle(.sideAction)
-      .frame(width: 72)
-      .accessibilityLabel(Text("Undo second point", bundle: .module))
+      UndoButton(label: Text("Undo second point", bundle: .module), action: onUndo)
       Button {
         if let length { onEnter(length) }
       } label: {

@@ -26,6 +26,8 @@ The app does not fetch pages by itself, because many shops refuse that. Everythi
 
 If a product has no barcode yet, scan it and pick the product. The barcode is then saved with it. A wrong barcode is replaced the same way.
 
+A scan shows the amount, and one tap checks it off. With the switch in `ShoppingSettings`, a section for the app's settings, a scan checks off everything that is left and offers to undo it. It does this once per barcode until the scanner is closed, because the camera may read a barcode twice. If another entry has the same barcode, a button leads to it.
+
 ## Tests
 
 `swift test` runs everything except the screens and the page reader on Linux. The simulator has no camera, so the scanner itself needs a real iPhone. Set `GALLERY_DIR` to save pictures of the screens.

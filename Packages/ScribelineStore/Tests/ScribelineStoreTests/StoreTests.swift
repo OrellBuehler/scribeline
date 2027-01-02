@@ -153,7 +153,7 @@ import Testing
     let onPlan = MeasuredLength(
       projectID: projectID, roomID: roomID, planID: plan.id, length: .meters(1), source: .plan, placement: line)
     let onPhoto = MeasuredLength(
-      projectID: projectID, roomID: roomID, photoID: photo.id, length: .meters(1), source: .lidarPhoto, placement: line)
+      projectID: projectID, roomID: roomID, photoID: photo.id, length: .meters(1), source: .tape, placement: line)
 
     func placements(afterDeleting delete: (Database) throws -> Void) throws -> [MeasurementPlacement?] {
       let database = try appDatabase()
@@ -163,12 +163,32 @@ import Testing
         try Photo.insert { photo }.execute(db)
         try MeasuredLength.insert { [onWall, onPlan, onPhoto] }.execute(db)
         try delete(db)
-        return try [onWall, onPlan, onPhoto].map { try MeasuredLength.find($0.id).fetchOne(db)?.placement }
+        return try [onWall, onPlan, onPhoto].map { try #require(try MeasuredLength.find($0.id).fetchOne(db)).placement }
       }
     }
     #expect(try placements { try Room.find(roomID).delete().execute($0) } == [nil, line, line])
     #expect(try placements { try Plan.find(plan.id).delete().execute($0) } == [wall, nil, line])
     #expect(try placements { try Photo.find(photo.id).delete().execute($0) } == [wall, line, nil])
+  }
+
+  @Test func deletingPhotoRemovesTheLengthsReadFromIt() throws {
+    let photo = Photo(projectID: SampleData.floor.id, fileID: UUID())
+    let estimate = MeasuredLength(
+      projectID: photo.projectID, photoID: photo.id, length: .meters(1), source: .lidarPhoto,
+      placement: .pageLine(from: PagePoint(x: 0, y: 0), to: PagePoint(x: 1, y: 1)))
+    let moved = MeasuredLength(projectID: photo.projectID, photoID: photo.id, length: .meters(1), source: .lidarPhoto)
+    let tape = MeasuredLength(
+      projectID: photo.projectID, photoID: photo.id, replacesID: estimate.id, length: .meters(1), source: .tape)
+    try database.write { db in
+      try Photo.insert { photo }.execute(db)
+      try MeasuredLength.insert { [estimate, moved, tape] }.execute(db)
+      try Photo.find(photo.id).delete().execute(db)
+      #expect(try MeasuredLength.find(estimate.id).fetchOne(db) == nil)
+      #expect(try #require(try MeasuredLength.find(moved.id).fetchOne(db)).photoID == nil)
+      let kept = try #require(try MeasuredLength.find(tape.id).fetchOne(db))
+      #expect(kept.photoID == nil)
+      #expect(kept.replacesID == nil)
+    }
   }
 
   @Test func replacedMeasurementStaysReplaced() throws {

@@ -1162,6 +1162,16 @@
         }
       }
     },
+    "Its estimates go too. Lengths you measured with a tape or a laser stay." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Schätzungen darin werden auch gelöscht. Längen, die du mit Massband oder Laser gemessen hast, bleiben."
+          }
+        }
+      }
+    },
     "Its notes and photos are deleted too. Measurements stay in the project." : {
       "localizations" : {
         "de" : {

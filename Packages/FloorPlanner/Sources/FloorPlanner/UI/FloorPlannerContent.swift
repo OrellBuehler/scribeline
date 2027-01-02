@@ -7,6 +7,7 @@ struct FloorPlannerContent: View {
   @Bindable var model: FloorPlannerModel
   let onEditRoom: () -> Void
   @ScaledMetric var iconWidth: CGFloat = 26
+  @Environment(\.dynamicTypeSize) private var typeSize
 
   private var isConfirmed: Bool { model.status == .confirmed }
 
@@ -174,18 +175,25 @@ struct FloorPlannerContent: View {
     return "\(length) × \(covering.boardWidth.formatted())"
   }
 
+  private var linkLayout: AnyLayout {
+    typeSize.isAccessibilitySize
+      ? AnyLayout(VStackLayout(alignment: .leading, spacing: Space.xs)) : AnyLayout(HStackLayout(spacing: Space.m))
+  }
+
   private func link(_ title: Text, systemImage: String, detail: String) -> some View {
     HStack(spacing: Space.m) {
       Image(systemName: systemImage)
         .foregroundStyle(.inkSecondary)
         .frame(width: iconWidth)
         .accessibilityHidden(true)
-      LabeledContent {
+      linkLayout {
+        title
+          .foregroundStyle(.ink)
+          .frame(maxWidth: .infinity, alignment: .leading)
         Text(verbatim: detail)
           .monospacedDigit()
           .foregroundStyle(.inkSecondary)
-      } label: {
-        title.foregroundStyle(.ink)
+          .layoutPriority(1)
       }
       Image(systemName: "chevron.right")
         .font(.footnote.weight(.semibold))
