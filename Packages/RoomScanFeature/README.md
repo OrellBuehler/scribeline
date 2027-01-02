@@ -47,6 +47,6 @@ None of this has run on a device yet.
 
 1. Scan three rooms: a rectangle, an L-shape, and one with a sloped ceiling or a niche. Compare walls, doors, windows and heights with a tape.
 2. The plan is not mirrored, and doors sit at the right end of the wall.
-3. The card at the bottom does not cover the hints that Apple shows during the scan.
+3. The card at the bottom does not cover the hints that Apple shows during the scan, and Cancel is readable over the camera in light and dark mode.
 4. Leaving the app or a phone call during a scan ends in a plan or a clear message.
 5. A room with a gap in the outline and a room with a curved wall show the notes in the review.
