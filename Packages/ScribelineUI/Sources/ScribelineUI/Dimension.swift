@@ -68,7 +68,7 @@ public struct SourceLabel: View {
   }
 
   public var body: some View {
-    text
+    content
       .font(.footnote)
       .foregroundStyle(value.isConfirmed ? .ink : .inkSecondary)
       .padding(.horizontal, 10)
@@ -81,21 +81,31 @@ public struct SourceLabel: View {
           shape.strokeBorder(.mark, style: StrokeStyle(lineWidth: 1, dash: [3, 3]))
         }
       }
+      .accessibilityElement(children: .ignore)
       .accessibilityLabel(value.source.map { Text("\(status), \($0)") } ?? status)
+  }
+
+  @ViewBuilder private var content: some View {
+    if let source = value.source {
+      ViewThatFits(in: .horizontal) {
+        Text("\(start) · \(source)")
+        VStack(alignment: .leading, spacing: 0) {
+          start.fixedSize()
+          Text(source)
+        }
+      }
+    } else {
+      start
+    }
   }
 
   private var status: Text {
     value.isConfirmed ? Text("Confirmed", bundle: .module) : Text("Estimated", bundle: .module)
   }
 
-  private var text: Text {
+  private var start: Text {
     let symbol = value.isConfirmed ? Text(Image(systemName: "checkmark")) : Text(verbatim: "≈")
-    let start = Text("\(symbol) \(status)").fontWeight(.semibold)
-    return if let source = value.source {
-      Text("\(start)\u{00A0}· \(source)")
-    } else {
-      start
-    }
+    return Text("\(symbol) \(status)").fontWeight(.semibold)
   }
 }
 
