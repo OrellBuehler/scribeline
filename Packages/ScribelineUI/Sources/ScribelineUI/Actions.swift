@@ -34,7 +34,7 @@ extension ButtonStyle where Self == ActionButtonStyle {
 
 extension View {
   public func mainActionBar(@ViewBuilder content: () -> some View) -> some View {
-    safeAreaBar(edge: .bottom) {
+    scrollEdgeEffectStyle(.soft, for: .bottom).safeAreaBar(edge: .bottom) {
       VStack(spacing: Space.s) {
         content()
       }
