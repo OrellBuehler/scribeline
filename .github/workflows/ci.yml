@@ -135,11 +135,11 @@ jobs:
             xcrun simctl io "$udid" screenshot "screenshots/$style.png"
             kill -0 "$pid"
             pid=$(xcrun simctl launch --terminate-running-process "$udid" ch.orellbuehler.scribeline -sampleData -settings | awk '{print $2}')
-            sleep 5
+            sleep 12
             xcrun simctl io "$udid" screenshot "screenshots/settings-$style.png"
             kill -0 "$pid"
             pid=$(xcrun simctl launch --terminate-running-process "$udid" ch.orellbuehler.scribeline -sampleData -settings -backsUpToICloud YES | awk '{print $2}')
-            sleep 5
+            sleep 12
             xcrun simctl io "$udid" screenshot "screenshots/settings-on-$style.png"
             kill -0 "$pid"
           done
@@ -153,7 +153,7 @@ jobs:
           xcrun simctl io "$udid" screenshot screenshots/german.png
           kill -0 "$pid"
           pid=$(xcrun simctl launch --terminate-running-process "$udid" ch.orellbuehler.scribeline "${german[@]}" -settings | awk '{print $2}')
-          sleep 5
+          sleep 12
           xcrun simctl io "$udid" screenshot screenshots/settings-german.png
           kill -0 "$pid"
       - uses: actions/upload-artifact@v7
