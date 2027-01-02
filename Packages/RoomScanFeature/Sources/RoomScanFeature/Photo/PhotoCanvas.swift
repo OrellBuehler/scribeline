@@ -23,39 +23,45 @@ struct PhotoCanvas: View {
     case ignored
   }
 
-  private var whole: PlanViewport {
+  private func whole(in size: CGSize) -> PlanViewport {
     PlanViewport(fitting: (min: .zero, max: Vec2(image.size)), in: Vec2(size), padding: 0)
   }
 
-  private var zoomLimits: ClosedRange<Double> { whole.scale...(whole.scale * 12) }
+  private func zoomLimits(in size: CGSize) -> ClosedRange<Double> {
+    let scale = whole(in: size).scale
+    return scale...(scale * 12)
+  }
 
-  private var current: PlanViewport {
-    guard let viewport else { return whole }
+  private func shown(in size: CGSize) -> PlanViewport {
+    guard let viewport else { return whole(in: size) }
     return viewport
-      .zoomed(by: 1, around: Vec2(size) / 2, limits: zoomLimits)
+      .zoomed(by: 1, around: Vec2(size) / 2, limits: zoomLimits(in: size))
       .filled(with: Vec2(image.size), in: Vec2(size))
   }
 
   var body: some View {
     Canvas { context, size in
+      let shown = shown(in: size)
       let picture = context.resolve(Image(uiImage: image))
-      context.draw(picture, in: frame(current))
+      context.draw(picture, in: frame(shown))
       for row in rows {
         if let line = PhotoLine(row) {
-          draw(line, DimensionValue(row), color: .white, in: context)
+          draw(line, DimensionValue(row), color: .white, shown: shown, in: context)
         }
       }
       guard let marking else { return }
-      if let line = marking.line { draw(line, value, color: .laser, in: context) }
-      for end in marking.ends { drawEnd(at: current.toScreen(end), in: context) }
-      if case .moving(let end, _) = drag, marking.ends.indices.contains(end) { drawLoupe(picture, over: marking.ends[end], size: size, in: context) }
+      if let line = marking.line { draw(line, value, color: .laser, shown: shown, in: context) }
+      for end in marking.ends { drawEnd(at: shown.toScreen(end), in: context) }
+      if case .moving(let end, _) = drag, marking.ends.indices.contains(end) {
+        drawLoupe(picture, over: marking.ends[end], shown: shown, size: size, in: context)
+      }
     }
     .frame(maxWidth: .infinity, maxHeight: .infinity)
     .background(.black)
     .clipped()
     .onGeometryChange(for: CGSize.self, of: \.size) { size = $0 }
     .contentShape(.rect)
-    .onTapGesture { marking?.place(current.toPlan(Vec2($0))) }
+    .onTapGesture { marking?.place(shown(in: size).toPlan(Vec2($0))) }
     .gesture(dragging.simultaneously(with: pinching))
     .onChange(of: isDragging) { if !isDragging { drag = nil } }
     .onChange(of: isPinching) { if !isPinching { pinchStart = nil } }
@@ -73,7 +79,7 @@ struct PhotoCanvas: View {
         let start = drag ?? begin(at: Vec2(value.startLocation))
         drag = start
         switch start {
-        case .moving(let end, let offset): marking?.move(end, to: current.toPlan(point) + offset)
+        case .moving(let end, let offset): marking?.move(end, to: shown(in: size).toPlan(point) + offset)
         case .panning(let origin, let from): viewport = origin.panned(by: point - from)
         case .ignored: break
         }
@@ -85,20 +91,21 @@ struct PhotoCanvas: View {
       .updating($isPinching) { _, isPinching, _ in isPinching = true }
       .onChanged { value in
         if drag != nil { drag = .ignored }
-        let start = pinchStart ?? current
+        let start = pinchStart ?? shown(in: size)
         pinchStart = start
         viewport = start.zoomed(
-          by: value.magnification, around: Vec2(value.startLocation), limits: zoomLimits
+          by: value.magnification, around: Vec2(value.startLocation), limits: zoomLimits(in: size)
         )
       }
   }
 
   private func begin(at point: Vec2) -> Drag {
-    let spot = current.toPlan(point)
-    if let marking, let end = marking.nearestEnd(to: spot, within: 32 / current.scale) {
+    let shown = shown(in: size)
+    let spot = shown.toPlan(point)
+    if let marking, let end = marking.nearestEnd(to: spot, within: 32 / shown.scale) {
       return .moving(end, by: marking.ends[end] - spot)
     }
-    return .panning(from: current, at: point)
+    return .panning(from: shown, at: point)
   }
 
   private func frame(_ view: PlanViewport) -> CGRect {
@@ -107,8 +114,10 @@ struct PhotoCanvas: View {
     )
   }
 
-  private func draw(_ line: PhotoLine, _ value: DimensionValue?, color: Color, in context: GraphicsContext) {
-    let (start, end) = (current.toScreen(line.start), current.toScreen(line.end))
+  private func draw(
+    _ line: PhotoLine, _ value: DimensionValue?, color: Color, shown: PlanViewport, in context: GraphicsContext
+  ) {
+    let (start, end) = (shown.toScreen(line.start), shown.toScreen(line.end))
     let path = Path([start, end], isClosed: false)
     context.stroke(path, with: .color(.black.opacity(0.5)), style: StrokeStyle(lineWidth: 5, lineCap: .round))
     context.stroke(
@@ -139,13 +148,13 @@ struct PhotoCanvas: View {
   }
 
   private func drawLoupe(
-    _ picture: GraphicsContext.ResolvedImage, over spot: Vec2, size: CGSize, in context: GraphicsContext
+    _ picture: GraphicsContext.ResolvedImage, over spot: Vec2, shown: PlanViewport, size: CGSize, in context: GraphicsContext
   ) {
     let radius = 56.0
-    let isLeft = current.toScreen(spot).x < size.width / 2
+    let isLeft = shown.toScreen(spot).x < size.width / 2
     let center = Vec2(isLeft ? size.width - radius - Space.l : radius + Space.l, radius + Space.l)
     let circle = Path(ellipseIn: box(center, radius: radius))
-    let scale = current.scale * 3
+    let scale = shown.scale * 3
     var inside = context
     inside.clip(to: circle)
     inside.fill(circle, with: .color(.black))
