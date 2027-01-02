@@ -39,6 +39,23 @@ import Testing
     }
   }
 
+  @Test func keepsAScanOfARoomThatWasDeletedMeanwhile() throws {
+    let state = try scan()
+    try database.write { db in
+      try Room.find(room.id).delete().execute(db)
+      try RoomPlanStore.create(state, for: room, scan: ScanFiles(scan: Data([1]), model: nil), in: db)
+      let saved = try #require(try Room.find(room.id).fetchOne(db))
+      #expect(saved.name == room.name)
+      #expect(try StoredFile.data(for: #require(saved.scanFileID), in: db) == Data([1]))
+      #expect(try #require(try RoomPlanStore.load(room.id, in: db)).isSame(as: state))
+
+      let again = try scan()
+      try RoomPlanStore.create(again, for: room, scan: nil, in: db)
+      #expect(try Room.where { $0.id.eq(room.id) }.fetchCount(db) == 1)
+      #expect(try #require(try RoomPlanStore.load(room.id, in: db)).isSame(as: again))
+    }
+  }
+
   @Test func savesEditsUndoAndNothingElse() throws {
     let state = try scan()
     try database.write { db in

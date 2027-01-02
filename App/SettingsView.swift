@@ -19,7 +19,9 @@ struct SettingsView: View {
         } header: {
           Text("iCloud")
         } footer: {
-          if iCloud.isSignedIn {
+          if iCloud.isSignedIn, iCloud.isWaitingForSync {
+            Text("Sync hasn't started yet. Until then, changes stay on this iPhone.")
+          } else if iCloud.isSignedIn {
             Text("Projects, photos, plans and scans stay the same on all your devices. What you delete here is also deleted there.")
           } else {
             Text("Sign in to iCloud in the Settings app to sync. Until then, everything stays on this iPhone.")

@@ -39,11 +39,13 @@ import Testing
       let screens: [(String, AnyView)] = [
         ("room", AnyView(NavigationStack { planned })),
         ("empty", AnyView(NavigationStack { unplanned })),
+        ("gone", AnyView(NavigationStack { RoomPlanScreen(roomID: UUID()) { _ in EmptyView() } })),
         ("editor", AnyView(RoomEditor(model: model(state, .wall(state.draft.walls[1].id))) { _ in AnyView(EmptyView()) })),
         ("editor-door", AnyView(RoomEditor(model: model(state, .opening(state.draft.walls[5].openings[0].id))) { _ in AnyView(EmptyView()) })),
         ("draw", AnyView(DrawRoomScreen(room: empty))),
         ("draw-free", AnyView(OutlineCanvas(sketch: .constant(sketch)))),
         ("scan-tips", AnyView(ScanRoomScreen(room: empty) {})),
+        ("scan-camera", AnyView(ScanRoomScreen(room: empty, drawInstead: {}, scan: ScanProgress()))),
         ("scan-review", AnyView(ScanRoomScreen(room: empty, drawInstead: {}, scan: scan))),
         ("photo", AnyView(NavigationStack { PhotoLengthsScreen(photoID: photo.id) { _ in EmptyView() } })),
         ("photo-marking", AnyView(try await marking(photo, in: database))),
@@ -52,6 +54,31 @@ import Testing
       ]
       for (name, screen) in screens { try await draw(name, screen) }
     }
+  }
+
+  @Test func theFirstScanOfARoomIsSavedRightAway() async throws {
+    let database = try appDatabase()
+    try await database.write(SampleData.insert)
+    let empty = Room(projectID: SampleData.floor.id, name: "Hall")
+    try await database.write { try Room.insert { empty }.execute($0) }
+    let scan = ScanProgress()
+    let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 402, height: 874))
+    withDependencies {
+      $0.defaultDatabase = database
+    } operation: {
+      window.rootViewController = UIHostingController(rootView: ScanRoomScreen(room: empty, drawInstead: {}, scan: scan))
+    }
+    window.isHidden = false
+    window.layoutIfNeeded()
+    scan.stop()
+    scan.finish(Scan.rectangle, files: ScanFiles(scan: Data([1]), model: nil))
+    var saved: Room?
+    for _ in 0..<50 where saved?.shape == nil {
+      try await Task.sleep(for: .milliseconds(100))
+      window.layoutIfNeeded()
+      saved = try await database.read { try Room.find(empty.id).fetchOne($0) }
+    }
+    #expect(saved?.shape?.walls.count == 4)
   }
 
   @Test func theRoomIsShownIn3D() async throws {

@@ -28,7 +28,12 @@ public enum RoomPlanStore {
     try saveMeasurements(new, replacing: old.measurements, in: db)
   }
 
-  public static func create(_ state: RoomPlanState, scan: ScanFiles?, in db: Database) throws {
+  public static func create(_ state: RoomPlanState, for room: Room, scan: ScanFiles?, in db: Database) throws {
+    if try Room.find(room.id).fetchOne(db) == nil { try Room.insert { room }.execute(db) }
+    try create(state, scan: scan, in: db)
+  }
+
+  static func create(_ state: RoomPlanState, scan: ScanFiles?, in db: Database) throws {
     let old = try MeasuredLength.where { $0.roomID.eq(state.roomID) }.fetchAll(db)
     for row in old where row.placement?.belongsToRoomPlan == true {
       if row.status == .estimated {

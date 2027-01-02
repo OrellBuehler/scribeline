@@ -54,7 +54,7 @@ Both run on Linux and macOS with Swift 6.4. Linux needs `libsqlite3-dev`.
 
 ## TestFlight
 
-The workflow "TestFlight" builds the app from `main`, signs it with a certificate that Apple keeps, and uploads it. Start it by hand in the Actions tab. No Mac is needed.
+The workflow "TestFlight" builds the app from `main`, signs it with an Apple Distribution certificate, and uploads it. Start it by hand in the Actions tab. No Mac is needed.
 
 It needs a GitHub environment named `testflight` that only `main` may use, with these secrets:
 
@@ -65,6 +65,8 @@ It needs a GitHub environment named `testflight` that only `main` may use, with 
 | `APP_STORE_CONNECT_KEY_ID` | Key ID of that key |
 | `APP_STORE_CONNECT_ISSUER_ID` | Issuer ID of the team |
 | `CLOUDKIT_MANAGEMENT_TOKEN` | Management token from the CloudKit Console |
+| `IOS_DIST_CERT_P12_BASE64` | Apple Distribution certificate with its private key as `.p12`, base64 on one line |
+| `IOS_DIST_CERT_PASSWORD` | Password of the `.p12` |
 
 These must exist first:
 
@@ -72,6 +74,6 @@ These must exist first:
 - the App ID `ch.orellbuehler.scribeline` with push notifications and iCloud, with CloudKit support and the container assigned to it
 - the app in App Store Connect, with an internal group in TestFlight that gets new builds automatically
 
-The archive is built without a signature and gets its entitlements afterwards. Signing it right away would need a registered iPhone and would create a new development certificate on every run.
+The archive is built without a signature and gets its entitlements afterwards. The export then signs it with the certificate and the profile "Scribeline App Store", which the workflow creates when it is missing or outdated. Do not switch to a certificate that Apple manages: App Store Connect rejected that signature with error 90035.
 
 Builds from TestFlight use the production environment of CloudKit. The workflow imports `Config/CloudKit.ckdb` into the development environment. After the first run, and whenever that file has changed, deploy it in the [CloudKit Console](https://icloud.developer.apple.com/) under "Deploy Schema Changes", or the new records and fields do not sync.
