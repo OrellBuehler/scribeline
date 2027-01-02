@@ -10,6 +10,7 @@ let package = Package(
     .library(name: "ShoppingFeature", targets: ["ShoppingFeature"])
   ],
   dependencies: [
+    .package(path: "../Diagnostics"),
     .package(path: "../ScribelineCore"),
     .package(path: "../ScribelineStore"),
     .package(path: "../ScribelineUI"),
@@ -18,6 +19,7 @@ let package = Package(
     .target(
       name: "ShoppingFeature",
       dependencies: [
+        "Diagnostics",
         "ScribelineCore",
         "ScribelineStore",
         .product(name: "ScribelineUI", package: "ScribelineUI", condition: .when(platforms: [.iOS])),

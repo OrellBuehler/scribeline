@@ -36,14 +36,15 @@
       case nil: Log.app.info("last run: none with a log")
       case .background: Log.app.info("last run: ended in the background")
       case .ended: Log.app.info("last run: closed")
-      case .started, .active, .inactive:
+      case .started: Log.app.info("last run: ended before it was on the screen")
+      case .active, .inactive:
         Log.app.warning("last run: ended while \(state?.rawValue ?? ""), by a crash, by iOS or closed by hand")
       }
     }
 
     private func change(to state: State) {
       UserDefaults.standard.set(state.rawValue, forKey: "diagnosticsState")
-      hangWatch.setActive(state == .active)
+      hangWatch.setActive(state != .background && state != .ended)
       Log.app.info("state: \(state.rawValue)")
     }
 
@@ -100,7 +101,7 @@
     let space = try? URL.documentsDirectory.resourceValues(forKeys: [.volumeAvailableCapacityForImportantUsageKey])
       .volumeAvailableCapacityForImportantUsage
     return [
-      "Scribeline \(version) (\(build)), \(kind)",
+      "start of Scribeline \(version) (\(build)), \(kind)",
       "\(model), iOS \(ProcessInfo.processInfo.operatingSystemVersionString)",
       "app language \(Bundle.main.preferredLocalizations.first ?? "?"), region \(Locale.current.identifier)",
       "time zone \(TimeZone.current.identifier)",

@@ -7,10 +7,11 @@ let package = Package(
   defaultLocalization: "en",
   platforms: [.iOS(.v26)],
   dependencies: [
-    .package(path: "../ScribelineStore")
+    .package(path: "../Diagnostics"),
+    .package(path: "../ScribelineStore"),
   ],
   targets: [
-    .target(name: "MeasurementInput", dependencies: ["ScribelineStore"]),
+    .target(name: "MeasurementInput", dependencies: ["Diagnostics", "ScribelineStore"]),
     .testTarget(name: "MeasurementInputTests", dependencies: ["MeasurementInput"]),
   ]
 )
@@ -21,7 +22,7 @@ let package = Package(
   package.targets += [
     .target(
       name: "MeasurementsFeature",
-      dependencies: ["MeasurementInput", "ScribelineStore", "ScribelineUI"],
+      dependencies: ["Diagnostics", "MeasurementInput", "ScribelineStore", "ScribelineUI"],
       resources: [.process("Resources")]
     ),
     .testTarget(name: "MeasurementsFeatureTests", dependencies: ["MeasurementsFeature", "ScribelineUI"]),

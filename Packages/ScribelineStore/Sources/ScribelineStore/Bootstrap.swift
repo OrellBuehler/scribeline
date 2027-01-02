@@ -1,4 +1,6 @@
+import Diagnostics
 import Foundation
+import GRDB
 import SQLiteData
 import ScribelineCore
 
@@ -11,8 +13,6 @@ extension DependencyValues {
 }
 
 #if canImport(CloudKit)
-  import OSLog
-
   extension DependencyValues {
     public mutating func bootstrapDatabase(syncDelegate: (any SyncEngineDelegate)? = nil) throws -> Bool {
       defaultDatabase = try appDatabase()
@@ -20,7 +20,7 @@ extension DependencyValues {
         defaultSyncEngine = try makeSyncEngine(for: defaultDatabase, delegate: syncDelegate)
         return true
       } catch where context == .live {
-        Logger(subsystem: "ch.orellbuehler.scribeline", category: "Sync").error("iCloud sync is not available: \(String(describing: error))")
+        Log.iCloud.error("sync is not available", error)
         return false
       }
     }
@@ -51,6 +51,23 @@ extension DependencyValues {
       startImmediately: false,
       delegate: delegate
     )
+  }
+
+  extension DatabaseReader {
+    public func recordsNotInICloud() async throws -> String {
+      try await read { db in
+        try Row.fetchAll(
+          db,
+          sql: """
+            SELECT "recordType", count(*) AS "count" FROM "sqlitedata_icloud_metadata"
+            WHERE NOT "_isDeleted" AND "lastKnownServerRecord" IS NULL
+            GROUP BY "recordType" ORDER BY "recordType"
+            """
+        )
+        .map { "\($0["recordType"] as String) \($0["count"] as Int)" }
+        .joined(separator: ", ")
+      }
+    }
   }
 
   extension DatabaseWriter {

@@ -1,3 +1,4 @@
+import Diagnostics
 import ScribelineStore
 import SwiftUI
 
@@ -8,6 +9,8 @@ struct ScribelineApp: App {
   private let startupError: (any Error)?
 
   init() {
+    Log.start()
+    IssueLog.start()
     let iCloud = ICloud()
     _iCloud = State(initialValue: iCloud)
     do {
@@ -21,6 +24,7 @@ struct ScribelineApp: App {
       if iCloud.syncs { iCloud.updateSync() }
       startupError = nil
     } catch {
+      Log.storage.error("the database can't be opened", error)
       startupError = error
     }
   }
@@ -28,18 +32,26 @@ struct ScribelineApp: App {
   var body: some Scene {
     WindowGroup {
       if let startupError {
-        ContentUnavailableView(
-          "Your projects could not be opened",
-          systemImage: "exclamationmark.triangle",
-          description: Text(startupError.localizedDescription)
-        )
+        NavigationStack {
+          ContentUnavailableView {
+            Label("Your projects could not be opened", systemImage: "exclamationmark.triangle")
+          } description: {
+            Text(startupError.localizedDescription)
+          } actions: {
+            NavigationLink("Diagnostics") { DiagnosticsView() }
+          }
+        }
       } else {
         RootView()
           .offersICloud(iCloud)
           .environment(iCloud)
           .task {
             @Dependency(\.defaultDatabase) var database
-            try? await database.removeCachedFilesWithoutRecord()
+            await withErrorReporting {
+              let counts = try await database.recordCounts()
+              Log.storage.info("database: \(counts)")
+            }
+            await withErrorReporting { try await database.removeCachedFilesWithoutRecord() }
           }
           .task(id: scenePhase) {
             guard scenePhase == .active else { return }

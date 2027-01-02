@@ -17,6 +17,7 @@
 		5C81BE000000000000000114 /* RoomScanFeature in Frameworks */ = {isa = PBXBuildFile; productRef = 5C81BE000000000000000113 /* RoomScanFeature */; };
 		5C81BE000000000000000117 /* ProjectExport in Frameworks */ = {isa = PBXBuildFile; productRef = 5C81BE000000000000000116 /* ProjectExport */; };
 		5C81BE00000000000000011A /* ShoppingFeature in Frameworks */ = {isa = PBXBuildFile; productRef = 5C81BE000000000000000119 /* ShoppingFeature */; };
+		5C81BE00000000000000011D /* Diagnostics in Frameworks */ = {isa = PBXBuildFile; productRef = 5C81BE00000000000000011C /* Diagnostics */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -43,6 +44,7 @@
 				5C81BE000000000000000114 /* RoomScanFeature in Frameworks */,
 				5C81BE000000000000000117 /* ProjectExport in Frameworks */,
 				5C81BE00000000000000011A /* ShoppingFeature in Frameworks */,
+				5C81BE00000000000000011D /* Diagnostics in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -96,6 +98,7 @@
 				5C81BE000000000000000113 /* RoomScanFeature */,
 				5C81BE000000000000000116 /* ProjectExport */,
 				5C81BE000000000000000119 /* ShoppingFeature */,
+				5C81BE00000000000000011C /* Diagnostics */,
 			);
 			productName = Scribeline;
 			productReference = 5C81BE000000000000000003 /* Scribeline.app */;
@@ -137,6 +140,7 @@
 				5C81BE000000000000000112 /* XCLocalSwiftPackageReference "Packages/RoomScanFeature" */,
 				5C81BE000000000000000115 /* XCLocalSwiftPackageReference "Packages/ProjectExport" */,
 				5C81BE000000000000000118 /* XCLocalSwiftPackageReference "Packages/ShoppingFeature" */,
+				5C81BE00000000000000011B /* XCLocalSwiftPackageReference "Packages/Diagnostics" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 5C81BE000000000000000004 /* Products */;
@@ -333,6 +337,10 @@
 			isa = XCLocalSwiftPackageReference;
 			relativePath = Packages/ShoppingFeature;
 		};
+		5C81BE00000000000000011B /* XCLocalSwiftPackageReference "Packages/Diagnostics" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/Diagnostics;
+		};
 /* End XCLocalSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
@@ -375,6 +383,10 @@
 		5C81BE000000000000000119 /* ShoppingFeature */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = ShoppingFeature;
+		};
+		5C81BE00000000000000011C /* Diagnostics */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = Diagnostics;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

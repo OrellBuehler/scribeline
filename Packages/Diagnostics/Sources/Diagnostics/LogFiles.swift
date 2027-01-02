@@ -28,7 +28,13 @@ public final class LogFiles: Sendable {
     current.withLock { current in
       try? current.file?.close()
       current = Current()
-      openFile(&current)
+      if let last = files.last, let file = try? FileHandle(forWritingTo: last), let size = try? file.seekToEnd(), size < maxFileSize {
+        current.file = file
+        current.size = Int(size)
+        try? file.write(contentsOf: Data("\n".utf8))
+      } else {
+        openFile(&current)
+      }
     }
   }
 
@@ -74,7 +80,10 @@ public final class LogFiles: Sendable {
   func addReport(_ json: Data, at date: Date = Date()) {
     let name = date.formatted(Date.ISO8601FormatStyle(timeSeparator: .omitted, includingFractionalSeconds: true))
     let url = folder.appending(path: "\(name).json", directoryHint: .notDirectory)
-    try? json.write(to: url)
+    let report = (try? JSONSerialization.jsonObject(with: json)).flatMap {
+      try? JSONSerialization.data(withJSONObject: redacted($0), options: .withoutEscapingSlashes)
+    }
+    try? (report ?? Data(String(decoding: json, as: UTF8.self).redacted.utf8)).write(to: url)
     remove(reports.dropLast(5))
   }
 
@@ -131,5 +140,14 @@ public final class LogFiles: Sendable {
     current.file = try? FileHandle(forWritingTo: url)
     current.size = 0
     remove(files.dropLast(maxFileCount - 1))
+  }
+}
+
+private func redacted(_ json: Any) -> Any {
+  switch json {
+  case let text as String: text.redacted
+  case let list as [Any]: list.map(redacted)
+  case let object as [String: Any]: object.mapValues(redacted)
+  default: json
   }
 }

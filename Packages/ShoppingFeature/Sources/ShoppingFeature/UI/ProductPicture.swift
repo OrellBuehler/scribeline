@@ -1,4 +1,5 @@
 #if os(iOS)
+import Diagnostics
 import ImageIO
 import ScribelineStore
 import ScribelineUI
@@ -35,7 +36,7 @@ func addPicture(from url: URL, to purchaseID: Purchase.ID, in database: any Data
   guard
     let (data, _) = try? await URLSession.shared.data(from: url),
     let picture = smallPicture(data)
-  else { return }
+  else { return Log.shopping.warning("the picture of a product can't be loaded") }
   await withErrorReporting {
     try await database.write { db in
       guard let purchase = try Purchase.find(purchaseID).fetchOne(db) else { return }

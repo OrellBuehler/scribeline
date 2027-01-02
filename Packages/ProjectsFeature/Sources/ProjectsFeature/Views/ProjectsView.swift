@@ -1,3 +1,4 @@
+import Diagnostics
 import ScribelineStore
 import ScribelineUI
 import SwiftUI
@@ -236,6 +237,7 @@ private struct DeleteProject: ViewModifier {
       Button(localized("Delete project"), role: .destructive) {
         withErrorReporting {
           try database.write { try Project.find(project.id).delete().execute($0) }
+          Log.projects.info("project deleted")
         }
       }
       Button(localized("Cancel"), role: .cancel) {}

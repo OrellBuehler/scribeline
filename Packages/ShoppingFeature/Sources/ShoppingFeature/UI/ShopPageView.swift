@@ -1,4 +1,5 @@
 #if os(iOS)
+import Diagnostics
 import ScribelineStore
 import ScribelineUI
 import SwiftUI
@@ -148,9 +149,12 @@ struct ShopPageView: View {
       do {
         for try await _ in page.load(URLRequest(url: url)) {}
       } catch WebPage.NavigationError.failedProvisionalNavigation(let error) where (error as? URLError)?.code != .cancelled {
+        Log.shopping.error("shop page can't be opened", error)
         isOpen = false
         problem = .noPage
-      } catch {}
+      } catch {
+        Log.shopping.debug("shop page stopped loading: \(error)")
+      }
     }
   }
 

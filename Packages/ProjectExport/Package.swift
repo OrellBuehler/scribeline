@@ -18,11 +18,11 @@ let package = Package(
 
 #if !os(Linux)
   package.products.append(.library(name: "ProjectExport", targets: ["ProjectExport"]))
-  package.dependencies.append(.package(path: "../ScribelineUI"))
+  package.dependencies += [.package(path: "../Diagnostics"), .package(path: "../ScribelineUI")]
   package.targets += [
     .target(
       name: "ProjectExport",
-      dependencies: ["ExportData", "ScribelineStore", "ScribelineUI"],
+      dependencies: ["Diagnostics", "ExportData", "ScribelineStore", "ScribelineUI"],
       resources: [.process("Resources")]
     ),
     .testTarget(name: "ProjectExportTests", dependencies: ["ProjectExport"]),

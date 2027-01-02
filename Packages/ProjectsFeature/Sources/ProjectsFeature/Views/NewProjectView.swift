@@ -1,3 +1,4 @@
+import Diagnostics
 import ScribelineStore
 import ScribelineUI
 import SwiftUI
@@ -65,6 +66,7 @@ struct NewProjectView: View {
       let project = try database.write {
         try Project.create(name: name.isEmpty ? kind.title : name, kind: kind, roomName: roomName, in: $0)
       }
+      Log.projects.info("project created, \(kind)")
       dismiss()
       onCreate(project)
     }

@@ -1,3 +1,4 @@
+import Diagnostics
 import PhotosUI
 import ScribelineStore
 import ScribelineUI
@@ -62,13 +63,17 @@ struct AddPhotoButton: View {
       }
     }
     await save(photos)
-    if photos.count < items.count { hasFailed = true }
+    if photos.count < items.count {
+      Log.photos.error("\(items.count - photos.count) of \(items.count) photos can't be read")
+      hasFailed = true
+    }
   }
 
   private func add(_ image: UIImage) async {
     isAdding = true
     defer { isAdding = false }
     guard let data = image.jpegData(compressionQuality: 0.95), let photo = await PreparedPhoto.prepare(data) else {
+      Log.photos.error("the photo from the camera can't be read")
       hasFailed = true
       return
     }

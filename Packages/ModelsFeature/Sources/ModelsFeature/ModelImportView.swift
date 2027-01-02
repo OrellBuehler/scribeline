@@ -1,3 +1,4 @@
+import Diagnostics
 import ScribelineStore
 import ScribelineUI
 import SwiftUI
@@ -84,8 +85,10 @@ struct ModelImportView: View {
     Task {
       do {
         try await save(draft.finish())
+        Log.models.info("model saved")
         dismiss()
       } catch {
+        Log.models.error("model not saved", error)
         self.error = error
       }
       isSaving = false
